@@ -61,15 +61,34 @@ Run the no-skill condition on every candidate task (multiple languages if availa
 
 ---
 
-## E5 — Main factorial (`PLANNED`, blocked on E1 and the task pool)
+## E5 — Main confirmatory run (`RUNNING`, launched 2026-12-08 01:41 local)
 
-2^k full factorial, factors = 4 real skills + 2 length-matched placebos (so real×real interactions can be compared against real×placebo and placebo×placebo baselines), tasks as complete blocks, seeds paired across conditions. Analysis: `analysis.summary.interaction_summary` (task-clustered LPM + task fixed effects, Möbius decomposition, cluster bootstrap, within-task permutation test), plus the logit refit as a scale check.
+**Pre-registered** in [PREREGISTRATION.md](PREREGISTRATION.md) and frozen at commit `c5580eb` (UTC 2026-12-07T17:52:35Z) before any test-split outcome was read (deviation D5 discloses that the run itself started 11 minutes before the freeze, and states precisely what was and was not inspected).
+
+**Design.** 2⁴ full factorial over four real skills — `prove` (`principle-prove-it-works`), `root` (`principle-fix-root-causes`), `subtract` (`principle-subtract-before-you-add`), `tester` (`principle-test-behavior-not-implementation`) — giving 16 cells per task. Four factors rather than three because the pre-registered Appendix B weights $a_c=(k_c-2)/2^k$ are a proper contrast only when $k=4$; with three factors the literal weights sum to −0.5 and the estimator would silently absorb half the baseline. $\sum a_c^2 = 1/16$ verified numerically.
+
+**Grid.** 25 frozen test tasks × 16 cells × 3 seeds = **1200 rollouts**, sharded 13/12 by task across two replicas (Qwen3-14B-AWQ on ports 8000/8001, vLLM 0.10.1, 24 576 context, prefix caching, thinking off). 3 workers per replica.
+
+**Frozen protocol.** Preamble states grading facts only (no strategy, which is the treatment); one `<action>` bash block per turn; submit grades the workspace immediately; pristine tests restored before grading; one-shot no-op-submit guard; caps `max_turns = 16`, `max_completion_tokens = 2048`, `max_observation_chars = 2000`.
+
+**Estimator.** Appendix B task-level contrast $D_t=\sum_c a_c\bar y_{tc}$, $t_{24}$ interval, plus the pre-registered TOST equivalence at 5 pp. Implemented and tested in `src/skcompose/analysis/factorial.py` (commit `25c0dd8`, an ancestor of the freeze), which **refuses** rather than estimating when cells are missing or keys are duplicated.
+
+**Discipline in force.** No interim look: nothing about test-split outcomes is computed until all 1200 rollouts are collected (preregistration §8). Progress is monitored only by completed-row count and infrastructure-error count, neither of which reveals an outcome.
+
+**Run directories.** `runs/main_s0` and `runs/main_s1` on the host (results JSONL + per-rollout trajectories + workspaces). Merge for analysis with `analysis.factorial.load_run([...])`, then `validate_grid(...)` (expect 25×16×3 unique keys) before anything else.
 
 ---
 
-## E6 — Control ladder (`PLANNED`)
+## E6 — Exploratory placebo and inverted arms (`QUEUED`, after E5)
 
-L0 none → L1 off-topic filler → L2 generic advice → L3 real skill → L4 inverted → L5 shuffled, all length- and structure-matched (`skills.assert_matched` enforces ±2% tokens and ±25% structure counts). This is the only design that can separate semantic content from token count; it is what makes claim H0 testable.
+Three of the four factorial skills have hand-written length-matched controls: `prove`, `root`, `subtract` (`SKILL.l2.md` generic and `SKILL.l4.md` inverted, each within 0.81 % of the real document's length with matching structure). The fourth, `tester`, has none — recorded as a scope limit, not an oversight.
+
+Run as **separate layers** with the ablation design (`configs/designs/ablation_3factor.yaml`: `c_empty` + one single-skill cell per factor = 4 conditions), one run per layer:
+
+- `--layer generic` → length-matched placebo arms (300 rollouts: 25 tasks × 4 conditions × 3 seeds)
+- `--layer inverted` → flipped-directive arms (300 rollouts)
+
+These are analysed by `single_block_contrasts`, which forms the real-vs-control difference **within task** so task difficulty cancels. They are **exploratory**: they can suggest that document *content* matters rather than mere presence or length, but they cannot establish it, and they cover three of the four skills.
 
 ---
 
