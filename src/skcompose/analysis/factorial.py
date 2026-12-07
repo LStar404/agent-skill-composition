@@ -77,6 +77,9 @@ TOST_ALPHA = 0.05
 MIN_TASKS = 3
 EMPTY_CONDITION = "c_empty"
 ESTIMATOR_NAME = "Appendix B factorial contrast, weights (k_c-2)/2^k, task-level t interval"
+D6_LABEL = "D6 non-degenerate tasks (secondary, conditional)"
+D6_ESTIMAND = ("the average effect among tasks that were not deterministically unsolved "
+               "or solved under every condition in this design")
 
 _COND_RE = re.compile(r"^c([01]+)$")
 
@@ -319,7 +322,8 @@ def factorial_weights(k: int) -> dict[int, float]:
 
 
 def factorial_contrast(rows: Sequence[dict], factors: list[str], outcome: str = "success",
-                       *, margin: float = TOST_MARGIN) -> dict:
+                       *, margin: float = TOST_MARGIN,
+                       task_subset: Sequence[str] | None = None) -> dict:
     """The PRIMARY confirmatory estimate: average marginal effect of adding one skill.
 
     See the module docstring for the weights (and why the literal Appendix B
@@ -327,6 +331,11 @@ def factorial_contrast(rows: Sequence[dict], factors: list[str], outcome: str = 
     TOST equivalence test (margin in success-probability units; 0.05 = 5 pp).
     Returns ``est=None`` with explanatory ``notes`` when fewer than 3 tasks are
     available, any task lacks any cell, or the rows are otherwise unusable.
+
+    ``task_subset`` (default None = every task; the primary analysis always
+    passes None) restricts the identical estimator to the named tasks. It is
+    the single code path used by ``factorial_contrast_subset`` (D6). A subset
+    naming a task with no rows, or an empty subset, is refused.
     """
     k = len(factors)
     res: dict[str, Any] = {
@@ -334,7 +343,8 @@ def factorial_contrast(rows: Sequence[dict], factors: list[str], outcome: str = 
         "est": None, "se": None, "ci90": None, "ci95": None, "df": None,
         "n_tasks": 0, "n_rollouts": 0, "n_cells": 2 ** k if k else 0,
         "weight_sum_squares": None, "expected_weight_sum_squares": None, "weight_sum": None,
-        "weights": {}, "per_task_D": {}, "tost": _empty_tost(margin), "notes": [],
+        "weights": {}, "per_task_D": {}, "tost": _empty_tost(margin), "task_subset": None,
+        "notes": [],
     }
     notes: list[str] = res["notes"]
     if k < 1:
@@ -360,6 +370,20 @@ def factorial_contrast(rows: Sequence[dict], factors: list[str], outcome: str = 
             f"contrast only for k=4; at k={k} they sum to {literal_sum:+.3f} and load the baseline. "
             f"Applied 4(k_c-k/2)/(k*2^k) (identical at k=4; = mean of per-skill main contrasts), "
             f"sum a^2 = {expected:.6g} rather than 1/2^k = {1.0 / 2 ** k:.6g}.")
+    if task_subset is not None:
+        wanted = sorted({str(t) for t in task_subset})
+        res["task_subset"] = wanted
+        if not wanted:
+            notes.append("task subset is empty; refusing (nothing to estimate)")
+            return res
+        present = {str(r.get("task_id")) for r in rows}
+        absent = sorted(set(wanted) - present)
+        if absent:
+            notes.append(f"task subset names task(s) with no rows: {absent}; refusing")
+            return res
+        keep = set(wanted)
+        rows = [r for r in rows if str(r.get("task_id")) in keep]
+        notes.append(f"restricted to a pre-specified subset of {len(wanted)} of {len(present)} task(s)")
     ybar, prep_notes, n_used = _prepare_factorial(rows, factors, outcome)
     notes.extend(prep_notes)
     res["n_rollouts"] = n_used
@@ -371,6 +395,112 @@ def factorial_contrast(rows: Sequence[dict], factors: list[str], outcome: str = 
     res.update(est=s["est"], se=s["se"], ci90=s["ci90"], ci95=s["ci95"], df=s["df"],
                n_tasks=len(per_task), per_task_D=per_task,
                tost=_tost(s["est"], s["se"], s["df"], margin))
+    return res
+
+
+def _responsiveness(rows: Sequence[dict], n_cells: int, outcome: str = "success") -> dict[str, list[str]]:
+    """Classify each task by its outcomes pooled over ALL cells and seeds.
+
+    Only rows whose condition parses as a cell of the 2^k design implied by
+    ``n_cells`` count (when ``n_cells`` is a power of two >= 2); errored rows are
+    excluded exactly as in the estimator. A rollout counts as containing a
+    success if y > 0 and a failure if y < 1 (for binary outcomes: y == 1 / y == 0).
+    """
+    rows = list(rows)
+    all_tasks = sorted({str(r.get("task_id")) for r in rows})
+    parse: Callable[[str], int | None] | None = None
+    if n_cells >= 2 and (n_cells & (n_cells - 1)) == 0:
+        parse = _factorial_parser(n_cells.bit_length() - 1)
+    else:
+        logger.warning("_responsiveness: n_cells=%r is not a power of two >= 2; pooling all conditions",
+                       n_cells)
+    has_s: dict[str, bool] = defaultdict(bool)
+    has_f: dict[str, bool] = defaultdict(bool)
+    n_obs: Counter = Counter()
+    for r in filter_rollouts(rows):
+        t, c, _ = _key(r)
+        if parse is not None and parse(c) is None:
+            continue
+        y = _as_outcome(r.get(outcome))
+        if y is None:
+            continue
+        n_obs[t] += 1
+        if y > 0:
+            has_s[t] = True
+        if y < 1:
+            has_f[t] = True
+    out: dict[str, list[str]] = {"floor": [], "ceiling": [], "non_degenerate": [], "no_data": []}
+    for t in all_tasks:
+        if not n_obs[t]:
+            out["no_data"].append(t)
+        elif not has_s[t]:
+            out["floor"].append(t)
+        elif not has_f[t]:
+            out["ceiling"].append(t)
+        else:
+            out["non_degenerate"].append(t)
+    if out["no_data"]:
+        logger.warning("_responsiveness: task(s) with no usable rows: %s", out["no_data"])
+    return out
+
+
+def non_degenerate_tasks(rows: Sequence[dict], n_cells: int, outcome: str = "success"
+                         ) -> tuple[list[str], list[str]]:
+    """D6 task split: (non_degenerate, degenerate), both sorted.
+
+    A task is NON-DEGENERATE iff, pooling ALL its rollouts across every cell and
+    every seed, it has at least one success AND at least one failure. Tasks with
+    0/N successes (floor) or N/N (ceiling), or with no usable rows, are degenerate.
+
+    The selection is NEVER made on the baseline/empty cell alone: that cell is
+    part of the contrast, and selecting on it would bias the estimate through
+    regression to the mean. Selection uses only each task's pooled total.
+
+    Validity: under the null the cell labels are exchangeable within a task, so
+    conditional on a task's total successes D_t is symmetric about zero, and
+    selecting on the pooled total does not inflate the type-I error rate. Under
+    the alternative the estimand is conditional on responsiveness and must be
+    described as "the average effect among tasks that were not deterministically
+    unsolved or solved under every condition in this design" -- never as "the
+    effect on moderate-difficulty tasks".
+    """
+    cls = _responsiveness(rows, n_cells, outcome)
+    degenerate = sorted(cls["floor"] + cls["ceiling"] + cls["no_data"])
+    return list(cls["non_degenerate"]), degenerate
+
+
+def degenerate_counts(rows: Sequence[dict], n_cells: int, outcome: str = "success") -> dict:
+    """Always-report descriptives of floor / ceiling / non-degenerate tasks (pooled over all cells)."""
+    cls = _responsiveness(rows, n_cells, outcome)
+    n = sum(len(v) for v in cls.values())
+    return {"n_tasks": n, "n_floor": len(cls["floor"]), "n_ceiling": len(cls["ceiling"]),
+            "n_non_degenerate": len(cls["non_degenerate"]),
+            "floor_tasks": list(cls["floor"]), "ceiling_tasks": list(cls["ceiling"]),
+            "n_no_data": len(cls["no_data"]), "no_data_tasks": list(cls["no_data"])}
+
+
+def factorial_contrast_subset(rows: Sequence[dict], factors: list[str], task_subset: Sequence[str],
+                              outcome: str = "success", *, margin: float = TOST_MARGIN,
+                              subset_label: str = D6_LABEL) -> dict:
+    """D6 SECONDARY analysis: the identical D_t estimator, SE and t(m-1) interval on a subset.
+
+    Delegates to ``factorial_contrast(..., task_subset=task_subset)`` so the
+    estimator is never duplicated; ``n_tasks`` reflects the subset (m tasks,
+    df = m - 1). Intended subset: ``non_degenerate_tasks(rows, 2**k)[0]``.
+
+    Validity: under the null the cell labels are exchangeable within a task, so
+    conditional on a task's total successes D_t is symmetric about zero and
+    selecting on the pooled total does not inflate the type-I error rate. Under
+    the alternative the estimand is conditional on responsiveness: describe it
+    as "the average effect among tasks that were not deterministically unsolved
+    or solved under every condition in this design", never as "the effect on
+    moderate-difficulty tasks".
+    """
+    if task_subset is None:
+        raise ValueError("task_subset is required; use factorial_contrast for the full task set")
+    res = factorial_contrast(rows, factors, outcome, margin=margin, task_subset=task_subset)
+    res["subset_label"] = subset_label
+    res["estimand"] = D6_ESTIMAND
     return res
 
 
