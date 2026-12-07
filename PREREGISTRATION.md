@@ -1,0 +1,210 @@
+# PREREGISTRATION
+
+**Study:** Effect of injected skill documents on agentic coding-task success
+**Status:** Draft — becomes binding at freeze
+**Freeze commit:** `<fill at freeze>`
+**Freeze date (UTC):** `<fill at freeze>`
+**Chosen model:** `<fill at freeze>` (selected by the instrument gate, §6)
+**Test-list hash (SHA-256 of the newline-joined, sorted test task IDs):** `<fill at freeze>`
+
+---
+
+## 1. Purpose and scope
+
+This document fixes, before any test-split rollout, the hypotheses, design, task split, instrument-selection rule, scoring rules, sample size, analysis and contamination policy for the study. Anything not specified here is exploratory by definition. The analysis contract in Appendix A is part of this preregistration and is equally binding.
+
+The study asks one confirmatory question: **does injecting a skill document change task success compared with injecting nothing in that slot?** It does not confirm anything about *why*. In particular, a confirmed result supports "the skill documents change success", and explicitly **not** "the wording of the skill documents changes success". Attributing an effect to wording depends on the placebo and inverted contrasts (§3.2), and those are exploratory.
+
+## 2. Background, pilot history and declared deviations
+
+Pilot rollouts were run before this document was written. They were used only to debug the harness and to choose the instrument. Every task touched by any pilot rollout goes to the dev split (§5), so the test split has never been touched by pilot data.
+
+The pilot led to two changes from the original plan. Both are declared deviations, and both were based on pilot (dev-side) data only:
+
+- **D1. Model change, 8B → 14B candidate.** The original plan used an 8B model. In the pilot, the 8B model solved 0 of 6 rollouts, so it could not detect anything: at a success rate near zero, an effect can only show up as a gain. A 14B model was added as a candidate. Which model is used is decided by the instrument gate (§6), not by the pilot. **The 8B model's earlier 0/6 does not count toward the gate.**
+- **D2. Thinking mode excluded.** Thinking / extended-reasoning mode is disabled for all rollouts. The pilot showed that it made output length and truncation behaviour unstable, which would mix up the effect of the skill block with the effect of how long the model reasons.
+
+No other deviation exists at the time of writing. Any later deviation is governed by §11.
+
+## 3. Hypotheses and estimands
+
+### 3.1 Confirmatory hypothesis (H1)
+
+Let the four skills be S1–S4. Each skill has one injection slot, and the slot is either **present** (the skill document is injected) or **empty** (nothing is injected in that slot).
+
+- **Per-skill estimand Δ_s:** mean success probability with skill s present minus mean success probability with s's slot empty, averaged with equal weight over the 8 on/off configurations of the other three skills. In the effects-coded model (Appendix A), Δ_s = 2β_s.
+- **Pooled estimand Δ̄:** the mean of the four Δ_s.
+
+**H1:** Δ̄ ≠ 0, tested two-sided.
+
+- **Decision rule:** H1 is confirmed if the two-sided 90% CI for Δ̄ excludes 0.
+- **Per-skill results:** each Δ_s is reported with its own two-sided 90% CI. A per-skill effect is described as confirmed only if H1 is confirmed **and** that skill's CI excludes 0.
+- **No multiplicity correction across the four skills.** The rate of at least one false-positive per-skill claim can therefore be higher than α. If the four contrasts were independent, the worst case would be 1 − 0.9⁴ ≈ 0.34. The gating on H1 reduces this, but it is not formal family-wise control.
+
+**Interpretation limit (repeated on purpose):** H1 compares a skill document against an empty slot. Confirming it means "injecting this content changes success". It does not separate the effect of the wording from the effect of adding more tokens, of the fact that something is injected at all, or of the topic.
+
+### 3.2 Exploratory contrasts (not confirmatory, no decision rule)
+
+All of these are estimated on the single-block cells, against each other, with task fixed effects:
+
+- **Real vs length-matched placebo** (per skill): an estimate of the content effect with length held constant.
+- **Real vs inverted twin** (per skill): an estimate of the effect of the direction of the wording with structure and length held constant.
+- **Placebo vs empty** (per skill): an estimate of the effect of length or presence alone.
+- **Interactions** between skills from the factorial: order-2 interaction contrasts 4β_ij, and Möbius terms m(A) (Appendix A).
+- **Task heterogeneity τ:** descriptive only (Appendix A).
+
+These contrasts are reported with 90% CIs, labelled exploratory, and cannot change the H1 conclusion.
+
+## 4. Design
+
+### 4.1 Conditions (24)
+
+- **Factorial (16 cells):** a 2⁴ full factorial over the four real skills S1–S4. Each slot is present or empty. The cell with all four slots empty is the **empty block** condition.
+- **Placebo cells (4):** for each skill s, one cell where the only content in s's slot is **P_s**, a length-matched placebo. P_s has the same token count as S_s ± `<fill at freeze: tolerance>` under the chosen model's tokenizer and contains neutral content that is not relevant to the task. All other slots are empty.
+- **Inverted cells (4):** for each skill s, one cell where the only content in s's slot is **I_s**, the inverted twin. I_s has the same structure and length as S_s with its guidance reversed. All other slots are empty.
+
+That gives 16 + 4 + 4 = **24 conditions**. Placebos and inverted twins are **never** combined with other blocks.
+
+### 4.2 Allocation
+
+Every test task is run under every condition, 3 rollouts per (condition, task) pair, with one seed (one fixed base seed for the study; the rollout seed schedule is `<fill at freeze>`). That gives 24 × 25 × 3 = **≈1,800 test rollouts**. The run order of rollouts is randomised with the fixed seed. This is to spread out drift in the infrastructure, not to answer a scientific question.
+
+### 4.3 Stated design limitations
+
+1. **Interaction estimates mix composition with prompt length.** A cell with several skills is longer than a cell with one skill, and no length-matched placebo exists for combined cells. Any interaction estimate (β_ij, m(A) for |A| ≥ 2) therefore cannot separate "these skills interact" from "longer prompts behave differently".
+2. **Injection order is fixed.** When several blocks are present, they are always injected in the order S1, S2, S3, S4 (canonical order `<fill at freeze>`). Order effects are not studied, and every effect is conditional on this order.
+
+## 5. Task pool and dev/test split
+
+- **Pool:** 33 tasks (`<fill at freeze: pool manifest path + hash>`).
+- **Split:** **8 dev / 25 test.**
+- **Rule, applied mechanically:**
+  1. Every task touched by any pilot rollout goes to dev. Pilot-touched tasks: `<fill at freeze: list>`. If more than 8 tasks were touched, the rule cannot be satisfied and this document must be revised before freeze.
+  2. The remaining dev slots are filled in hash order: sort the untouched tasks by SHA-256 of their task-ID string, ascending, and take tasks until dev has 8.
+  3. All other tasks form the test split. The test list is hashed, and the hash is recorded in the header.
+- **Uses of dev:** harness debugging, the instrument gate (§6), and the baseline for recomputing the MDE (§8). Dev results are never pooled with test results.
+- **Uses of test:** only the frozen protocol, only after freeze.
+
+## 6. Instrument gate (model selection)
+
+The purpose of the gate is to make sure that the instrument can move in both directions before any confirmatory data is collected.
+
+- **Candidates:** 8B and 14B, with thinking mode off (D2).
+- **Procedure:** each candidate gets a **fresh** baseline of **24 rollouts** under the frozen protocol, in the empty block condition, on the dev split (8 dev tasks × 3 rollouts). Earlier pilot results, including the 8B model's 0/6, do not count.
+- **Pass criteria (both required):**
+  - between **3 and 21** successes out of 24, inclusive; and
+  - an **infrastructure-error rate ≤ 20%** (at most 4 of 24 rollouts). An infrastructure error is a harness, container or API failure that is not caused by the model's output. It counts as a non-success for the success count.
+- **Selection:**
+  - If only one candidate passes, that candidate is used.
+  - If both pass, the candidate whose success count is closer to 12/24 is used (the smaller |k − 12|). **Ties go to 14B.**
+- **Runs once.** If neither candidate passes, the study stops and an **instrument-failure report** is produced (both baselines, error breakdown, and no test-split data). **There is no retry**, no change to the protocol followed by a new gate, and no added candidate under this preregistration.
+- The gate outcome (both counts, both error rates, the chosen model) is recorded in the freeze commit.
+
+## 7. Rollout protocol and outcome scoring
+
+- **Protocol:** the system prompt, harness, tools, the slot template and the decoding parameters are fixed at the freeze commit. Thinking mode is off.
+- **Final caps** (turns, output tokens per turn, total tokens, wall-clock time): `<fill at freeze>`.
+- **Outcome:** binary success, defined as the task's hidden test suite passing when it is run on the files on disk when the rollout ends.
+- **Truncation:** a rollout that hits any cap is **scored on the files on disk** at the moment of truncation. This almost always gives a fail.
+  - Truncation is labelled **mechanical** in the data.
+  - Truncated rollouts are **kept in the main analysis**.
+  - Excluding truncated rollouts is done **only as a sensitivity analysis** (§9.3).
+- **Infrastructure errors in the main run:** an infrastructure-error rollout is re-run with the same seed, up to `<fill at freeze: max retries>` times. If it still fails, it is recorded as missing, counted per condition, and reported. Missingness by condition is tabulated, and a test of whether it differs by condition is reported.
+
+## 8. Sample size, precision and α
+
+- **α = 0.10.** This is stated explicitly as the false-positive rate that follows from using a two-sided 90% CI as the decision instrument. It is **not** presented as a conventional threshold. It was chosen because the GPU budget does not allow the sample size that 95% intervals would need for useful precision. Readers who prefer α = 0.05 can read the 95% intervals, which are also reported.
+- **Expected precision** (half-width of the two-sided 90% CI, on the success-probability scale). The established 33-task figures are ±5.4 pp pooled and ±10.8 pp per skill. Scaling them by √(33/25) ≈ 1.149 for 25 test tasks gives:
+  - pooled Δ̄: **≈ ±6.2 pp**
+  - per-skill Δ_s: **≈ ±12 pp**
+
+  This loss of precision is the cost of keeping a clean test split. It is stated openly, and effects smaller than these half-widths are unlikely to be resolved.
+- **MDE:** recomputed at freeze from the chosen model's dev baseline from the gate (the baseline success rate and the variance between tasks), at α = 0.10 two-sided and 80% power. `<fill at freeze: MDE pooled, MDE per skill>`.
+- **No interim looks and no optional stopping.** All ≈1,800 test rollouts are collected before any test-split outcome is computed.
+
+## 9. Analysis plan
+
+All models and estimators are specified in Appendix A.
+
+### 9.1 Primary analysis
+
+An effects-coded LPM is fitted on the 16 factorial cells with task fixed effects, order-2 terms, and CR2 cluster-robust SEs by task with t(G − 1) reference intervals.
+
+- H1 is decided on the 90% CI for Δ̄ = mean of 2β_s.
+- Per-skill Δ_s = 2β_s, each with its 90% CI.
+
+### 9.2 Secondary and exploratory analyses
+
+- Placebo, inverted and empty single-block contrasts (§3.2), estimated with task fixed effects and CR2 SEs.
+- Order-2 interaction contrasts 4β_ij.
+- Möbius terms m(A), from the saturated fit.
+- τ (descriptive) and the Wald homogeneity test.
+- Logit refit as a scale check.
+
+### 9.3 Sensitivity analyses (pre-specified, non-decisive)
+
+- **S1:** primary model with truncated rollouts excluded.
+- **S2:** primary model with 95% CIs.
+- **S3:** saturated fit, as a comparison with the order-2 fit.
+
+Any disagreement in sign, or in whether the CI excludes 0, between a sensitivity analysis and the primary result is reported inline next to the primary result. A sensitivity analysis cannot overturn the primary result.
+
+### 9.4 Reporting
+
+The following are reported for every condition, before any model is fitted:
+
+- the raw success table (by condition, and by condition × task);
+- truncation counts;
+- infrastructure-error counts and missingness.
+
+## 10. HumanEval negative-control stratum
+
+- **Purpose:** a negative control. The skills are not designed for HumanEval-style single-function problems, so a large estimated effect here would point to a generic effect of the injection (length, presence) or to a problem with the harness.
+- **Conditions:** the same 24 conditions. **One seed**, one rollout per (condition, problem). Problem set: `<fill at freeze>`.
+- **Never pooled** with the main test split in any estimate, test or figure. It is analysed separately with the same model, with clusters by problem.
+- **Droppable:** if the GPU budget cannot cover it, the stratum is dropped. The drop decision is recorded at freeze. Dropping it after the first test rollout is a deviation under §11, and it does not affect H1.
+- It has no confirmatory status.
+
+## 11. Freeze, contamination and deviation policy
+
+- **Freeze:** the freeze commit fixes this document, Appendix A, the protocol, the caps, the chosen model, the test list (by hash) and the analysis code. Every `<fill at freeze>` field must be filled in that commit. The freeze commit hash and the UTC date are recorded in the header.
+- **Contamination rule:** either of the following **removes confirmatory status from the whole study**:
+  - any contact with the test split before freeze, including running, inspecting, debugging on, or reading outcomes from any test task; or
+  - **any** change to the protocol, caps, model, task lists, scoring or analysis code after the first test rollout.
+
+  There is **no partial penalty** and no per-analysis exemption. If either happens, every result is reported as exploratory and the reason is stated at the top of the report.
+- **Declared deviations:** D1 (model change 8B → 14B candidate) and D2 (thinking mode excluded). Both were made before freeze and were based on pilot data only (§2).
+- **Deviation log:** any deviation after freeze is numbered D3, D4, … and logged with the date, the reason and whether test outcomes had been seen. The contamination rule above applies.
+
+---
+
+## Appendix A. Frozen analysis contract
+
+**A.1 Model.**
+- A linear probability model (LPM) with effects coding: x_s ∈ {−1, +1} for slot s empty or present.
+- Primary fit, order 2: y_r = Σ_t α_t·1[task(r)=t] + Σ_s β_s x_s + Σ_{i<j} β_ij x_i x_j + ε_r.
+- The terms α_t are task fixed effects, so there is no separate intercept.
+- The saturated fit adds all terms of order 3 and 4.
+- Single-block contrasts (placebo, inverted, empty, real) use a separate LPM with a task fixed effect and one indicator per single-block condition.
+
+**A.2 Inference.**
+- CR2 (Bell–McCaffrey) cluster-robust SEs, clustered by task, with t(G − 1) reference intervals. G = 25 for the main study.
+- **Limitation:** below about 12 clusters a wild cluster bootstrap is preferable. This could happen in a sensitivity subset after exclusions. In that case CR2 with t(G − 1) is still the frozen instrument, and this is stated next to the result as a limitation.
+
+**A.3 Estimands from the coefficients.**
+- Main effect: Δ_s = 2β_s.
+- Under the **order-2 fit**, 4β_ij is the i×j interaction contrast (the difference of differences) **averaged over the levels of the other factors**. It is not the interaction at any particular setting of those factors.
+- Möbius (anchored) terms, with the all-empty cell as the reference: m(A) = 2^{|A|} · Σ_{B ⊇ A} (−1)^{|B|−|A|} β_B.
+  - m({s}) is the simple effect of s when all other slots are empty.
+  - m({i,j}) is the interaction anchored at all other slots empty.
+  - **Caveat:** m(A) depends on every higher-order β_B with B ⊇ A, so the anchored terms **require the saturated fit**. An m(A) computed from the order-2 fit sets all higher-order terms to zero by assumption, and it is not reported as an estimate.
+
+**A.4 Heterogeneity.**
+- **τ:** the between-task standard deviation of the task-specific skill effects. It is reported **descriptively only**, with no CI used for inference.
+- The **inferential instrument** is a Wald test of homogeneity: the joint null that all task × skill interaction terms are zero.
+- The Wald test uses HC2 rollout-level covariance, because clustering on task does not identify parameters that are specific to a task.
+
+**A.5 Logit refit (scale check).**
+- A logistic regression with the same terms and task fixed effects. Tasks with all-0 or all-1 outcomes drop out, and their number is reported.
+- Effects are reported as average marginal effects on the probability scale.
+- The refit **cannot overturn** the primary LPM result. Any disagreement in sign, or in whether the 90% CI excludes 0, **must be stated inline** next to the primary result.
