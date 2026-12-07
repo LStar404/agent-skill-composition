@@ -405,3 +405,13 @@ So the honest statement is: **reads-before-edit rises by +0.146 reads (90 % CI [
 - **Language is a blocking factor, not a confound.** Every task sees every cell and every contrast is within task, so the pooled task-weighted estimate stays primary and per-language estimates are secondary. Study 1 supplies design priors only (base rates, the floor share, saturation, the 5–8 pp run-level variance, the reads-before-edit effect as a *pre-registered directional secondary*), never pooled data.
 - **Screening is on the sum of the two corner arms**, not on the empty cell, because the empty cell's base rate is ~4 % and the tasks worth keeping are precisely those that look like the floor there. Selecting on a symmetric function of the two arms does not bias the confirmatory contrast, since the screening rollouts are discarded.
 - **Order of work**: Go verifier → Rust verifier → shared-`node_modules` JavaScript; Java skipped, C++ held as a contingency pool.
+
+### Round 26–27 — the Go and Rust verifiers work, and the gate immediately caught three bad tasks
+
+`[MEASURED]` **Go is fully enabled: 36 of 39 exercises pass the acceptance gate.** The gate is not "does the command run" but, per exercise: the gold solution must pass **three times with the same parsed pass count**, and then the pristine stub must **fail**. On all 39 Go exercises that took 156 `go test` runs and produced **36/39 valid**.
+
+`[MEASURED]` **The three exclusions are genuine defects, not tooling problems.** `counter`, `ledger` and `markdown` all report `gold_ok True`, `stub_ok True` — i.e. **the shipped stub already passes the exercise's tests**. An agent could submit the untouched stub and be scored a success. Without the stub check those three tasks would have entered the pool as free wins and silently inflated every success rate computed over them. They are excluded.
+
+`[VERIFIED]` **Rust needed three separate defences, each established by measurement rather than by reading.** (i) The command must pass `-- --include-ignored`, or 11 of 12 tests in `accumulate` are skipped. (ii) The `#[ignore]` attributes are stripped from the test sources that the **agent** sees, so the tests it reads are the tests that run. (iii) The verifier requires a parsed pass count, and treats "exit 0 with no count" as a failure, because that is exactly the masked-skip signature. A naive Rust verifier would have graded a one-in-twelve solution as a pass.
+
+`[OBSERVED]` The task pool for the follow-up study is now, at minimum, **python 33 + go 36 = 69 verified tasks**, with Rust pending. That is double the 33 available for study 1 and, more importantly, the new tasks are the *hardest* Exercism problems, which is where a 14B model will have headroom rather than sitting at the ceiling.
