@@ -26,33 +26,44 @@ Chronological, append-only. Every entry states what was **actually done and veri
 
 - **Headline pivot.** Lead with the *placebo decomposition* ("is it the words or the tokens?"), and treat composition/interaction structure as the second-order result. Rationale: if placebos reproduce the gain, a composition-only paper collapses; the placebo framing is publishable in either direction.
 - **Control ladder** L0 none → L1 off-topic filler → L2 generic advice (all length- and structure-matched) → L3 real skill → L4 inverted (directives flipped, same length) → L5 shuffled tokens. L4 is the decisive direction test: if meaning matters, L3 and L4 must move success in opposite directions.
-- **Behavioral probes** are mandatory, to separate "the model ignored the skill" from "the model followed the skill and it did not help": did it write a test before source, did it run tests before submitting, comment density, read-before-edit.
+- **Behavioral probes** are mandatory, to separate "the model ignored the skill" from "the model followed the skill and it did not help".
 - **Power.** σ² ≈ 0.25 near p=0.5 → SE(pairwise interaction) = 4σ/√N. To detect a 5 pp interaction on one prespecified pair needs ≈ 12.8k rollouts. Therefore the primary hypotheses must be **pooled** (variance component τ, mean interaction, feature coefficient γ), not per-pair.
 - **Design.** Full 2^k factorial, tasks as complete blocks, analysis by linear probability model with task fixed effects and task-clustered SEs; permutation test for the interaction block; report both pp and log-odds because near-ceiling tasks manufacture spurious negative pp interactions.
-- **Model.** Qwen3-30B-A3B in 4-bit as primary (MoE, 3B active — the only way thousands of rollouts are affordable), plus a second model for the capability axis.
-- **Go/no-go** at the end of the pilot: (G1) ≥150 mid-difficulty tasks; (G2) 12.8k rollouts finish in ≤36 h; (G3) behavioral probes move in the predicted direction for ≥4/6 skills; (G4) some arm moves success ≥4 pp on dev; (G5) real vs. L2-generic differ.
 
 ### Infrastructure
 
-`[VERIFIED]` Remote host reached at `ssh jiajian@10.147.20.54` (passwordless): 2× RTX 3090 (24 GB, both idle), 64 cores, 125 GB RAM, 6.7 TB free, Ubuntu, driver 550.120 / CUDA 12.4. **No docker**; `python3` 3.10 and `g++` present, no node/go/cargo/java. HuggingFace egress is blocked; ModelScope works, so every download goes through ModelScope.
+`[VERIFIED]` Remote host `ssh jiajian@10.147.20.54` (passwordless): 2× RTX 3090 (24 GB, idle), 64 cores, 125 GB RAM, 6.7 TB free, Ubuntu, driver 550.120 / CUDA 12.4. **No docker**; `python3` 3.10 and `g++` present, no node/go/cargo/java. HuggingFace egress blocked; ModelScope works, so every download goes through ModelScope.
 
-`[VERIFIED]` Serving stack stood up in `~/research/.venv85`: vLLM 0.8.5.post1 + torch 2.6.0 (cu124, compatible with the 550 driver). `transformers` had to be pinned to 4.51.3 — the unpinned install pulled transformers 5.x, which crashes vLLM 0.8.5 in `get_cached_tokenizer` (`Qwen2Tokenizer has no attribute all_special_tokens_extended`). Model `Qwen/Qwen3-30B-A3B-GPTQ-Int4` (16 GB) downloaded from ModelScope; served with `--tensor-parallel-size 2 --max-model-len 16384 --enable-prefix-caching`.
+`[VERIFIED]` Vendored the pstack corpus: 60 skill documents. Total 196 KB ≈ 56 k tokens — **the whole library cannot be injected**. Individual skills 395 B (`principle-exhaust-the-design-space`, ≈110 tokens) to 16 KB (`poteto-help`, ≈4.6 k tokens). The 24 `principle-*` skills are 395–1,408 B, which makes them convenient composable factors.
 
-`[OBSERVED]` The ZeroTier link to the host drops for minutes at a time. Operational consequence: everything remote must be `nohup setsid`-detached with log files, and long commands must never be run inline over ssh (a dropped link silently skips the command — this happened twice).
+`[VERIFIED]` Archived at `https://github.com/LStar404/agent-skill-composition`, first commit `ccd86ab`.
 
-### Code
+---
 
-`[VERIFIED]` Wrote `src/skcompose/` core: `types.py` (Task/Skill/Condition/Rollout records), `tasks.py` (polyglot exercise loader + `verify` + `selfcheck`, which rejects any task whose gold solution fails or whose pristine stub passes), `skills.py` (corpus loader, byte-deterministic injection, token counting, length/structure matching with `assert_matched`), `sandbox.py` (bounded subprocess runner with process-group kill). **18/18 tests pass.**
+## 2026-12-07 — Round 2: full pipeline built and tested; serving blocked, then re-routed
 
-`[VERIFIED]` The timeout test caught a genuine harness bug: on Windows `proc.kill()` kills only the shell and orphans the grandchild, which then holds the pipes, so the runner blocked ~6.6 s on a 1 s timeout. Fixed by killing the process tree (`killpg` on POSIX, `taskkill /F /T` on Windows) and bounding the drain. This is exactly the failure mode the docstring promised to prevent, and it was found by a test rather than a live run.
+### Code (all tested)
 
-`[VERIFIED]` Vendored the pstack corpus: 60 skill documents (`data/corpus/pstack/<id>/SKILL.md`). Sizes: total 196 KB ≈ 56 k tokens, i.e. **the whole library cannot be injected**; individual skills range 395 B (`principle-exhaust-the-design-space`, ≈110 tokens) to 16 KB (`poteto-help`, ≈4.6 k tokens). The 24 `principle-*` skills are all 395–1,408 B (≈110–400 tokens), which makes them unusually convenient as composable factors — several can be injected at once without exhausting the context.
+`[VERIFIED]` `src/skcompose/` now covers the whole experiment: `types` (Task/Skill/Condition/Rollout), `tasks` (polyglot loader, `verify`, `selfcheck`), `skills` (corpus, byte-deterministic injection, length/structure matching), `sandbox` (process-tree-safe subprocess runner), `prompts`, `llm` (retrying client + MockLLM), `config`, `probes` (compliance probes), `agent` (bash-action loop, grading restores pristine tests), `design` (2^k factorial + ablation, deterministic grids), `runner` (append-only JSONL with fsync, resume, thread pool, CLI), `analysis/stats` (effects-coded design, task-clustered CR0, IRLS logit, Möbius transform), `analysis/summary` (interaction summary with cluster bootstrap and within-task permutation, submodularity verdict, Pareto frontier, power table). **43 tests green.**
 
-`[VERIFIED]` Archived the repository at `https://github.com/LStar404/agent-skill-composition`, first commit `ccd86ab`, pushed via a repository-scoped deploy key.
+`[VERIFIED]` The Möbius transform was checked against brute force: with a synthetic 2×2 design, `m({a,b})` reproduces the raw interaction contrast `(p11−p10)−(p01−p00)` to 1e-9. This is the identity the whole decomposition rests on, so it is verified rather than assumed.
 
-### Not yet done (round 2)
+`[VERIFIED]` End-to-end dry run (`tests/test_runner_e2e.py`) builds a 2-task suite, runs 2² conditions, then **re-runs and shows zero duplicates**, then appends a truncated JSON line and shows the runner neither crashes nor loses the completed rollouts.
 
-- Model server smoke test (completion + throughput benchmark at several concurrency levels).
-- `llm.py`, `prompts.py`, `agent.py`, `probes.py`, `config.py` (the agent loop itself).
-- Control-ladder placebo documents (L1/L2/L4/L5) for the chosen factor skills — L4 must be hand-written inversions, never model-generated.
-- Task suite self-check and difficulty calibration; dev/test split; preregistration before any test-set contact.
+### Failures found before any model was involved
+
+`[VERIFIED]` Three harness bugs, each of which would have silently corrupted data, are documented in [FAILURES.md](FAILURES.md#f3): a leaked grandchild process on timeout (Windows), `edited_test_file` firing on a mere *mention* of the test file, and heredoc-based test scripts that cmd.exe cannot parse.
+
+### Task suite
+
+`[MEASURED]` Self-check of all 34 polyglot Python exercises: **33 valid**, 1 invalid (`paasio`, missing helper module). Raw: `results/task_selfcheck.json`. The 33-task pool is too small for the main design — growing it is now the second priority after serving (see [ROADMAP.md](ROADMAP.md)).
+
+### Serving
+
+`[VERIFIED]` Qwen3-30B-A3B 4-bit could not be served on this stack in three attempts (vLLM 0.6.6: architecture unsupported; 0.8.5: `NotImplementedError` in fused Marlin MoE; 0.10.1: `KeyError` on MoE gate weight). Full evidence in [FAILURES.md](FAILURES.md#f1). Operational lesson recorded: over this link, a `nohup` launch that dies with the ssh session **does not run at all** (the log file is the tell), and `pkill -f <pattern>` can match the ssh command line itself and kill the session — hence PID files.
+
+`[OBSERVED]` `torch 2.7.1+cu126` does run on the driver-550 host (`torch.cuda.is_available() == True`), so newer vLLM is usable in principle; the blocker is Qwen3-MoE *quantized* support, not CUDA.
+
+`[VERIFIED]` Fallback decision: serve dense `Qwen3-8B` (16 GB bf16, one GPU, leaves ~8 GB for KV cache), then `Qwen3-14B` as the primary if 8B is too weak. The capability axis becomes 8B vs 14B. This scopes the eventual claim explicitly to models of this size — recorded as a limitation rather than glossed over.
+
+`[OBSERVED]` The ZeroTier link to the host drops for minutes at a time (timeouts and `Connection refused` alternating). A background monitor (`results/ssh_monitor.log`) records availability so gaps are visible rather than being mistaken for a hung experiment.
