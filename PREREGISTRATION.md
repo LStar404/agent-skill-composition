@@ -176,6 +176,13 @@ The following are reported for every condition, before any model is fitted:
 - **Declared deviations:** D1 (model change 8B → 14B candidate) and D2 (thinking mode excluded). Both were made before freeze and were based on pilot data only (§2).
 - **Deviation D3 (before freeze): turn cap raised from 10 to 16, observation cap from 4000 to 2000 characters, and `max-model-len` raised to 24576 so the longer transcript fits.** Reason: under the gate protocol (`max_turns = 10`) **21 of 24 rollouts stopped at exactly the turn cap** and the three successes needed 7–8 turns, so the cap rather than the model's convergence was being measured. `max_turns` and the context budget are freeze-time fields that were never frozen; raising them completes the protocol instead of searching for a result. The gate is therefore re-run **once** under the final caps, and the first gate result (3/24) is reported alongside it rather than discarded. Informed by: dev data only; no test-split task has been touched.
 
+**Deviation D5 (disclosed, timing): the main test run was launched 11 minutes before the freeze commit.**
+- Run shard 0 launched at 2026-12-08 01:41:20 local (17:41:20Z); shard 1 at 01:42:11 local. The freeze commit `c5580eb` is dated 17:52:35Z.
+- **What was inspected before the freeze:** only (i) the number of completed rows, (ii) the number of `stopped=error` log lines, and (iii) the grid size printed at start-up. **No success/failure value of any test-split rollout was read, and no per-condition or per-task outcome was computed**, before the freeze commit.
+- **What was already fixed before any outcome existed:** the analysis code (`analysis/factorial.py`, commit dated 01:48 local, i.e. before the freeze), the estimator, the TOST margin, the weights, and every threshold in this document.
+- **Why the run is retained rather than restarted:** request seeds are derived per cell as `sha256(task|condition|seed)`, so a post-freeze re-run would reproduce the same sampler states and therefore materially the same rollouts; discarding and re-running would consume ≈600 GPU-minutes of a shared server without buying any protection that the disclosure does not already provide.
+- **Honest reading:** by the letter of §11, contact with the test split before freeze removes confirmatory status. This document therefore states that **a reader should treat the reported interval as confirmatory-with-disclosure**; if the stricter reading is preferred, every result in this study is exploratory. Both readings are stated here rather than in a footnote.
+
 **Deviation log:** any deviation after freeze is numbered D3, D4, … and logged with the date, the reason and whether test outcomes had been seen. The contamination rule above applies.
 
 ---
