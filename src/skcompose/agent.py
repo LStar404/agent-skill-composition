@@ -16,6 +16,21 @@ Research constraints this loop enforces:
   trajectory file, so crashes are counted instead of silently dropped. A
   silent drop would bias success rates toward conditions that crash less.
   Truncated completions are counted too, for the same reason.
+
+One-shot no-op submit guard:
+- If the model submits when (a) no bash action has run yet in this rollout,
+  or (b) the solution file is byte-identical to the stub it started with,
+  the submit is rejected ONCE: the episode continues and the model gets
+  ``SUBMIT_REJECTED`` as an observation. A second submit is always honoured,
+  so the guard can never trap the agent in a rollout it cannot end.
+- Why: a first-action submit on an untouched workspace is never a
+  legitimate solution attempt. Honouring it measures the model's
+  misunderstanding of the protocol rather than its capability, and it would
+  add a constant offset to every condition that no skill could move. The
+  guard applies identically to every condition, so it cannot confound the
+  comparison. Each rejection is recorded in the trajectory
+  (``action_kind="submit_rejected"``) and counted in
+  ``probes["submit_rejected"]``.
 """
 
 from __future__ import annotations
@@ -43,7 +58,27 @@ REMINDER: str = (
     "containing bash commands, or <action>submit</action> to finish."
 )
 
+SUBMIT_REJECTED: str = (
+    "<observation>submit rejected: the workspace has not changed since the episode started,\n"
+    "so the tests cannot pass. Make a change to the solution file first, then submit again.\n"
+    "</observation>"
+)
+
 VERIFY_OUTPUT_CAP: int = 2000
+
+
+def _read_bytes(path: Path) -> bytes | None:
+    """Return the file's bytes, or None if it is missing or unreadable."""
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def _with_guard_probe(probe_vals: Any, n_rejected: int) -> dict:
+    out = dict(probe_vals or {})
+    out["submit_rejected"] = int(n_rejected)
+    return out
 
 
 def derive_rollout_seed(task_id: str, condition_name: str, seed: int) -> int:
@@ -178,6 +213,7 @@ class AgentRunner:
         pt_total = ct_total = 0
         n_turns = 0
         n_truncated = 0
+        n_submit_rejected = 0
 
         rollout_seed = derive_rollout_seed(task.id, condition.name, seed)
         params = cfg.sampling_params()
@@ -194,6 +230,10 @@ class AgentRunner:
         try:
             tasks.materialize(task, workspace)
             listing = sorted(p.name for p in workspace.iterdir())
+            solution_file = workspace / task.solution_path
+            # Snapshot the stub exactly as materialized, so the comparison is
+            # byte-for-byte against what the agent started with.
+            stub_bytes = _read_bytes(solution_file)
             system = build_system_prompt(injection or "")
             user = build_user_prompt(task, listing)
             messages: list[dict[str, str]] = [
@@ -203,6 +243,8 @@ class AgentRunner:
             trajectory += [_turn(-1, "system", system), _turn(-1, "user", user)]
 
             stopped = "turn_cap"
+            bash_executed = False
+            guard_used = False
             for turn in range(cfg.max_turns):
                 n_turns = turn + 1
                 resp = self.client.complete(
@@ -222,10 +264,20 @@ class AgentRunner:
                 rec["truncated"] = truncated
                 trajectory.append(rec)
                 if kind == "submit":
-                    stopped = "submit"
-                    break
-                if kind == "bash":
+                    no_op = (not bash_executed) or _read_bytes(solution_file) == stub_bytes
+                    if no_op and not guard_used:
+                        guard_used = True
+                        n_submit_rejected += 1
+                        rec["action_kind"] = "submit_rejected"
+                        rec["observation"] = SUBMIT_REJECTED
+                        messages.append({"role": "user", "content": SUBMIT_REJECTED})
+                        logger.info("%s: no-op submit rejected at turn %d", name, turn)
+                    else:
+                        stopped = "submit"
+                        break
+                elif kind == "bash":
                     res = sandbox.run_bash(payload, cwd=str(workspace), timeout=cfg.bash_timeout)
+                    bash_executed = True
                     obs = self._observation(res)
                     rec["observation"] = obs
                     messages.append({"role": "user", "content": obs})
@@ -234,15 +286,17 @@ class AgentRunner:
                 if pt_total + ct_total > cfg.token_cap:
                     stopped = "token_cap"
                     break
-            logger.info("%s: stopped=%s turns=%d tokens=%d truncated=%d", name, stopped,
-                        n_turns, pt_total + ct_total, n_truncated)
+            logger.info("%s: stopped=%s turns=%d tokens=%d truncated=%d submit_rejected=%d",
+                        name, stopped, n_turns, pt_total + ct_total, n_truncated,
+                        n_submit_rejected)
 
             # Write back the pristine tests (not the stub, which would erase
             # the agent's solution) so that editing tests cannot produce a pass.
             restore = {k: v for k, v in task.files.items() if k != task.solution_path}
             _write_files(restore, workspace)
             ok, out = tasks.verify(task, workspace, cfg.verify_timeout)
-            probe_vals = probes.compute(task, trajectory, workspace=workspace)
+            probe_vals = _with_guard_probe(
+                probes.compute(task, trajectory, workspace=workspace), n_submit_rejected)
             _write_trajectory(traj_path, trajectory)
             return _make_rollout(
                 **base, success=bool(ok), stopped_reason=stopped, turns=n_turns,
@@ -263,6 +317,7 @@ class AgentRunner:
             except Exception:
                 logger.exception("%s: probes failed on error path", name)
                 probe_vals = {}
+            probe_vals = _with_guard_probe(probe_vals, n_submit_rejected)
             return _make_rollout(
                 **base, success=False, stopped_reason="error", turns=n_turns,
                 prompt_tokens=pt_total, completion_tokens=ct_total,

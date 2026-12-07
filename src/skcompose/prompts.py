@@ -3,6 +3,16 @@
 The prompt is deliberately plain, with no persona and no "you are an expert".
 The study measures what injected skill documents add. Any extra framing in the
 base prompt would interact with those documents and blur that measurement.
+
+CRITICAL CONSTRAINT on ``SYSTEM_PREAMBLE``: it may state *facts about how
+grading works*: what is graded, what submit does, that the provided stub does
+not pass, and that the existing function names and signatures must be kept.
+It must NEVER contain *strategy advice* such as "read the tests first", "run
+pytest before submitting" or "plan before coding". Those are exactly the
+behaviours the injected skills prescribe. Every condition, including the
+no-skill control, shares this preamble byte-for-byte, so any strategy text
+here would be applied to the control arm too and would absorb the treatment
+effect being measured. Strategy lives only in skills.
 """
 
 from __future__ import annotations
@@ -22,7 +32,15 @@ SYSTEM_PREAMBLE: str = (
     "- You may run the tests at any time.\n"
     "- Do NOT modify the test file. Grading restores the original tests, so editing "
     "them will not help you.\n"
-    "- To finish, reply with exactly <action>submit</action>."
+    "- To finish, reply with exactly <action>submit</action>.\n"
+    "\n"
+    "Grading:\n"
+    "Only the files on disk are graded. <action>submit</action> ends the episode "
+    "immediately and runs the tests against the workspace exactly as it is at that "
+    "moment: code written in your message outside an <action> block is never saved "
+    "and never executed. The provided stub does not pass the tests. The tests import "
+    "the existing function names from the solution file, so keep those names and "
+    "their signatures. Submitting without changing the workspace can only score zero."
 )
 
 _ACTION_RE = re.compile(r"<action>(.*?)</action>", re.IGNORECASE | re.DOTALL)

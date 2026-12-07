@@ -1,0 +1,22 @@
+# Baseline measurement: no skill injected, one seed, all valid tasks (no task_ids key).
+# Measures baseline p (the instrument's base pass rate) for the power calculation.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/baseline.yaml
+design_type: factorial
+tasks_root: data/external/polyglot-benchmark
+lang: python
+seeds: 1
+base_url: http://127.0.0.1:8000/v1
+model: q3-8b
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 4000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

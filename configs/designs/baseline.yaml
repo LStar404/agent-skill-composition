@@ -1,0 +1,6 @@
+# No factors: the baseline (no skill injected) only.
+# Used to measure the instrument's base pass rate before any skill condition runs.
+factors: []
+conditions:
+  - name: c_empty
+    skill_ids: []

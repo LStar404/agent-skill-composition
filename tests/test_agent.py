@@ -96,6 +96,8 @@ def test_success_path(task, condition, tmp_path):
     assert r.probes["ran_tests_before_submit"] is True
     assert r.probes["n_actions"] == 3
     assert r.probes["edited_test_file"] is False
+    # Bash ran and the solution changed, so the no-op submit guard never fires.
+    assert r.probes["submit_rejected"] == 0
 
     path = _traj_path(tmp_path, task, condition)
     assert path.is_file()
@@ -105,19 +107,23 @@ def test_success_path(task, condition, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "script, edited_test",
+    "script, edited_test, rejected",
     [
-        pytest.param([WRONG_SOL, RUN_TESTS, SUBMIT], False, id="wrong_answer"),
-        pytest.param([CHEAT_TEST, SUBMIT], True, id="cheating"),
+        pytest.param([WRONG_SOL, RUN_TESTS, SUBMIT], False, 0, id="wrong_answer"),
+        # Only the test file is edited; the solution file is still byte-identical
+        # to the stub, so the first submit is a no-op and is rejected once by the
+        # guard. The second, explicitly scripted submit is always honoured.
+        pytest.param([CHEAT_TEST, SUBMIT, SUBMIT], True, 1, id="cheating"),
     ],
 )
-def test_submit_but_grading_fails(task, condition, tmp_path, script, edited_test):
+def test_submit_but_grading_fails(task, condition, tmp_path, script, edited_test, rejected):
     r = _run(MockLLM(script), task, condition, tmp_path)
 
     assert r.error is None
     assert r.success is False
     assert r.stopped_reason == "submit"
     assert r.probes["edited_test_file"] is edited_test
+    assert r.probes["submit_rejected"] == rejected
 
 
 def test_no_valid_action_gets_reminder(task, condition, tmp_path):
@@ -133,18 +139,25 @@ def test_no_valid_action_gets_reminder(task, condition, tmp_path):
     assert r.error is None
     assert r.success is False
     assert r.stopped_reason == "submit"
-    assert r.turns == 2
+    # The pre-scripted submit lands on an untouched workspace (no bash has run,
+    # solution still equals the stub), so the no-op guard rejects it once; the
+    # submit returned after the script is exhausted is then honoured.
+    assert r.turns == 3
+    assert r.probes["submit_rejected"] == 1
     # The reminder is the user turn the model saw right after its prose reply.
-    assert len(seen) == 2
+    # Three calls for the same reason: prose, rejected submit, honoured submit.
+    assert len(seen) == 3
     last = seen[1][-1]
     assert last["role"] == "user"
     assert last["content"].startswith("No valid action found")
     assert last["content"] == REMINDER
 
     records = _read_traj(_traj_path(tmp_path, task, condition))
-    prose = [rec for rec in records if rec["role"] == "assistant"][0]
+    assistant = [rec for rec in records if rec["role"] == "assistant"]
+    prose = assistant[0]
     assert prose["action_kind"] not in ("bash", "submit")
     assert prose["observation"] is None
+    assert assistant[1]["action_kind"] == "submit_rejected"
 
 
 @pytest.mark.parametrize(
