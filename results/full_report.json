@@ -1,0 +1,2485 @@
+{
+  "arms": {
+    "generic": {
+      "caveats": [
+        "caveat: an estimate whose se equals its absolute value is a single-task contrast; it has no meaningful interval. Applies to: ['subtract'].",
+        "caveat: real - empty = (other - empty) + (real - other) is an arithmetic identity, not independent evidence; the three differences cannot be counted as three findings."
+      ],
+      "condition_map": {
+        "c0000": "c_empty",
+        "c0001": "c_prove",
+        "c0010": "c_root",
+        "c0100": "c_subtract",
+        "c1000": "c_tester"
+      },
+      "contrasts": {
+        "prove": {
+          "ci90": [
+            -0.16544448960540814,
+            0.03211115627207481
+          ],
+          "difference": -0.06666666666666667,
+          "n": 25,
+          "se": 0.057735026918962574,
+          "single_task": false,
+          "source_key": "diff"
+        },
+        "root": {
+          "ci90": [
+            -0.11992391611068648,
+            0.09325724944401981
+          ],
+          "difference": -0.01333333333333333,
+          "n": 25,
+          "se": 0.062301536750560826,
+          "single_task": false,
+          "source_key": "diff"
+        },
+        "subtract": {
+          "ci90": [
+            -0.07229018879758473,
+            0.018956855464251403
+          ],
+          "difference": -0.026666666666666665,
+          "n": 25,
+          "se": 0.026666666666666665,
+          "single_task": true,
+          "source_key": "diff"
+        },
+        "tester": null
+      },
+      "exploratory": true,
+      "inputs": [
+        "results/exploratory/generic_shard0.jsonl",
+        "results/exploratory/generic_shard1.jsonl"
+      ],
+      "layer": "generic",
+      "n_arm_rows": 300,
+      "n_real_rows": 375,
+      "notes": [
+        "EXPLORATORY: the matched-control arms are not pre-registered as confirmatory; intervals are uncorrected for multiplicity and must not be reported as confirmatory evidence.",
+        "tester: no per-document contrast found in single_block_contrasts output (see 'single_block_contrasts_raw')"
+      ],
+      "raw_rates": {
+        "prove": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_prove",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.17333333333333334,
+            "task_mean": 0.17333333333333337,
+            "task_mean_se": 0.06417568479197179
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.12,
+            "task_mean": 0.12,
+            "task_mean_se": 0.06049181150584978
+          },
+          "real": {
+            "condition": "c_prove",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.10666666666666667,
+            "task_mean": 0.10666666666666666,
+            "task_mean_se": 0.049888765156985884
+          }
+        },
+        "root": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_root",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.16,
+            "task_mean": 0.15999999999999998,
+            "task_mean_se": 0.0612221213953596
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.12,
+            "task_mean": 0.12,
+            "task_mean_se": 0.06049181150584978
+          },
+          "real": {
+            "condition": "c_root",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.14666666666666667,
+            "task_mean": 0.14666666666666667,
+            "task_mean_se": 0.06688851974796627
+          }
+        },
+        "subtract": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_subtract",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.09333333333333334,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.052774853720168526
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.12,
+            "task_mean": 0.12,
+            "task_mean_se": 0.06049181150584978
+          },
+          "real": {
+            "condition": "c_subtract",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.06666666666666667,
+            "task_mean": 0.06666666666666667,
+            "task_mean_se": 0.04714045207910317
+          }
+        },
+        "tester": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_tester",
+            "n_rollouts": 0,
+            "n_tasks": 0,
+            "pooled": null,
+            "task_mean": null,
+            "task_mean_se": null
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.12,
+            "task_mean": 0.12,
+            "task_mean_se": 0.06049181150584978
+          },
+          "real": {
+            "condition": "c_tester",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.09333333333333334,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.052774853720168526
+          }
+        }
+      },
+      "single_block_contrasts_raw": {
+        "prove": {
+          "ci90": [
+            -0.16544448960540814,
+            0.03211115627207481
+          ],
+          "ci95": [
+            -0.18582590568026858,
+            0.05249257234693523
+          ],
+          "diff": -0.06666666666666667,
+          "label": "generic",
+          "n_tasks": 25,
+          "notes": [
+            "[generic] real arm: 1 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.0,
+            "grep": 0.0,
+            "hangman": -0.3333333333333333,
+            "list-ops": -0.6666666666666667,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": -0.3333333333333333,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": -0.6666666666666667,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.0,
+            "transpose": 0.0,
+            "tree-building": 0.3333333333333333,
+            "two-bucket": 0.0,
+            "variable-length-quantity": -0.6666666666666666,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.6666666666666667,
+            "zipper": 0.0
+          },
+          "se": 0.057735026918962574
+        },
+        "root": {
+          "ci90": [
+            -0.11992391611068648,
+            0.09325724944401981
+          ],
+          "ci95": [
+            -0.1419173854200311,
+            0.11525071875336443
+          ],
+          "diff": -0.01333333333333333,
+          "label": "generic",
+          "n_tasks": 25,
+          "notes": [
+            "[generic] real arm: 1 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.0,
+            "grep": 0.0,
+            "hangman": 0.0,
+            "list-ops": -0.3333333333333333,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": -0.6666666666666666,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.3333333333333333,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.33333333333333337,
+            "transpose": 0.0,
+            "tree-building": -0.3333333333333333,
+            "two-bucket": -0.6666666666666666,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": 1.0
+          },
+          "se": 0.062301536750560826
+        },
+        "subtract": {
+          "ci90": [
+            -0.07229018879758473,
+            0.018956855464251403
+          ],
+          "ci95": [
+            -0.08170396164341387,
+            0.028370628310080546
+          ],
+          "diff": -0.026666666666666665,
+          "label": "generic",
+          "n_tasks": 25,
+          "notes": [
+            "[generic] real arm: 1 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.0,
+            "grep": 0.0,
+            "hangman": 0.0,
+            "list-ops": -0.6666666666666666,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.0,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.0,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.0,
+            "transpose": 0.0,
+            "tree-building": 0.0,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": 0.0
+          },
+          "se": 0.026666666666666665
+        },
+        "tester": {
+          "ci90": null,
+          "ci95": null,
+          "diff": null,
+          "label": "generic",
+          "n_tasks": 0,
+          "notes": [
+            "[generic] real arm: 1 errored rollout(s) excluded as infrastructure failures",
+            "refusing: cell c_tester missing in at least one arm for task(s) ['dot-dsl', 'forth', 'go-counting', 'grade-school', 'grep', 'hangman', 'list-ops', 'phone-number', 'pig-latin', 'poker', 'pov', 'proverb', 'react', 'rest-api', 'robot-name', 'scale-generator', 'sgf-parsing', 'simple-linked-list', 'transpose', 'tree-building', 'two-bucket', 'variable-length-quantity', 'wordy', 'zebra-puzzle', 'zipper']"
+          ],
+          "per_task_diff": {},
+          "se": null
+        }
+      },
+      "single_task_documents": [
+        "subtract"
+      ]
+    },
+    "inverted": {
+      "caveats": [
+        "caveat: real - empty = (other - empty) + (real - other) is an arithmetic identity, not independent evidence; the three differences cannot be counted as three findings."
+      ],
+      "condition_map": {
+        "c0000": "c_empty",
+        "c0001": "c_prove",
+        "c0010": "c_root",
+        "c0100": "c_subtract",
+        "c1000": "c_tester"
+      },
+      "contrasts": {
+        "prove": {
+          "ci90": [
+            -0.01999391966505868,
+            0.09999391966505869
+          ],
+          "difference": 0.04,
+          "n": 25,
+          "se": 0.035066075195687774,
+          "single_task": false,
+          "source_key": "diff"
+        },
+        "root": {
+          "ci90": [
+            -0.09877782293874147,
+            0.0987778229387415
+          ],
+          "difference": 8.881784197001253e-18,
+          "n": 25,
+          "se": 0.05773502691896258,
+          "single_task": false,
+          "source_key": "diff"
+        },
+        "subtract": {
+          "ci90": [
+            -0.03851849037315966,
+            0.06518515703982633
+          ],
+          "difference": 0.013333333333333332,
+          "n": 25,
+          "se": 0.030307070437746348,
+          "single_task": false,
+          "source_key": "diff"
+        },
+        "tester": null
+      },
+      "exploratory": true,
+      "inputs": [
+        "results/exploratory/inverted_shard0.jsonl",
+        "results/exploratory/inverted_shard1.jsonl"
+      ],
+      "layer": "inverted",
+      "n_arm_rows": 300,
+      "n_real_rows": 375,
+      "notes": [
+        "EXPLORATORY: the matched-control arms are not pre-registered as confirmatory; intervals are uncorrected for multiplicity and must not be reported as confirmatory evidence.",
+        "tester: no per-document contrast found in single_block_contrasts output (see 'single_block_contrasts_raw')"
+      ],
+      "raw_rates": {
+        "prove": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_prove",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.06666666666666667,
+            "task_mean": 0.06666666666666667,
+            "task_mean_se": 0.04714045207910316
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.0945945945945946,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.049140765305546626
+          },
+          "real": {
+            "condition": "c_prove",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.10666666666666667,
+            "task_mean": 0.10666666666666666,
+            "task_mean_se": 0.049888765156985884
+          }
+        },
+        "root": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_root",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.13513513513513514,
+            "task_mean": 0.14666666666666667,
+            "task_mean_se": 0.057991059336443954
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.0945945945945946,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.049140765305546626
+          },
+          "real": {
+            "condition": "c_root",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.14666666666666667,
+            "task_mean": 0.14666666666666667,
+            "task_mean_se": 0.06688851974796627
+          }
+        },
+        "subtract": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_subtract",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.05333333333333334,
+            "task_mean": 0.05333333333333333,
+            "task_mean_se": 0.041633319989322654
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.0945945945945946,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.049140765305546626
+          },
+          "real": {
+            "condition": "c_subtract",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.06666666666666667,
+            "task_mean": 0.06666666666666667,
+            "task_mean_se": 0.04714045207910317
+          }
+        },
+        "tester": {
+          "empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.04054054054054054,
+            "task_mean": 0.04,
+            "task_mean_se": 0.029313124351717595
+          },
+          "layer": {
+            "condition": "c_tester",
+            "n_rollouts": 0,
+            "n_tasks": 0,
+            "pooled": null,
+            "task_mean": null,
+            "task_mean_se": null
+          },
+          "layer_empty": {
+            "condition": "c_empty",
+            "n_rollouts": 74,
+            "n_tasks": 25,
+            "pooled": 0.0945945945945946,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.049140765305546626
+          },
+          "real": {
+            "condition": "c_tester",
+            "n_rollouts": 75,
+            "n_tasks": 25,
+            "pooled": 0.09333333333333334,
+            "task_mean": 0.09333333333333332,
+            "task_mean_se": 0.052774853720168526
+          }
+        }
+      },
+      "single_block_contrasts_raw": {
+        "prove": {
+          "ci90": [
+            -0.01999391966505868,
+            0.09999391966505869
+          ],
+          "ci95": [
+            -0.03237282215832,
+            0.11237282215832001
+          ],
+          "diff": 0.04,
+          "label": "inverted",
+          "n_tasks": 25,
+          "notes": [
+            "[inverted] real arm: 1 errored rollout(s) excluded as infrastructure failures",
+            "[inverted] control arm: 2 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.6666666666666666,
+            "grep": 0.0,
+            "hangman": 0.0,
+            "list-ops": -0.3333333333333333,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.0,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.3333333333333333,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.0,
+            "transpose": 0.0,
+            "tree-building": 0.3333333333333333,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": 0.0
+          },
+          "se": 0.035066075195687774
+        },
+        "root": {
+          "ci90": [
+            -0.09877782293874147,
+            0.0987778229387415
+          ],
+          "ci95": [
+            -0.11915923901360191,
+            0.11915923901360194
+          ],
+          "diff": 8.881784197001253e-18,
+          "label": "inverted",
+          "n_tasks": 25,
+          "notes": [
+            "[inverted] real arm: 1 errored rollout(s) excluded as infrastructure failures",
+            "[inverted] control arm: 2 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": -0.3333333333333333,
+            "grep": 0.0,
+            "hangman": 0.0,
+            "list-ops": 0.0,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": -1.0,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.0,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.6666666666666667,
+            "transpose": 0.0,
+            "tree-building": 0.0,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": 0.6666666666666667
+          },
+          "se": 0.05773502691896258
+        },
+        "subtract": {
+          "ci90": [
+            -0.03851849037315966,
+            0.06518515703982633
+          ],
+          "ci95": [
+            -0.04921738575029046,
+            0.07588405241695713
+          ],
+          "diff": 0.013333333333333332,
+          "label": "inverted",
+          "n_tasks": 25,
+          "notes": [
+            "[inverted] real arm: 1 errored rollout(s) excluded as infrastructure failures",
+            "[inverted] control arm: 2 errored rollout(s) excluded as infrastructure failures"
+          ],
+          "per_task_diff": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.0,
+            "grep": 0.0,
+            "hangman": 0.0,
+            "list-ops": 0.0,
+            "phone-number": 0.0,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.6666666666666666,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.0,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.0,
+            "transpose": 0.0,
+            "tree-building": 0.0,
+            "two-bucket": -0.3333333333333333,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": 0.0
+          },
+          "se": 0.030307070437746348
+        },
+        "tester": {
+          "ci90": null,
+          "ci95": null,
+          "diff": null,
+          "label": "inverted",
+          "n_tasks": 0,
+          "notes": [
+            "[inverted] real arm: 1 errored rollout(s) excluded as infrastructure failures",
+            "[inverted] control arm: 2 errored rollout(s) excluded as infrastructure failures",
+            "refusing: cell c_tester missing in at least one arm for task(s) ['dot-dsl', 'forth', 'go-counting', 'grade-school', 'grep', 'hangman', 'list-ops', 'phone-number', 'pig-latin', 'poker', 'pov', 'proverb', 'react', 'rest-api', 'robot-name', 'scale-generator', 'sgf-parsing', 'simple-linked-list', 'transpose', 'tree-building', 'two-bucket', 'variable-length-quantity', 'wordy', 'zebra-puzzle', 'zipper']"
+          ],
+          "per_task_diff": {},
+          "se": null
+        }
+      },
+      "single_task_documents": []
+    }
+  },
+  "contrast_correlations": {
+    "analysis": "contrast_correlations",
+    "correlation_matrix": {
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "r": [
+        [
+          1.0,
+          0.1660998318819769,
+          0.48909981168114797,
+          -0.4834939992343387
+        ],
+        [
+          0.1660998318819769,
+          1.0,
+          -0.39595331015305085,
+          0.20587386625523937
+        ],
+        [
+          0.48909981168114797,
+          -0.39595331015305085,
+          1.0,
+          -0.8579160810561474
+        ],
+        [
+          -0.4834939992343387,
+          0.20587386625523937,
+          -0.8579160810561474,
+          1.0
+        ]
+      ]
+    },
+    "delta_bar_variance": {
+      "interpretation": "ratio < 1: contrasts cancel within task, so Delta-bar is more precise than independence predicts; ratio > 1: contrasts co-move",
+      "ratio": 0.7813390389193573,
+      "sd_if_contrasts_independent": 0.04623404379410863,
+      "sd_observed": 0.03612446334344431
+    },
+    "est": -0.14604831343752878,
+    "exploratory": true,
+    "factors": [
+      "prove",
+      "root",
+      "subtract",
+      "tester"
+    ],
+    "n_boot": 500,
+    "n_rollouts": 1199,
+    "n_tasks": 25,
+    "notes": [
+      "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence",
+      "1 errored rollout(s) excluded as infrastructure failures",
+      "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+    ],
+    "null_method": "within-task cell exchangeability: each cell redrawn (s draws, with replacement) from the task's outcomes pooled over all cells",
+    "outcome": "success",
+    "pairs": [
+      {
+        "a": "prove",
+        "b": "root",
+        "ci95_bootstrap": [
+          -0.23730929233913362,
+          0.5011115798269621
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.6192261693531216,
+          0.6180866039433484
+        ],
+        "p_two_sided": 0.6387225548902196,
+        "r": 0.1660998318819769
+      },
+      {
+        "a": "prove",
+        "b": "subtract",
+        "ci95_bootstrap": [
+          -0.03749531546635061,
+          0.7188410660671392
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.6676880004804522,
+          0.6937598054905167
+        ],
+        "p_two_sided": 0.22954091816367264,
+        "r": 0.48909981168114797
+      },
+      {
+        "a": "prove",
+        "b": "tester",
+        "ci95_bootstrap": [
+          -0.7281261008668849,
+          0.06187662800838402
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.6489365024842918,
+          0.6457130712317125
+        ],
+        "p_two_sided": 0.17964071856287425,
+        "r": -0.4834939992343387
+      },
+      {
+        "a": "root",
+        "b": "subtract",
+        "ci95_bootstrap": [
+          -0.6947520681406419,
+          0.10157110036178164
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.7034491203482731,
+          0.6596282269772521
+        ],
+        "p_two_sided": 0.3153692614770459,
+        "r": -0.39595331015305085
+      },
+      {
+        "a": "root",
+        "b": "tester",
+        "ci95_bootstrap": [
+          -0.21210000902881684,
+          0.5439749264139372
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.6581655371657673,
+          0.6791552099129299
+        ],
+        "p_two_sided": 0.5848303393213573,
+        "r": 0.20587386625523937
+      },
+      {
+        "a": "subtract",
+        "b": "tester",
+        "ci95_bootstrap": [
+          -0.8650621423698591,
+          -0.29838144664433885
+        ],
+        "n_boot_valid": 500,
+        "null_q025_q975": [
+          -0.6633223745976505,
+          0.6418827600650382
+        ],
+        "p_two_sided": 0.005988023952095809,
+        "r": -0.8579160810561474
+      }
+    ],
+    "per_document": {
+      "prove": {
+        "ci90": [
+          -0.02545333688728452,
+          0.032120003553951185
+        ],
+        "ci95": [
+          -0.031393061875352596,
+          0.038059728542019264
+        ],
+        "df": 24,
+        "expected_sd_binomial": 0.0645273054462074,
+        "expected_sd_binomial_pooled_p": 0.0904129487662248,
+        "mean": 0.0033333333333333335,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.16666666666666666,
+          "grep": 0.0,
+          "hangman": 0.041666666666666664,
+          "list-ops": 0.08333333333333331,
+          "phone-number": 0.041666666666666664,
+          "pig-latin": -0.08333333333333333,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.20833333333333334,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.24999999999999997,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.04166666666666667,
+          "transpose": 0.0,
+          "tree-building": 0.041666666666666664,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.0,
+          "zipper": -0.125
+        },
+        "ratio": 1.303760530883721,
+        "sd_across_tasks": 0.08412815400504338,
+        "se": 0.016825630801008677
+      },
+      "root": {
+        "ci90": [
+          0.01897221593986418,
+          0.09436111739346917
+        ],
+        "ci95": [
+          0.01119449558604814,
+          0.1021388377472852
+        ],
+        "df": 24,
+        "expected_sd_binomial": 0.0645273054462074,
+        "expected_sd_binomial_pooled_p": 0.0904129487662248,
+        "mean": 0.05666666666666667,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.16666666666666666,
+          "grep": 0.0,
+          "hangman": -0.041666666666666664,
+          "list-ops": 0.4166666666666667,
+          "phone-number": 0.041666666666666664,
+          "pig-latin": 0.08333333333333333,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.12500000000000003,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 1.3877787807814457e-17,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.29166666666666663,
+          "transpose": 0.0,
+          "tree-building": -0.041666666666666664,
+          "two-bucket": 0.08333333333333333,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.08333333333333337,
+          "zipper": 0.20833333333333331
+        },
+        "ratio": 1.7071976965139766,
+        "sd_across_tasks": 0.11016086722001904,
+        "se": 0.022032173444003808
+      },
+      "subtract": {
+        "ci90": [
+          -0.056311443962169014,
+          0.0029781106288356875
+        ],
+        "ci95": [
+          -0.062428227289950136,
+          0.009094893956616806
+        ],
+        "df": 24,
+        "expected_sd_binomial": 0.0645273054462074,
+        "expected_sd_binomial_pooled_p": 0.0904129487662248,
+        "mean": -0.026666666666666665,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.08333333333333334,
+          "grep": 0.0,
+          "hangman": -0.041666666666666664,
+          "list-ops": -0.24999999999999997,
+          "phone-number": -0.041666666666666664,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.20833333333333331,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.24999999999999997,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.04166666666666667,
+          "transpose": 0.0,
+          "tree-building": -0.041666666666666664,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.0,
+          "zipper": -0.125
+        },
+        "ratio": 1.342624565068029,
+        "sd_across_tasks": 0.08663594540972606,
+        "se": 0.017327189081945214
+      },
+      "tester": {
+        "ci90": [
+          -0.01626569582180036,
+          0.042932362488467025
+        ],
+        "ci95": [
+          -0.022373039663513006,
+          0.049039706330179664
+        ],
+        "df": 24,
+        "expected_sd_binomial": 0.0645273054462074,
+        "expected_sd_binomial_pooled_p": 0.0904129487662248,
+        "mean": 0.01333333333333333,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -1.3877787807814457e-17,
+          "grep": 0.0,
+          "hangman": 0.041666666666666664,
+          "list-ops": 0.24999999999999994,
+          "phone-number": 0.041666666666666664,
+          "pig-latin": 0.08333333333333333,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.20833333333333331,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.24999999999999997,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.04166666666666667,
+          "transpose": 0.0,
+          "tree-building": -0.041666666666666664,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 5.551115123125783e-17,
+          "zipper": -0.04166666666666668
+        },
+        "ratio": 1.340552612344186,
+        "sd_across_tasks": 0.08650224788344454,
+        "se": 0.017300449576688907
+      }
+    },
+    "seed": 0
+  },
+  "departure_note": "consequence: in (all-on minus none) - k * Delta-bar every main effect cancels and every pair (two-way) interaction term cancels, so the departure from additivity measures three-way-and-higher structure only; it is silent about pair interactions (see the pair-interaction table for those).",
+  "dose_response": {
+    "additive_prediction": {
+      "ci90": [
+        -0.002777090917848439,
+        0.09611042425118177
+      ],
+      "ci95": [
+        -0.012979115680628435,
+        0.10631244901396175
+      ],
+      "delta_bar": 0.011666666666666665,
+      "delta_bar_se": 0.007224892668688862,
+      "df": 24,
+      "est": 0.04666666666666666,
+      "k_max": 4
+    },
+    "all_on_minus_none": {
+      "cells": [
+        "c1111",
+        "c0000"
+      ],
+      "ci90": [
+        0.02036858467886342,
+        0.1396314153211366
+      ],
+      "ci95": [
+        0.008064479864297674,
+        0.15193552013570233
+      ],
+      "df": 24,
+      "est": 0.08,
+      "n_tasks": 25,
+      "p": 0.03076030936185515,
+      "per_task": {
+        "dot-dsl": 0.0,
+        "forth": 0.0,
+        "go-counting": 0.0,
+        "grade-school": 0.3333333333333333,
+        "grep": 0.0,
+        "hangman": 0.0,
+        "list-ops": 0.3333333333333333,
+        "phone-number": 0.0,
+        "pig-latin": 0.0,
+        "poker": 0.0,
+        "pov": 0.0,
+        "proverb": 0.3333333333333333,
+        "react": 0.0,
+        "rest-api": 0.0,
+        "robot-name": 0.0,
+        "scale-generator": 0.0,
+        "sgf-parsing": 0.0,
+        "simple-linked-list": 0.6666666666666666,
+        "transpose": 0.0,
+        "tree-building": 0.0,
+        "two-bucket": 0.0,
+        "variable-length-quantity": 0.0,
+        "wordy": 0.0,
+        "zebra-puzzle": 0.33333333333333337,
+        "zipper": 0.0
+      },
+      "se": 0.03485419364746249,
+      "t": 2.295276167028018
+    },
+    "analysis": "dose_response",
+    "by_k": {
+      "0": {
+        "cells": [
+          "c0000"
+        ],
+        "mean": 0.04,
+        "n_cells": 1,
+        "n_rollouts": 74,
+        "n_successes": 3.0,
+        "n_task_cells": 25,
+        "wilson95": [
+          0.01388243122197886,
+          0.11254709579091648
+        ]
+      },
+      "1": {
+        "cells": [
+          "c0001",
+          "c0010",
+          "c0100",
+          "c1000"
+        ],
+        "mean": 0.10333333333333332,
+        "n_cells": 4,
+        "n_rollouts": 300,
+        "n_successes": 31.0,
+        "n_task_cells": 100,
+        "wilson95": [
+          0.07375658473854114,
+          0.142940172432932
+        ]
+      },
+      "2": {
+        "cells": [
+          "c0011",
+          "c0101",
+          "c0110",
+          "c1001",
+          "c1010",
+          "c1100"
+        ],
+        "mean": 0.12444444444444443,
+        "n_cells": 6,
+        "n_rollouts": 450,
+        "n_successes": 56.0,
+        "n_task_cells": 150,
+        "wilson95": [
+          0.09708868974109144,
+          0.15815784309376205
+        ]
+      },
+      "3": {
+        "cells": [
+          "c0111",
+          "c1011",
+          "c1101",
+          "c1110"
+        ],
+        "mean": 0.11000000000000001,
+        "n_cells": 4,
+        "n_rollouts": 300,
+        "n_successes": 33.0,
+        "n_task_cells": 100,
+        "wilson95": [
+          0.07940528531126051,
+          0.15045623224388538
+        ]
+      },
+      "4": {
+        "cells": [
+          "c1111"
+        ],
+        "mean": 0.12,
+        "n_cells": 1,
+        "n_rollouts": 75,
+        "n_successes": 9.0,
+        "n_task_cells": 25,
+        "wilson95": [
+          0.06443371823944515,
+          0.2125964020474873
+        ]
+      }
+    },
+    "departure_from_additivity": {
+      "ci90": [
+        -0.011752368170666619,
+        0.0784190348373333
+      ],
+      "ci95": [
+        -0.021055169285749506,
+        0.08772183595241619
+      ],
+      "df": 24,
+      "est": 0.03333333333333334,
+      "n_tasks": 25,
+      "p": 0.2180480214884382,
+      "per_task": {
+        "dot-dsl": 0.0,
+        "forth": 0.0,
+        "go-counting": 0.0,
+        "grade-school": 0.08333333333333331,
+        "grep": 0.0,
+        "hangman": 0.0,
+        "list-ops": -0.16666666666666663,
+        "phone-number": -0.08333333333333333,
+        "pig-latin": -0.08333333333333333,
+        "poker": 0.0,
+        "pov": 0.0,
+        "proverb": -5.551115123125783e-17,
+        "react": 0.0,
+        "rest-api": 0.0,
+        "robot-name": 0.25,
+        "scale-generator": 0.0,
+        "sgf-parsing": 0.0,
+        "simple-linked-list": 0.5,
+        "transpose": 0.0,
+        "tree-building": 0.08333333333333333,
+        "two-bucket": -0.08333333333333333,
+        "variable-length-quantity": 0.0,
+        "wordy": 0.0,
+        "zebra-puzzle": 0.2500000000000001,
+        "zipper": 0.08333333333333336
+      },
+      "se": 0.026352313834736497,
+      "t": 1.2649110640673518
+    },
+    "est": -0.011111111111111106,
+    "exploratory": true,
+    "factors": [
+      "prove",
+      "root",
+      "subtract",
+      "tester"
+    ],
+    "linear": {
+      "ci90": [
+        -0.0006942727294621098,
+        0.024027606062795442
+      ],
+      "ci95": [
+        -0.0032447789201571087,
+        0.026578112253490438
+      ],
+      "df": 24,
+      "est": 0.011666666666666665,
+      "n_tasks": 25,
+      "p": 0.11942858648776943,
+      "per_task": {
+        "dot-dsl": 0.0,
+        "forth": 0.0,
+        "go-counting": 0.0,
+        "grade-school": 0.0625,
+        "grep": 0.0,
+        "hangman": 0.0,
+        "list-ops": 0.12499999999999999,
+        "phone-number": 0.020833333333333332,
+        "pig-latin": 0.020833333333333332,
+        "poker": 0.0,
+        "pov": 0.0,
+        "proverb": 0.08333333333333334,
+        "react": 0.0,
+        "rest-api": 0.0,
+        "robot-name": -0.0625,
+        "scale-generator": 0.0,
+        "sgf-parsing": 0.0,
+        "simple-linked-list": 0.04166666666666666,
+        "transpose": 0.0,
+        "tree-building": -0.020833333333333332,
+        "two-bucket": 0.020833333333333332,
+        "variable-length-quantity": 0.0,
+        "wordy": 0.0,
+        "zebra-puzzle": 0.020833333333333315,
+        "zipper": -0.02083333333333334
+      },
+      "se": 0.007224892668688862,
+      "sum_dev_squares": 16.0,
+      "t": 1.614787541028464
+    },
+    "n_rollouts": 1199,
+    "n_tasks": 25,
+    "notes": [
+      "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence",
+      "1 errored rollout(s) excluded as infrastructure failures",
+      "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted",
+      "by_k Wilson intervals pool rollouts and ignore task clustering (descriptive only)"
+    ],
+    "outcome": "success",
+    "quadratic": {
+      "ci90": [
+        -0.02322752932071441,
+        0.0010053070984921992
+      ],
+      "ci95": [
+        -0.025727581999746323,
+        0.0035053597775241106
+      ],
+      "df": 24,
+      "est": -0.011111111111111106,
+      "n_tasks": 25,
+      "p": 0.12975613745426953,
+      "per_task": {
+        "dot-dsl": 0.0,
+        "forth": 0.0,
+        "go-counting": 0.0,
+        "grade-school": -0.013888888888888886,
+        "grep": 0.0,
+        "hangman": -0.013888888888888888,
+        "list-ops": -0.13888888888888887,
+        "phone-number": 0.0,
+        "pig-latin": -0.013888888888888888,
+        "poker": 0.0,
+        "pov": 0.0,
+        "proverb": -0.06944444444444443,
+        "react": 0.0,
+        "rest-api": 0.0,
+        "robot-name": -0.041666666666666664,
+        "scale-generator": 0.0,
+        "sgf-parsing": 0.0,
+        "simple-linked-list": 0.06944444444444445,
+        "transpose": 0.0,
+        "tree-building": 0.0,
+        "two-bucket": -0.013888888888888888,
+        "variable-length-quantity": 0.0,
+        "wordy": 0.0,
+        "zebra-puzzle": -0.041666666666666664,
+        "zipper": 0.0
+      },
+      "se": 0.007081971546656645,
+      "sum_q_squares": 24.0,
+      "t": -1.5689290811054717
+    }
+  },
+  "inputs": {
+    "cells": 16,
+    "factors": [
+      "prove",
+      "root",
+      "subtract",
+      "tester"
+    ],
+    "main": [
+      "results/main/shard0.jsonl",
+      "results/main/shard1.jsonl"
+    ],
+    "margin": 0.05,
+    "seeds": 3,
+    "tasks": "results/test_tasks.txt"
+  },
+  "pair_interactions": [
+    {
+      "a": "prove",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c0010",
+          "10": "c0001",
+          "11": "c0011"
+        },
+        "ci90": [
+          -0.17057927583658405,
+          0.06391260916991738
+        ],
+        "ci95": [
+          -0.1947713289326508,
+          0.08810466226598414
+        ],
+        "df": 24,
+        "est": -0.05333333333333333,
+        "n_tasks": 25,
+        "p": 0.4440251351048935,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.0,
+          "grep": 0.0,
+          "hangman": 0.0,
+          "list-ops": 0.3333333333333334,
+          "phone-number": 0.0,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 1.0,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.3333333333333333,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.6666666666666667,
+          "transpose": 0.0,
+          "tree-building": -0.3333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": -1.0
+        },
+        "se": 0.0685295286449301,
+        "t": -0.7782533221506258
+      },
+      "averaged": {
+        "ci90": [
+          -0.11375490218315366,
+          0.007088235516487004
+        ],
+        "ci95": [
+          -0.12622204407782503,
+          0.01955537741115837
+        ],
+        "df": 24,
+        "est": -0.05333333333333333,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.1440539980350711,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.16666666666666663,
+          "grep": 0.0,
+          "hangman": -0.08333333333333333,
+          "list-ops": -0.5,
+          "phone-number": 0.08333333333333333,
+          "pig-latin": -0.16666666666666666,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.4166666666666667,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.5,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.08333333333333331,
+          "transpose": 0.0,
+          "tree-building": -0.08333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.0,
+          "zipper": -0.25
+        },
+        "se": 0.03531603350069515,
+        "t": -1.510173370185628,
+        "weight_sum_squares": 1.0
+      },
+      "b": "root",
+      "est": -0.05333333333333333,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    },
+    {
+      "a": "prove",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c0100",
+          "10": "c0001",
+          "11": "c0101"
+        },
+        "ci90": [
+          -0.10723542178607691,
+          0.0005687551194102358
+        ],
+        "ci95": [
+          -0.11835736049027987,
+          0.0116906938236132
+        ],
+        "df": 24,
+        "est": -0.05333333333333334,
+        "n_tasks": 25,
+        "p": 0.10343122227385518,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.6666666666666666,
+          "grep": 0.0,
+          "hangman": 0.0,
+          "list-ops": 0.0,
+          "phone-number": 0.0,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.0,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.0,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.0,
+          "transpose": 0.0,
+          "tree-building": -0.3333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": 0.0
+        },
+        "se": 0.03150543750835072,
+        "t": -1.692829478060636
+      },
+      "averaged": {
+        "ci90": [
+          -0.10193420965627883,
+          0.008600876322945504
+        ],
+        "ci95": [
+          -0.1133378907214618,
+          0.02000455738812846
+        ],
+        "df": 24,
+        "est": -0.04666666666666667,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.16149190247285342,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.33333333333333337,
+          "grep": 0.0,
+          "hangman": -0.08333333333333333,
+          "list-ops": -0.5,
+          "phone-number": -0.08333333333333333,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.41666666666666663,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.0,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.25,
+          "transpose": 0.0,
+          "tree-building": -0.08333333333333333,
+          "two-bucket": 0.16666666666666666,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.1666666666666667,
+          "zipper": 0.08333333333333336
+        },
+        "se": 0.0323035372446814,
+        "t": -1.4446302370292305,
+        "weight_sum_squares": 1.0
+      },
+      "b": "subtract",
+      "est": -0.04666666666666667,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    },
+    {
+      "a": "prove",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c1000",
+          "10": "c0001",
+          "11": "c1001"
+        },
+        "ci90": [
+          -0.09185670386877298,
+          0.038523370535439666
+        ],
+        "ci95": [
+          -0.10530775221771008,
+          0.05197441888437676
+        ],
+        "df": 24,
+        "est": -0.02666666666666666,
+        "n_tasks": 25,
+        "p": 0.4907470283676453,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.6666666666666666,
+          "grep": 0.0,
+          "hangman": 0.3333333333333333,
+          "list-ops": 1.1102230246251565e-16,
+          "phone-number": 0.0,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.0,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.3333333333333334,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.0,
+          "transpose": 0.0,
+          "tree-building": -0.3333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": 0.0
+        },
+        "se": 0.03810317377662721,
+        "t": -0.6998542122237651
+      },
+      "averaged": {
+        "ci90": [
+          -0.044316152030061666,
+          0.030982818696728334
+        ],
+        "ci95": [
+          -0.05208459441283826,
+          0.038751261079504926
+        ],
+        "df": 24,
+        "est": -0.006666666666666665,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.7645389550694488,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": -0.16666666666666669,
+          "grep": 0.0,
+          "hangman": 0.08333333333333333,
+          "list-ops": -0.16666666666666663,
+          "phone-number": 0.08333333333333333,
+          "pig-latin": -0.16666666666666666,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.08333333333333337,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.0,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.25,
+          "transpose": 0.0,
+          "tree-building": -0.08333333333333333,
+          "two-bucket": -0.16666666666666666,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.1666666666666667,
+          "zipper": 0.25
+        },
+        "se": 0.02200589146704262,
+        "t": -0.30294917507209723,
+        "weight_sum_squares": 1.0
+      },
+      "b": "tester",
+      "est": -0.006666666666666665,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    },
+    {
+      "a": "root",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c0100",
+          "10": "c0010",
+          "11": "c0110"
+        },
+        "ci90": [
+          -0.14951175954513773,
+          0.09617842621180439
+        ],
+        "ci95": [
+          -0.17485911866099652,
+          0.12152578532766317
+        ],
+        "df": 24,
+        "est": -0.02666666666666667,
+        "n_tasks": 25,
+        "p": 0.713605122017408,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.3333333333333333,
+          "grep": 0.0,
+          "hangman": 0.0,
+          "list-ops": 0.6666666666666667,
+          "phone-number": 0.0,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.0,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.6666666666666666,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -1.0,
+          "transpose": 0.0,
+          "tree-building": 0.0,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": -1.0
+        },
+        "se": 0.07180219742846004,
+        "t": -0.3713906763541038
+      },
+      "averaged": {
+        "ci90": [
+          -0.06540510576949164,
+          0.0520717724361583
+        ],
+        "ci95": [
+          -0.07752495748646025,
+          0.06419162415312692
+        ],
+        "df": 24,
+        "est": -0.006666666666666674,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.8476685197837005,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.0,
+          "grep": 0.0,
+          "hangman": 0.08333333333333333,
+          "list-ops": 0.16666666666666663,
+          "phone-number": -0.08333333333333333,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.5833333333333334,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.49999999999999994,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.08333333333333336,
+          "transpose": 0.0,
+          "tree-building": 0.08333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.0,
+          "zipper": -0.25
+        },
+        "se": 0.034332254567734165,
+        "t": -0.19418085851350064,
+        "weight_sum_squares": 1.0
+      },
+      "b": "subtract",
+      "est": -0.006666666666666674,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    },
+    {
+      "a": "root",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c1000",
+          "10": "c0010",
+          "11": "c1010"
+        },
+        "ci90": [
+          -0.15078001224004292,
+          0.0707800122400429
+        ],
+        "ci95": [
+          -0.17363791146346158,
+          0.09363791146346157
+        ],
+        "df": 24,
+        "est": -0.04,
+        "n_tasks": 25,
+        "p": 0.5425525687790282,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.3333333333333333,
+          "grep": 0.0,
+          "hangman": 0.0,
+          "list-ops": 1.1102230246251565e-16,
+          "phone-number": 0.0,
+          "pig-latin": 0.3333333333333333,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": 0.0,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.3333333333333334,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -1.0,
+          "transpose": 0.0,
+          "tree-building": 0.0,
+          "two-bucket": 0.3333333333333333,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": -1.0
+        },
+        "se": 0.06475023237481539,
+        "t": -0.6177584007491224
+      },
+      "averaged": {
+        "ci90": [
+          -0.03386795808378937,
+          0.020534624750456032
+        ],
+        "ci95": [
+          -0.03948056242808361,
+          0.02614722909475027
+        ],
+        "df": 24,
+        "est": -0.00666666666666667,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.6787161739316698,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.16666666666666669,
+          "grep": 0.0,
+          "hangman": -0.08333333333333333,
+          "list-ops": -0.16666666666666663,
+          "phone-number": 0.08333333333333333,
+          "pig-latin": 0.16666666666666666,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.08333333333333336,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.16666666666666669,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": -0.08333333333333336,
+          "transpose": 0.0,
+          "tree-building": 0.08333333333333333,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": 0.0,
+          "zipper": -0.08333333333333336
+        },
+        "se": 0.015898986690282425,
+        "t": -0.41931393468876754,
+        "weight_sum_squares": 1.0
+      },
+      "b": "tester",
+      "est": -0.00666666666666667,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    },
+    {
+      "a": "subtract",
+      "analysis": "pair_interaction",
+      "anchored": {
+        "cells": {
+          "00": "c0000",
+          "01": "c1000",
+          "10": "c0100",
+          "11": "c1100"
+        },
+        "ci90": [
+          -0.1072354217860769,
+          0.0005687551194102428
+        ],
+        "ci95": [
+          -0.11835736049027987,
+          0.011690693823613207
+        ],
+        "df": 24,
+        "est": -0.05333333333333333,
+        "n_tasks": 25,
+        "p": 0.10343122227385518,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.0,
+          "grep": 0.0,
+          "hangman": 0.0,
+          "list-ops": -0.6666666666666666,
+          "phone-number": 0.0,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.3333333333333333,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": 0.0,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.0,
+          "transpose": 0.0,
+          "tree-building": 0.0,
+          "two-bucket": 0.0,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.33333333333333337,
+          "zipper": 0.0
+        },
+        "se": 0.03150543750835072,
+        "t": -1.6928294780606359
+      },
+      "averaged": {
+        "ci90": [
+          -0.08350885719890765,
+          0.056842190532240974
+        ],
+        "ci95": [
+          -0.09798859068182289,
+          0.07132192401515622
+        ],
+        "df": 24,
+        "est": -0.01333333333333334,
+        "n_configurations": 4,
+        "n_tasks": 25,
+        "p": 0.7479469739367749,
+        "per_task": {
+          "dot-dsl": 0.0,
+          "forth": 0.0,
+          "go-counting": 0.0,
+          "grade-school": 0.3333333333333333,
+          "grep": 0.0,
+          "hangman": -0.08333333333333333,
+          "list-ops": -0.5,
+          "phone-number": -0.08333333333333333,
+          "pig-latin": 0.0,
+          "poker": 0.0,
+          "pov": 0.0,
+          "proverb": -0.24999999999999997,
+          "react": 0.0,
+          "rest-api": 0.0,
+          "robot-name": -0.33333333333333337,
+          "scale-generator": 0.0,
+          "sgf-parsing": 0.0,
+          "simple-linked-list": 0.5833333333333333,
+          "transpose": 0.0,
+          "tree-building": 0.08333333333333333,
+          "two-bucket": -0.16666666666666666,
+          "variable-length-quantity": 0.0,
+          "wordy": 0.0,
+          "zebra-puzzle": -0.16666666666666674,
+          "zipper": 0.25
+        },
+        "se": 0.04101715991396049,
+        "t": -0.3250672001986964,
+        "weight_sum_squares": 1.0
+      },
+      "b": "tester",
+      "est": -0.01333333333333334,
+      "exploratory": true,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "EXPLORATORY analysis (not pre-registered as confirmatory); intervals are not corrected for multiplicity and must not be reported as confirmatory evidence; one of 6 possible pairs",
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success"
+    }
+  ],
+  "provenance": [
+    {
+      "block": "grid / primary / D6 / responsiveness / per-skill / conclusion",
+      "function": "skcompose.analysis.report.build_report + format_full_report",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl",
+        "results/test_tasks.txt"
+      ]
+    },
+    {
+      "block": "dose-response",
+      "function": "skcompose.analysis.deep.dose_response",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl"
+      ]
+    },
+    {
+      "block": "contrast correlations",
+      "function": "skcompose.analysis.deep.contrast_correlations (n_boot=500, seed=0)",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl"
+      ]
+    },
+    {
+      "block": "pair interactions",
+      "function": "skcompose.analysis.deep.pair_interaction",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl"
+      ]
+    },
+    {
+      "block": "matched-control arm 'generic' (exploratory)",
+      "function": "skcompose.analysis.factorial.single_block_contrasts (real rows = main run single-document cells renamed)",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl",
+        "results/exploratory/generic_shard0.jsonl",
+        "results/exploratory/generic_shard1.jsonl"
+      ]
+    },
+    {
+      "block": "matched-control arm 'inverted' (exploratory)",
+      "function": "skcompose.analysis.factorial.single_block_contrasts (real rows = main run single-document cells renamed)",
+      "inputs": [
+        "results/main/shard0.jsonl",
+        "results/main/shard1.jsonl",
+        "results/exploratory/inverted_shard0.jsonl",
+        "results/exploratory/inverted_shard1.jsonl"
+      ]
+    }
+  ],
+  "report": {
+    "d6": {
+      "ci90": [
+        -0.0016784638854103577,
+        0.050289574996521466
+      ],
+      "ci95": [
+        -0.007539716810049064,
+        0.05615082792116017
+      ],
+      "df": 11,
+      "est": 0.024305555555555552,
+      "estimand": "the average effect among tasks that were not deterministically unsolved or solved under every condition in this design",
+      "estimator": "Appendix B factorial contrast, weights (k_c-2)/2^k, task-level t interval",
+      "expected_weight_sum_squares": 0.0625,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_cells": 16,
+      "n_rollouts": 576,
+      "n_tasks": 12,
+      "notes": [
+        "restricted to a pre-specified subset of 12 of 25 task(s)"
+      ],
+      "outcome": "success",
+      "per_task_D": {
+        "grade-school": 0.0625,
+        "hangman": 0.0,
+        "list-ops": 0.125,
+        "phone-number": 0.020833333333333332,
+        "pig-latin": 0.020833333333333332,
+        "proverb": 0.08333333333333333,
+        "robot-name": -0.0625,
+        "simple-linked-list": 0.04166666666666666,
+        "tree-building": -0.020833333333333332,
+        "two-bucket": 0.020833333333333332,
+        "zebra-puzzle": 0.020833333333333336,
+        "zipper": -0.020833333333333336
+      },
+      "se": 0.014468644742886162,
+      "subset_label": "D6 non-degenerate tasks (secondary, conditional)",
+      "task_subset": [
+        "grade-school",
+        "hangman",
+        "list-ops",
+        "phone-number",
+        "pig-latin",
+        "proverb",
+        "robot-name",
+        "simple-linked-list",
+        "tree-building",
+        "two-bucket",
+        "zebra-puzzle",
+        "zipper"
+      ],
+      "tost": {
+        "alpha": 0.05,
+        "df": 11,
+        "equivalent": false,
+        "margin": 0.05,
+        "p_lower": 0.0001627222188101013,
+        "p_upper": 0.05169425548113315,
+        "units": "success probability (0.05 = 5 pp)"
+      },
+      "weight_sum": 0.0,
+      "weight_sum_squares": 0.0625,
+      "weights": {
+        "c0000": -0.125,
+        "c0001": -0.0625,
+        "c0010": -0.0625,
+        "c0011": 0.0,
+        "c0100": -0.0625,
+        "c0101": 0.0,
+        "c0110": 0.0,
+        "c0111": 0.0625,
+        "c1000": -0.0625,
+        "c1001": 0.0,
+        "c1010": 0.0,
+        "c1011": 0.0625,
+        "c1100": 0.0,
+        "c1101": 0.0625,
+        "c1110": 0.0625,
+        "c1111": 0.125
+      }
+    },
+    "degenerate": {
+      "ceiling_tasks": [],
+      "floor_tasks": [
+        "dot-dsl",
+        "forth",
+        "go-counting",
+        "grep",
+        "poker",
+        "pov",
+        "react",
+        "rest-api",
+        "scale-generator",
+        "sgf-parsing",
+        "transpose",
+        "variable-length-quantity",
+        "wordy"
+      ],
+      "n_ceiling": 0,
+      "n_floor": 13,
+      "n_no_data": 0,
+      "n_non_degenerate": 12,
+      "n_tasks": 25,
+      "no_data_tasks": []
+    },
+    "grid": {
+      "checked": true,
+      "complete": true,
+      "duplicates": [],
+      "missing": [],
+      "n_cells": 16,
+      "n_rows": 1200,
+      "n_seeds": 3,
+      "n_tasks": 25,
+      "notes": []
+    },
+    "per_skill": {
+      "exploratory": true,
+      "factors": {
+        "prove": {
+          "ci90": [
+            -0.02545333688728452,
+            0.032120003553951185
+          ],
+          "ci95": [
+            -0.031393061875352596,
+            0.038059728542019264
+          ],
+          "est": 0.0033333333333333327,
+          "n_tasks": 25,
+          "per_task_D": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.16666666666666666,
+            "grep": 0.0,
+            "hangman": 0.041666666666666664,
+            "list-ops": 0.08333333333333333,
+            "phone-number": 0.041666666666666664,
+            "pig-latin": -0.08333333333333333,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.20833333333333331,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": -0.25,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": -0.04166666666666667,
+            "transpose": 0.0,
+            "tree-building": 0.041666666666666664,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": -0.125
+          },
+          "se": 0.016825630801008677
+        },
+        "root": {
+          "ci90": [
+            0.018972215939864173,
+            0.09436111739346915
+          ],
+          "ci95": [
+            0.011194495586048132,
+            0.10213883774728519
+          ],
+          "est": 0.056666666666666664,
+          "n_tasks": 25,
+          "per_task_D": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.16666666666666666,
+            "grep": 0.0,
+            "hangman": -0.041666666666666664,
+            "list-ops": 0.4166666666666667,
+            "phone-number": 0.041666666666666664,
+            "pig-latin": 0.08333333333333333,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.125,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.0,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": 0.29166666666666663,
+            "transpose": 0.0,
+            "tree-building": -0.041666666666666664,
+            "two-bucket": 0.08333333333333333,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.08333333333333334,
+            "zipper": 0.20833333333333331
+          },
+          "se": 0.022032173444003808
+        },
+        "subtract": {
+          "ci90": [
+            -0.056311443962169014,
+            0.0029781106288356875
+          ],
+          "ci95": [
+            -0.062428227289950136,
+            0.009094893956616806
+          ],
+          "est": -0.026666666666666665,
+          "n_tasks": 25,
+          "per_task_D": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": -0.08333333333333333,
+            "grep": 0.0,
+            "hangman": -0.041666666666666664,
+            "list-ops": -0.25,
+            "phone-number": -0.041666666666666664,
+            "pig-latin": 0.0,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": 0.20833333333333331,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": -0.25,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": -0.04166666666666667,
+            "transpose": 0.0,
+            "tree-building": -0.041666666666666664,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": -0.125
+          },
+          "se": 0.017327189081945214
+        },
+        "tester": {
+          "ci90": [
+            -0.016265695821800367,
+            0.04293236248846703
+          ],
+          "ci95": [
+            -0.022373039663513013,
+            0.04903970633017967
+          ],
+          "est": 0.01333333333333333,
+          "n_tasks": 25,
+          "per_task_D": {
+            "dot-dsl": 0.0,
+            "forth": 0.0,
+            "go-counting": 0.0,
+            "grade-school": 0.0,
+            "grep": 0.0,
+            "hangman": 0.041666666666666664,
+            "list-ops": 0.25,
+            "phone-number": 0.041666666666666664,
+            "pig-latin": 0.08333333333333333,
+            "poker": 0.0,
+            "pov": 0.0,
+            "proverb": -0.20833333333333331,
+            "react": 0.0,
+            "rest-api": 0.0,
+            "robot-name": 0.25,
+            "scale-generator": 0.0,
+            "sgf-parsing": 0.0,
+            "simple-linked-list": -0.04166666666666667,
+            "transpose": 0.0,
+            "tree-building": -0.041666666666666664,
+            "two-bucket": 0.0,
+            "variable-length-quantity": 0.0,
+            "wordy": 0.0,
+            "zebra-puzzle": 0.0,
+            "zipper": -0.04166666666666667
+          },
+          "se": 0.01730044957668891
+        }
+      },
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "weight_sum_squares": 0.25
+    },
+    "primary": {
+      "ci90": [
+        -0.000694272729462108,
+        0.024027606062795442
+      ],
+      "ci95": [
+        -0.003244778920157107,
+        0.02657811225349044
+      ],
+      "df": 24,
+      "est": 0.011666666666666667,
+      "estimator": "Appendix B factorial contrast, weights (k_c-2)/2^k, task-level t interval",
+      "expected_weight_sum_squares": 0.0625,
+      "factors": [
+        "prove",
+        "root",
+        "subtract",
+        "tester"
+      ],
+      "n_cells": 16,
+      "n_rollouts": 1199,
+      "n_tasks": 25,
+      "notes": [
+        "1 errored rollout(s) excluded as infrastructure failures",
+        "unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted"
+      ],
+      "outcome": "success",
+      "per_task_D": {
+        "dot-dsl": 0.0,
+        "forth": 0.0,
+        "go-counting": 0.0,
+        "grade-school": 0.0625,
+        "grep": 0.0,
+        "hangman": 0.0,
+        "list-ops": 0.125,
+        "phone-number": 0.020833333333333332,
+        "pig-latin": 0.020833333333333332,
+        "poker": 0.0,
+        "pov": 0.0,
+        "proverb": 0.08333333333333333,
+        "react": 0.0,
+        "rest-api": 0.0,
+        "robot-name": -0.0625,
+        "scale-generator": 0.0,
+        "sgf-parsing": 0.0,
+        "simple-linked-list": 0.04166666666666666,
+        "transpose": 0.0,
+        "tree-building": -0.020833333333333332,
+        "two-bucket": 0.020833333333333332,
+        "variable-length-quantity": 0.0,
+        "wordy": 0.0,
+        "zebra-puzzle": 0.020833333333333336,
+        "zipper": -0.020833333333333336
+      },
+      "se": 0.007224892668688862,
+      "task_subset": null,
+      "tost": {
+        "alpha": 0.05,
+        "df": 24,
+        "equivalent": true,
+        "margin": 0.05,
+        "p_lower": 4.920693369764943e-09,
+        "p_upper": 9.60007554322583e-06,
+        "units": "success probability (0.05 = 5 pp)"
+      },
+      "weight_sum": 0.0,
+      "weight_sum_squares": 0.0625,
+      "weights": {
+        "c0000": -0.125,
+        "c0001": -0.0625,
+        "c0010": -0.0625,
+        "c0011": 0.0,
+        "c0100": -0.0625,
+        "c0101": 0.0,
+        "c0110": 0.0,
+        "c0111": 0.0625,
+        "c1000": -0.0625,
+        "c1001": 0.0,
+        "c1010": 0.0,
+        "c1011": 0.0625,
+        "c1100": 0.0,
+        "c1101": 0.0625,
+        "c1110": 0.0625,
+        "c1111": 0.125
+      }
+    },
+    "verdict": {
+      "direction": "null",
+      "equivalent_5pp": true,
+      "estimated": true,
+      "mde_note": "95% CI half-width 1.49 pp and 90% CI half-width 1.24 pp (se 0.72 pp, t_24): an average effect is distinguishable from zero only if it is larger than roughly the 95% half-width, and equivalence at +/-5.00 pp requires the whole 90% CI inside the margin.",
+      "significant": false
+    }
+  },
+  "report_text": "==============================================================================\nGRID VALIDATION\n  complete: True; rows 1200; tasks 25; cells 16; seeds 3; missing keys 0; duplicate keys 0\n==============================================================================\nPRIMARY CONFIRMATORY ESTIMATE (PREREGISTRATION Appendix B)\nEstimator: Appendix B factorial contrast, weights (k_c-2)/2^k, task-level t interval (one contrast D_t per task, df = n_tasks - 1; NOT a per-rollout regression)\nFactors: prove, root, subtract, tester; tasks: 25; rollouts: 1199; sum a_c^2 = 0.0625\n\nPooled per-skill effect: +1.17 pp (se 0.72 pp)\n  90% CI [-0.07, +2.40] pp   (t_24, 0.95)\n  95% CI [-0.32, +2.66] pp   (t_24, 0.975)\nTOST equivalence, margin +/-5.00 pp (success-probability units), alpha 0.05: p_lower=0.0000, p_upper=0.0000 -> EQUIVALENT (90% CI inside the margin)\n\nNotes:\n  - 1 errored rollout(s) excluded as infrastructure failures\n  - unequal seeds per cell (min 2, max 3); cell means still used, tasks still equally weighted\n==============================================================================\nSECONDARY ANALYSIS (pre-registered deviation D6) -- CONDITIONAL, NOT CONFIRMATORY\nEstimand: the average effect among tasks that were not deterministically unsolved or solved under every condition in this design.\nSame estimator and code path as the primary, restricted to the 12 non-degenerate task(s) of 25 (selected on each task's outcome pooled over all cells and seeds, never on the baseline cell).\n\nD6 per-skill effect: +2.43 pp (se 1.45 pp); tasks: 12; rollouts: 576\n  90% CI [-0.17, +5.03] pp   (t_11, 0.95)\n  95% CI [-0.75, +5.62] pp   (t_11, 0.975)\n  TOST margin +/-5.00 pp, alpha 0.05: p_lower=0.0002, p_upper=0.0517 -> NOT EQUIVALENT\n  - restricted to a pre-specified subset of 12 of 25 task(s)\n==============================================================================\nTASK RESPONSIVENESS (always reported; pooled over every cell and seed)\n  tasks: 25; non-degenerate: 12\n  floor (no success in any rollout): 13 ['dot-dsl', 'forth', 'go-counting', 'grep', 'poker', 'pov', 'react', 'rest-api', 'scale-generator', 'sgf-parsing', 'transpose', 'variable-length-quantity', 'wordy']\n  ceiling (no failure in any rollout): 0 []\n==============================================================================\nPER-SKILL MAIN CONTRASTS (EXPLORATORY; not confirmatory; each averaged over the other skills' configurations)\n  skill                  est pp   se pp  90% CI pp          95% CI pp         \n  prove                   +0.33    1.68  [-2.55, +3.21]     [-3.14, +3.81]    \n  root                    +5.67    2.20  [+1.90, +9.44]     [+1.12, +10.21]   \n  subtract                -2.67    1.73  [-5.63, +0.30]     [-6.24, +0.91]    \n  tester                  +1.33    1.73  [-1.63, +4.29]     [-2.24, +4.90]    \n==============================================================================\nWHAT THIS SUPPORTS / WHAT IT DOES NOT\n  verdict (primary only): significant at 95% = False; direction = null; equivalent within +/-5.00 pp (TOST) = True\n  resolution: 95% CI half-width 1.49 pp and 90% CI half-width 1.24 pp (se 0.72 pp, t_24): an average effect is distinguishable from zero only if it is larger than roughly the 95% half-width, and equivalence at +/-5.00 pp requires the whole 90% CI inside the margin.\n\nsupports: the average marginal effect is smaller than the 5 pp pre-registered margin (equivalence). does NOT support: that each skill individually is inert (per-skill contrasts are exploratory), nor an effect smaller than the margin.\n=============================================================================="
+}

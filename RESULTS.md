@@ -136,40 +136,47 @@ It does **not** support "averaging over skills is the wrong operation" — the a
   The two regime-specific estimates differ by 1.6 pp, which is smaller than either subset's standard error, and **both intervals include zero**. Only 2 of the 25 tasks (`react`, `poker`) have their cells split across regimes; every other task's within-task contrast is computed entirely inside one regime. So concurrency is not confounded with condition here, and the pooled estimate is not driven by the regime change. The subsets are small (11 and 13 tasks), so this is a check that finds no problem rather than a demonstration that none exists.
 - The aborted relaunch that left stale locks produced no duplicate key (verified by three independent checks before the locks were cleared).
 
-## 7. Exploratory: does content matter, or only length? (`EXPLORATORY — cannot be elevated`)
+## 7. Exploratory: does content matter, or only length? (`EXPLORATORY` — and the design is confounded)
 
-Two matched-control arms ran alongside the factorial: a **generic** arm (each real document replaced by hand-written, length- and structure-matched generic advice) and an **inverted** arm (the same directives flipped, matched for length). Each is 300 rollouts on the ablation design, and each is a **single-cell** contrast whose standard error (2.5–6.5 pp) is 3× the per-document factorial contrast's — which is exactly why the factorial, not this, was confirmatory.
+Two matched-control arms ran alongside the factorial: a **generic** arm (each real document replaced by hand-written, length- and structure-matched generic advice) and an **inverted** arm (the same directives flipped, matched for length). Each is 300 rollouts on a separate ablation run.
 
-**Raw success rates (25 tasks, 75 rollouts per cell)**
+**First, a confound that must be stated before any number from these arms.** The three runs do not share a baseline. The no-document condition was measured in each:
 
-| document | empty | **inverted** | **real** | **generic** |
-|---|---|---|---|---|
-| `prove` | 12.0 % | 6.7 % | 10.7 % | **17.3 %** |
-| `root` | 12.0 % | 13.5 % | 14.7 % | **16.0 %** |
-| `subtract` | 12.0 % | 5.3 % | 6.7 % | **9.3 %** |
+| no-document baseline | success rate |
+|---|---|
+| factorial run (`c0000`, n = 74) | **4.0 %** |
+| generic arm run (`c_empty`, n = 75) | **12.0 %** |
+| inverted arm run (`c_empty`, n = 74) | **9.3 %** |
 
-**In every row the generic filler is the best-performing document**, ahead of the real skill, which is ahead of its inverted twin. That ordering is what one would see if the *direction* of a document's advice mattered a little — but it also means the best document in every row is one that says nothing task-relevant.
+The same nominal condition differs by up to 8 pp across runs. Part of that is sampling (binomial SE ≈3 pp at n = 75), but it means **a raw comparison of a real cell from the factorial run against a control cell from an arm run mixes the document effect with a run-level shift of 5–8 pp.** The ablation-arm design is weaker than the factorial for exactly this reason: the factorial contrasts are formed entirely inside one run, and these are not.
 
-**The formal contrasts are all null, and the one that reaches nominal significance has the wrong sign.**
+**Consequently the arms must be read two ways, and the two readings disagree in sign.**
 
-| contrast | `prove` | `root` | `subtract` |
-|---|---|---|---|
-| real − inverted | +4.0 pp (se 3.51) | 0.0 pp (se 5.77) | +1.3 pp (se 3.03) |
-| real − generic | −6.7 pp (se 5.77) | −1.3 pp (se 6.23) | −2.7 pp (se 2.67) |
-| inverted − empty | −2.7 pp (se 3.29) | **+5.3 pp (se 2.49), 90 % CI [+1.07, +9.60]** | −4.0 pp (se 3.51) |
-| generic − empty | +5.3 pp (se 5.99) | +4.0 pp (se 6.48) | −2.7 pp (se 5.06) |
+*Raw within-task comparison (real cell − control cell):*
 
-Every `real − inverted` interval contains zero, with point estimates of 0–4 pp. If wording mattered, flipping the directives should have cost roughly as much as any document gains over an empty slot. It did not. And the **only nominally significant contrast in the table is the inverted `root` document, which *helped* by +5.3 pp** — the wrong sign for a semantic story.
+| document | real − **generic** | real − **inverted** |
+|---|---|---|
+| `prove` | −6.67 pp (se 5.77) | +4.00 pp (se 3.51) |
+| `root` | −1.33 pp (se 6.23) | 0.00 pp (se 5.77) |
+| `subtract` | −2.67 pp (se 2.67)† | +1.33 pp (se 3.03) |
 
-**Two caveats that must travel with these numbers.**
-- The `subtract` real−generic estimate of −2.67 pp with a standard error of exactly 2.67 pp is the signature of **one task differing by two of three seeds**. Its interval is meaningless; report it as "one task, 2/3 seeds".
-- `real − empty = (generic − empty) + (real − generic)` is an **identity**, not two independent pieces of evidence: the two right-hand terms are negatively correlated and sum to the left-hand term by construction.
+*Difference-in-differences, using each run's own no-document cell as its reference — this removes the run-level shift:*
 
-**What this supports.** The pattern is *consistent with* length-and-register-matched text helping a little while the specific content contributes nothing, or slightly less than neutral filler. **It does not establish that.** No contrast excludes zero once the six contrasts in this section are accounted for, the arms were never pre-registered as confirmatory, and the standard errors are far too large.
+| document | DiD vs **generic** | DiD vs **inverted** |
+|---|---|---|
+| `prove` | +1.33 pp (se 6.23, p 0.83) | **+9.33 pp** (se 4.91, 90 % CI [+0.93, +17.74], p 0.070) |
+| `root` | +6.67 pp (se 6.94, p 0.35) | +5.33 pp (se 4.59, p 0.26) |
+| `subtract` | +5.33 pp (se 4.97, p 0.29) | +6.67 pp (se 6.09, p 0.28) |
 
-**What must not be said.** That the real skills are *worse* than filler. All three point estimates lean that way, but three single-cell contrasts with standard errors of 2.7–6.5 pp cannot carry it, and "all three negative" is not evidence here: one of the three is a single task, and 3-of-3 negative under the null has one-sided p = 1/8.
+† the `subtract` raw estimate has se exactly equal to its magnitude, the signature of **one task differing by two of three seeds**; it has no meaningful interval.
 
-**The test this motivates.** Run the matched-control contrast **inside** a factorial, so it inherits the same $1/16$ weight advantage the primary contrast had, and pre-register it as the primary estimand on a fresh task set. That is the study this one points to.
+**The readings disagree, and that is the result.** The raw comparison leans negative for two of three documents against generic; the difference-in-differences — which is the one that controls for the baseline shift — leans **positive for all six** estimates, from +1.3 to +9.3 pp. Not one reaches 5 % significance after accounting for the six contrasts, and the standard errors (4.6–6.9 pp) are 3× the per-document factorial contrast's.
+
+**What may be said.** The arms are **confounded with run-level baseline differences** and are far too imprecise to settle whether document content matters. Any conclusion from them — in either direction — would be an artefact of which reference cell was chosen, and this document reports both readings rather than the more flattering one.
+
+**What must not be said.** Neither "the real skills are worse than generic filler" (my earlier reading of the raw table, which the DiD corrects) nor "the real skills beat their controls" (the DiD leans that way but nothing is significant).
+
+**The test this motivates.** Put the matched control **inside** a factorial, in the same run, so it inherits both the $1/16$ weight advantage and immunity to run-level shifts, and pre-register it as the primary estimand on a fresh task set. That is the study this one points to, and the confound above is the reason it is not optional.
 
 ## 8. Dose–response in the number of documents (EXPLORATORY)
 
