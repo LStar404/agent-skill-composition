@@ -118,6 +118,30 @@ It does **not** support "averaging over skills is the wrong operation" — the a
   The two regime-specific estimates differ by 1.6 pp, which is smaller than either subset's standard error, and **both intervals include zero**. Only 2 of the 25 tasks (`react`, `poker`) have their cells split across regimes; every other task's within-task contrast is computed entirely inside one regime. So concurrency is not confounded with condition here, and the pooled estimate is not driven by the regime change. The subsets are small (11 and 13 tasks), so this is a check that finds no problem rather than a demonstration that none exists.
 - The aborted relaunch that left stale locks produced no duplicate key (verified by three independent checks before the locks were cleared).
 
-## 7. Exploratory content-vs-length arms
+## 7. Exploratory: does content matter, or just length? (`EXPLORATORY — cannot be elevated`)
 
-`IN PROGRESS`. The placebo (`--layer generic`) and inverted (`--layer inverted`) arms run on the ablation design (4 conditions × 25 tasks × 3 seeds = 300 rollouts each). They are the only route to a statement about content versus presence or length, and the pre-registration forbids elevating them to confirmatory status.
+The placebo arm (`--layer generic`, 300 rollouts complete) replaces each real document with a **length- and structure-matched generic** document. Both contrasts below are formed **within task** and averaged over 25 tasks. They are **single-cell** contrasts, so their standard errors are ≈5–6.5 pp — four times wider than the primary factorial contrast, which is exactly why the factorial, not this, was the confirmatory design.
+
+**Real document vs its length-matched generic twin**
+
+| document | difference (real − generic) | se | 90 % CI | n |
+|---|---|---|---|---|
+| `prove` | **−6.67 pp** | 5.77 | [−16.54, +3.21] | 25 |
+| `root` | **−1.33 pp** | 6.23 | [−11.99, +9.33] | 25 |
+| `subtract` | **−2.67 pp** | 2.67 | [−7.23, +1.90] | 25 |
+
+**Generic twin vs the empty cell**
+
+| document | difference (generic − empty) | se | 90 % CI | n |
+|---|---|---|---|---|
+| `prove` | +5.33 pp | 5.99 | [−4.91, +15.58] | 25 |
+| `root` | +4.00 pp | 6.48 | [−7.08, +15.08] | 25 |
+| `subtract` | −2.67 pp | 5.06 | [−11.33, +5.99] | 25 |
+
+Raw success rates over the placebo run: empty cell **12.0 %**, generic-prove **17.3 %**, generic-root **16.0 %**, generic-subtract **9.3 %** (75 rollouts each).
+
+**The pattern, stated at the strength the data allows.** All three real-vs-generic differences are **negative** (−6.7, −1.3, −2.7 pp), while two of three generic-vs-empty differences are positive (+5.3, +4.0 pp). That is the direction one would see if **adding instruction-shaped text of the right length helps a little, and the specific document content adds nothing**. It is consistent with the prior literature's report that length-matched placebos reproduce much of a skill's measured gain.
+
+**But no claim can be made from it.** Every interval includes zero, the standard errors are 5–6.5 pp, and none of these arms was pre-registered as confirmatory. The correct statement is: *the point estimates give no indication of a content advantage and are consistent with a pure length/presence effect; the design cannot establish equivalence on this question at these sample sizes.* Establishing it would need the matched-control contrast to be run **inside** a factorial (so that it inherits the same 1/16 weight advantage), which is precisely the follow-up this study motivates.
+
+The inverted (`--layer inverted`) arm is running; its purpose is the direction test — if flipping each document's directives moves success in the same direction as the real document, then even the small effects attributed to "the document" cannot be attributed to its meaning.
