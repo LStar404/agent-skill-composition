@@ -13,17 +13,24 @@ return:
 3. ``deep.contrast_correlations`` (+ ``deep.pair_interaction`` for every pair):
    the across-task SDs against the binomial expectation, the pair
    correlations, and the Delta-bar SD ratio.
-4. ``factorial.single_block_contrasts``: the matched-control arms
+4. ``probes_block``: the behavioural probes (EXPLORATORY). Each probe is
+   written to a private top-level key on a flattened copy of the rows and fed
+   to ``factorial.factorial_contrast`` / ``factorial.per_skill_contrasts``
+   unchanged; the only quantity added here is the two-sided t p-value derived
+   from the estimator's own est/se/df, and the Bonferroni level over the probes
+   actually tested.
+5. ``factorial.single_block_contrasts``: the matched-control arms
    (EXPLORATORY). Only runs when ``--arm`` is given.
-5. ``robustness.regime_sensitivity``: the pre/post concurrency change. Only
+6. ``robustness.regime_sensitivity``: the pre/post concurrency change. Only
    runs when ``--cut`` is given.
-6. PROVENANCE: the function and input files behind each block.
+7. PROVENANCE: the function and input files behind each block.
 
 Usage:
     python -m skcompose.analysis.full_report \
         --main results/main/shard0.jsonl --main results/main/shard1.jsonl \
         --factors prove,root,subtract,tester \
         --tasks results/test_tasks.txt --cells 16 --seeds 3 --margin 0.05 \
+        [--probes made_plan,ran_tests_before_submit,read_files_before_edit] \
         [--arm generic:<path>[,<path>...]] [--arm inverted:<path>[,<path>...]] \
         [--cut <path>:<n_records>]... [--json-out report.json]
 """
@@ -34,12 +41,14 @@ import argparse
 import json
 import logging
 import math
+import numbers
 import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
+from scipy import stats as _sst
 
 from .deep import contrast_correlations, dose_response, pair_interaction
 from .factorial import (
@@ -51,7 +60,9 @@ from .factorial import (
     _p,
     _pp,
     _t_summary,
+    factorial_contrast,
     load_run,
+    per_skill_contrasts,
     single_block_contrasts,
 )
 from .report import _emit, build_report, format_full_report
@@ -77,6 +88,19 @@ SINGLE_TASK_CAVEAT = (
 IDENTITY_CAVEAT = (
     "caveat: real - empty = (other - empty) + (real - other) is an arithmetic identity, not "
     "independent evidence; the three differences cannot be counted as three findings.")
+
+PROBE_KEY = "__probe__"
+PROBE_FAMILY_ALPHA = 0.05
+PROBE_CEILING = 0.95
+PROBE_FLOOR = 0.05
+PROBE_DEGENERATE_TOL = 1e-12
+PROBES_COLUMNS = ("probe", "unit (prob/count)", "mean", "contrast", "90 % CI", "p", "headroom")
+PROBES_EXPLORATORY = (
+    "EXPLORATORY: the behavioural-probe analysis is not confirmatory; p-values are two-sided "
+    "t tests of the factorial contrast against 0 and are multiplicity-corrected by Bonferroni "
+    "over the probes tested")
+PROBE_COUNT_TOST_NOTE = (
+    "the TOST margin is in success-probability units; it is not meaningful for a count probe")
 
 _EST_KEYS = ("difference", "diff", "est", "estimate", "delta")
 _N_KEYS = ("n", "n_tasks", "n_pairs", "n_rollouts")
@@ -278,6 +302,222 @@ def _arm_block(main_rows: Sequence[dict], factors: list[str], layer: str,
             "notes": notes, "single_block_contrasts_raw": raw}
 
 
+def _probe_value(r: Mapping[str, Any], name: str) -> tuple[float | None, str]:
+    """(value, kind) with kind in {'num', 'null', 'nonfinite', 'bad'}."""
+    p = r.get("probes")
+    if not isinstance(p, Mapping):
+        return None, "null"
+    v = p.get(name)
+    if v is None:
+        return None, "null"
+    if isinstance(v, (bool, np.bool_)):
+        return float(bool(v)), "num"
+    if isinstance(v, numbers.Real):
+        f = float(v)
+        return (f, "num") if math.isfinite(f) else (None, "nonfinite")
+    return None, "bad"
+
+
+def _probe_names_present(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    names: set[str] = set()
+    for r in rows:
+        p = r.get("probes")
+        if isinstance(p, Mapping):
+            names.update(str(k) for k in p)
+    return sorted(names)
+
+
+def _refused_per_document(factors: Sequence[str], msg: str) -> dict:
+    blank = {"est": None, "se": None, "ci90": None, "ci95": None, "n_tasks": 0, "per_task_D": {}}
+    return {"exploratory": True, "factors": {f: dict(blank) for f in factors},
+            "weight_sum_squares": None, "n_tasks": 0, "n_rollouts": 0, "notes": [msg]}
+
+
+def _probe_entry(rows: Sequence[dict], kept: Sequence[dict], factors: list[str], name: str,
+                 vals: Sequence[float], all_tasks: Sequence[str], n_nonfinite: int) -> dict:
+    notes: list[str] = []
+    if n_nonfinite:
+        notes.append(f"{n_nonfinite} non-finite value(s) treated as null")
+    flat: list[dict] = []
+    for r in rows:
+        v, kind = _probe_value(r, name)
+        if kind != "num":
+            continue
+        rr = dict(r)
+        rr[PROBE_KEY] = v
+        flat.append(rr)
+    tasks_with = {str(r.get("task_id")) for r in kept if _probe_value(r, name)[1] == "num"}
+    lost = sorted(set(all_tasks) - tasks_with)
+    if lost:
+        notes.append(f"{len(lost)} task(s) have no non-null value for this probe: {lost}; "
+                     "refusing rather than silently shrinking the task set")
+        contrast = factorial_contrast(flat, factors, PROBE_KEY, task_subset=list(all_tasks))
+        per_doc = _refused_per_document(
+            factors, f"not computed: task(s) {lost} have no non-null value for this probe")
+    else:
+        contrast = factorial_contrast(flat, factors, PROBE_KEY)
+        per_doc = per_skill_contrasts(flat, factors, PROBE_KEY)
+
+    binary = all(v in (0.0, 1.0) for v in vals)
+    mean = float(np.mean(vals))
+    headroom = None
+    if binary:
+        headroom = ("ceiling" if mean >= PROBE_CEILING
+                    else "floor" if mean <= PROBE_FLOOR else "responsive")
+
+    est, se, df = contrast.get("est"), contrast.get("se"), contrast.get("df")
+    p = None
+    degenerate = False
+    if est is None:
+        notes.extend(contrast.get("notes") or ["factorial_contrast refused without a note"])
+    elif (se is None or not math.isfinite(se)
+          or se <= PROBE_DEGENERATE_TOL * max(1.0, abs(est))):
+        degenerate = True
+        notes.append("zero-variance contrast: every task gives the same D_t, the interval has "
+                     "zero width and no test is defined (p reported as n/a)")
+    else:
+        p = float(2.0 * _sst.t.sf(abs(est) / se, df))
+    if not binary:
+        notes.append(PROBE_COUNT_TOST_NOTE)
+    return {"n": len(vals), "n_rollouts": len(kept), "n_null": len(kept) - len(vals),
+            "mean": mean, "binary": binary, "unit": "prob" if binary else "count",
+            "headroom": headroom, "contrast": contrast, "p": p, "degenerate": degenerate,
+            "flagged": False, "per_document": per_doc, "notes": notes}
+
+
+def probes_block(rows: Sequence[dict], factors: Sequence[str],
+                 probe_names: Sequence[str] | None = None, outcome: str = "success") -> dict:
+    """EXPLORATORY factorial analysis of every behavioural probe in ``rows``.
+
+    Each probe is copied to the top-level key ``PROBE_KEY`` on a flattened copy
+    of the rows (rows with a null value are dropped), then the unchanged
+    ``factorial_contrast`` and ``per_skill_contrasts`` are applied. Refusals
+    (incomplete grid, duplicates, ...) are propagated as ``contrast['est'] is
+    None`` plus notes. A task that loses every row is refused, never dropped.
+    ``outcome`` is recorded only; the probe is the response variable here.
+    """
+    rows = list(rows)
+    factors = [str(f) for f in factors]
+    notes: list[str] = []
+    kept = filter_rollouts(list(rows))
+    n_err = len(rows) - len(kept)
+    if n_err:
+        notes.append(f"{n_err} errored rollout(s) excluded from probe means and contrasts")
+    present = _probe_names_present(rows)
+    if probe_names is None:
+        names = present
+    else:
+        names = []
+        for n in probe_names:
+            n = str(n).strip()
+            if n and n not in names:
+                names.append(n)
+        absent = [n for n in names if n not in present]
+        if absent:
+            notes.append(f"requested probe(s) not present on any rollout: {absent}")
+        names = [n for n in names if n in present]
+    if not present:
+        notes.append("no rollout carries a 'probes' dict")
+    all_tasks = sorted({str(r.get("task_id")) for r in kept})
+
+    out: dict[str, dict] = {}
+    for name in names:
+        vals: list[float] = []
+        bad = nonfinite = 0
+        for r in kept:
+            v, kind = _probe_value(r, name)
+            if kind == "num":
+                vals.append(float(v))
+            elif kind == "bad":
+                bad += 1
+            elif kind == "nonfinite":
+                nonfinite += 1
+        if bad:
+            notes.append(f"{name}: skipped, {bad} non-scalar value(s); only numeric or boolean "
+                         "probes are analysed")
+            continue
+        if not vals:
+            notes.append(f"{name}: skipped, null on every rollout")
+            continue
+        out[name] = _probe_entry(rows, kept, factors, name, vals, all_tasks, nonfinite)
+
+    tested = [n for n, e in out.items() if e["p"] is not None]
+    n_tested = len(tested)
+    alpha = PROBE_FAMILY_ALPHA / n_tested if n_tested else None
+    if alpha is not None:
+        for n in tested:
+            out[n]["flagged"] = bool(out[n]["p"] < alpha)
+    else:
+        notes.append("no probe produced a test; Bonferroni level undefined")
+    smallest = min(tested, key=lambda n: (out[n]["p"], n)) if tested else None
+    return {"probes": out, "n_probes_tested": n_tested, "bonferroni_alpha": alpha,
+            "family_alpha": PROBE_FAMILY_ALPHA, "smallest_p_probe": smallest,
+            "probe_key": PROBE_KEY, "outcome": outcome, "factors": factors,
+            "exploratory": True, "notes": notes}
+
+
+def _probe_val(x: Any, unit: str, sign: bool = True) -> str:
+    if x is None:
+        return "n/a"
+    s = "+" if sign else ""
+    if unit == "prob":
+        return f"{float(x) * PP:{s}.2f}"
+    return f"{float(x):{s}.3f}"
+
+
+def _probe_ci(ci: Any, unit: str) -> str:
+    if not ci:
+        return "n/a"
+    return f"[{_probe_val(ci[0], unit)}, {_probe_val(ci[1], unit)}]"
+
+
+def format_probes_text(block: Mapping[str, Any]) -> str:
+    c = PROBES_COLUMNS
+    L: list[str] = [
+        "BEHAVIOURAL PROBES (EXPLORATORY; full_report.probes_block -> factorial.factorial_contrast)",
+        "  prob probes: mean and contrast in percentage points; count probes: raw units per rollout",
+        f"  {c[0]:<26s} | {c[1]:<17s} | {c[2]:>9s} | {c[3]:>9s} | {c[4]:<22s} | {c[5]:>8s} | "
+        f"{c[6]:<10s}"]
+    probes = block.get("probes") or {}
+    if not probes:
+        L.append("  (no probe analysed)")
+    for name, e in probes.items():
+        unit = e.get("unit", "count")
+        con = e.get("contrast") or {}
+        p = e.get("p")
+        ps = "degen" if e.get("degenerate") else _fp(p)
+        flag = " *" if e.get("flagged") else ""
+        L.append(f"  {name:<26s} | {unit:<17s} | {_probe_val(e.get('mean'), unit, False):>9s} | "
+                 f"{_probe_val(con.get('est'), unit):>9s} | {_probe_ci(con.get('ci90'), unit):<22s} | "
+                 f"{ps:>8s} | {str(e.get('headroom')):<10s}{flag}")
+    best = block.get("smallest_p_probe")
+    L.append("")
+    if best and best in probes:
+        e = probes[best]
+        unit = e.get("unit", "count")
+        L.append(f"  per-document contrasts for '{best}' (smallest p {_fp(e.get('p'))}; "
+                 "factorial.per_skill_contrasts; each averaged over the other documents' "
+                 "configurations):")
+        L.append(f"  {'document':<14s} | {'est':>9s} | {'se':>8s} | {'90 % CI':<22s} | "
+                 f"{'95 % CI':<22s}")
+        for f, v in ((e.get("per_document") or {}).get("factors") or {}).items():
+            L.append(f"  {f:<14s} | {_probe_val(v.get('est'), unit):>9s} | "
+                     f"{_probe_val(v.get('se'), unit, False):>8s} | "
+                     f"{_probe_ci(v.get('ci90'), unit):<22s} | {_probe_ci(v.get('ci95'), unit):<22s}")
+    else:
+        L.append("  no probe produced a test (all degenerate or refused); per-document table omitted")
+    alpha = block.get("bonferroni_alpha")
+    n = block.get("n_probes_tested")
+    a_s = "undefined (no tests)" if alpha is None else f"{alpha:.4g} (= 0.05 / {n})"
+    L.append(f"  {PROBES_EXPLORATORY}: {n} probe(s) tested, Bonferroni alpha {a_s}; "
+             "* marks p below that level.")
+    for name, e in probes.items():
+        for nt in e.get("notes") or []:
+            L.append(f"  - {name}: {nt}")
+    L.extend(f"  - {nt}" for nt in block.get("notes") or [])
+    return "\n".join(L)
+
+
 def build_full_report(main_paths: Sequence[str], factors: Sequence[str],
                       expected_tasks: Sequence[str] | None = None,
                       expected_cells: int | None = None, expected_seeds: int = 3,
@@ -285,7 +525,8 @@ def build_full_report(main_paths: Sequence[str], factors: Sequence[str],
                       arms: Mapping[str, Sequence[str]] | None = None,
                       cuts: Mapping[str, int] | None = None,
                       tasks_path: str | None = None, n_boot: int = 500,
-                      boot_seed: int = 0) -> dict:
+                      boot_seed: int = 0,
+                      probe_names: Sequence[str] | None = None) -> dict:
     """Assemble every reported block. Raises RuntimeError if the primary grid is refused."""
     if isinstance(main_paths, (str, Path)):
         main_paths = [main_paths]
@@ -306,6 +547,7 @@ def build_full_report(main_paths: Sequence[str], factors: Sequence[str],
     for i in range(len(factors)):
         for j in range(i + 1, len(factors)):
             pairs.append(pair_interaction(rows, factors, factors[i], factors[j]))
+    probes = probes_block(rows, factors, probe_names=probe_names)
 
     main_inputs = list(main_paths) + ([str(tasks_path)] if tasks_path else [])
     prov = [
@@ -319,13 +561,20 @@ def build_full_report(main_paths: Sequence[str], factors: Sequence[str],
                      f"seed={boot_seed})", "inputs": list(main_paths)},
         {"block": "pair interactions", "function": "skcompose.analysis.deep.pair_interaction",
          "inputs": list(main_paths)},
+        {"block": "behavioural probes (exploratory)",
+         "function": "skcompose.analysis.full_report.probes_block -> "
+                     "factorial.factorial_contrast + factorial.per_skill_contrasts on rows "
+                     f"flattened to '{PROBE_KEY}'"
+                     + (f" (probes={list(probe_names)})" if probe_names else " (all probes)"),
+         "inputs": list(main_paths)},
     ]
     full: dict[str, Any] = {
         "inputs": {"main": list(main_paths), "factors": factors, "tasks": tasks_path,
-                   "cells": expected_cells, "seeds": expected_seeds, "margin": margin},
+                   "cells": expected_cells, "seeds": expected_seeds, "margin": margin,
+                   "probes": list(probe_names) if probe_names else None},
         "report": report, "report_text": report_text, "dose_response": dose,
         "departure_note": DEPARTURE_NOTE, "contrast_correlations": corr,
-        "pair_interactions": pairs,
+        "pair_interactions": pairs, "probes": probes,
     }
     if arms:
         full["arms"] = {}
@@ -453,6 +702,9 @@ def format_full_text(full: Mapping[str, Any]) -> str:
     L.extend(_dose_text(full.get("dose_response") or {}, full.get("departure_note", "")))
     L.append(SEP)
     L.extend(_corr_text(full.get("contrast_correlations") or {}, full.get("pair_interactions") or []))
+    if full.get("probes") is not None:
+        L.append(SEP)
+        L.extend(format_probes_text(full["probes"]).split("\n"))
     if full.get("arms"):
         L.append(SEP)
         L.extend(_arm_text(full["arms"]))
@@ -488,6 +740,15 @@ def _parse_cut(spec: str) -> tuple[str, int]:
         raise ValueError(f"--cut record count must be an int, got {n!r}") from None
 
 
+def _parse_probes(spec: str | None) -> list[str] | None:
+    if spec is None:
+        return None
+    names = [p.strip() for p in spec.split(",") if p.strip()]
+    if not names:
+        raise ValueError(f"--probes must be a comma-separated list of probe names, got {spec!r}")
+    return names
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m skcompose.analysis.full_report",
                                  description="Regenerate every reported number.")
@@ -497,6 +758,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--cells", type=int, default=None)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--margin", type=float, default=TOST_MARGIN)
+    ap.add_argument("--probes", default=None, metavar="A,B,C",
+                    help="restrict the behavioural-probe block to these probes (default: all present)")
     ap.add_argument("--arm", action="append", default=[], metavar="LAYER:PATHS")
     ap.add_argument("--cut", action="append", default=[], metavar="PATH:N")
     ap.add_argument("--json-out", default=None)
@@ -514,6 +777,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for spec in args.cut:
             p, n = _parse_cut(spec)
             cuts[p] = n
+        probe_names = _parse_probes(args.probes)
     except ValueError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -531,7 +795,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         full = build_full_report(args.main, factors, expected_tasks=expected_tasks,
                                  expected_cells=cells, expected_seeds=args.seeds,
                                  margin=args.margin, arms=arms or None, cuts=cuts or None,
-                                 tasks_path=args.tasks)
+                                 tasks_path=args.tasks, probe_names=probe_names)
     except RuntimeError as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2

@@ -243,9 +243,9 @@ Every rollout records behavioural probes, so the design can separate "the model 
 | `made_plan` (binary) | **0.000** | 0.00 | — | **never fires**: in non-thinking mode the model does not plan before acting |
 | `n_actions` (count) | 14.54 | −0.014 actions | [−0.13, +0.10] | no effect |
 | `n_bash_errors` (count) | 7.98 | −0.010 errors | [−0.18, +0.16] | no effect |
-| **`read_files_before_edit`** (count) | **1.775** | **+0.146 reads** | **[+0.039, +0.253], p = 0.0023** | **the documents do change this** |
+| **`read_files_before_edit`** (count) | **1.776** | **+0.146 reads** | **[+0.039, +0.253], p = 0.029** | **the documents do change this** |
 
-**One behaviour has headroom and it moves.** The number of read/inspect commands issued *before* the first edit to the solution file rises by **+0.146 reads** under the factorial contrast (90 % CI [+0.039, +0.253]; seed-level p = 0.0023, which survives Bonferroni over the eight probes ≈ 0.018). Per document:
+**One behaviour has headroom and it moves — but it does not survive correction.** The number of read/inspect commands issued *before* the first edit rises by **+0.146 reads** under the factorial contrast (90 % CI [+0.039, +0.253]; two-sided p = **0.029**). Six probes produced a defined test, so the Bonferroni level is **0.05/6 = 0.0083**, and **0.029 does not clear it**. This is the largest of the probe effects and it is concentrated where the documents' content predicts, but it must be reported as *not surviving multiplicity correction*. Per document (also uncorrected):
 
 | document | per-document effect on reads-before-edit | 90 % CI |
 |---|---|---|
@@ -258,4 +258,6 @@ Every rollout records behavioural probes, so the design can separate "the model 
 
 **And it explains the null.** The two behaviours most likely to raise a pass rate — running the tests (95.4 % already) and planning first (never happens) — have no headroom or no traction. The one behaviour the documents can shift does not raise the pass rate, because reading the file more carefully does not make a 14B model able to solve `poker` or `sfg-parsing`. **The binding constraint is capability, not method**: the documents are followed where they can be, and following them is not enough.
 
-**Status.** These probes were pre-registered as part of the design but this analysis was not pre-registered as confirmatory; it is exploratory and multiple probes were examined. Eight probes were tested, the one reported as significant survives Bonferroni over all eight, and the ceiling results are descriptive rather than inferential.
+**Status, and a correction.** These probes were pre-registered as part of the *design* but this analysis was not pre-registered as confirmatory: it is exploratory and multiple probes were examined. An earlier draft of this section reported `read_files_before_edit` with p = 0.0023 and claimed it survived Bonferroni over eight probes. **Both parts were wrong.** The 0.0023 was a one-sided TOST component rather than the two-sided p-value for the contrast (correct value: 0.029), and only **six** probes produced a defined test, giving a Bonferroni level of 0.0083. The effect therefore **does not survive correction**, and the ceiling values (95.5 %, 0.0 %) are descriptive rather than inferential. The qualitative reading — the one behaviour with headroom moves, and it moves most for the document that prescribes it — is unchanged, but it is a hypothesis, not a corrected finding.
+
+**Two probes could not be analysed** (`first_test_turn`, `first_source_edit_turn`) because they are null for the rollouts that never edited or never tested, which leaves an incomplete grid; the estimator refuses them rather than silently using a subset. That is reported rather than worked around.
