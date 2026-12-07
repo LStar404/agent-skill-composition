@@ -1,0 +1,22 @@
+# Ablation design for the exploratory placebo / inverted arms.
+#
+# Only factors that HAVE a length-matched control appear here. Controls exist for
+# prove, root and subtract; the fourth factorial skill (tester) has no matched
+# placebo or inversion, so it is absent from these arms. This asymmetry is
+# recorded in the research log and bounds the wording-attribution analyses only.
+#
+# design_type: ablation gives c_empty plus one single-skill cell per factor, i.e.
+# 4 conditions per task. The run is executed twice, once with --layer generic
+# (the length-matched placebo documents) and once with --layer inverted (the
+# same directives flipped). Real-skill numbers for these factors come from the
+# main 4-factor factorial, whose weighted contrast is unaffected by this file.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real

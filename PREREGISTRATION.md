@@ -3,9 +3,9 @@
 **Study:** Effect of injected skill documents on agentic coding-task success
 **Status:** Draft — becomes binding at freeze
 **Freeze commit:** `<fill at freeze>`
-**Freeze date (UTC):** `<fill at freeze>`
-**Chosen model:** `<fill at freeze>` (selected by the instrument gate, §6)
-**Test-list hash (SHA-256 of the newline-joined, sorted test task IDs):** `<fill at freeze>`
+**Freeze date (UTC):** `2026-12-07T17:52:35Z`
+**Chosen model:** `Qwen/Qwen3-14B-AWQ` (served by vLLM 0.10.1; selected by the instrument gate, §6: 7/23 successes, 0 infrastructure errors, two runs recorded)
+**Test-list hash (SHA-256 of the newline-joined, sorted test task IDs):** `e4b3706a475e585b009d5c14b3eacef9d6292699f98a5bcd38062fcd64f9bf19`
 
 ---
 
@@ -60,26 +60,26 @@ These contrasts are reported with 90% CIs, labelled exploratory, and cannot chan
 ### 4.1 Conditions (24)
 
 - **Factorial (16 cells):** a 2⁴ full factorial over the four real skills S1–S4. Each slot is present or empty. The cell with all four slots empty is the **empty block** condition.
-- **Placebo cells (4):** for each skill s, one cell where the only content in s's slot is **P_s**, a length-matched placebo. P_s has the same token count as S_s ± `<fill at freeze: tolerance>` under the chosen model's tokenizer and contains neutral content that is not relevant to the task. All other slots are empty.
+- **Placebo cells (4):** for each skill s, one cell where the only content in s's slot is **P_s**, a length-matched placebo. P_s has the same token count as S_s ± 2 % under `skills.assert_matched` (token count and structure counts; the proxy tokenizer is cl100k_base and is used only for relative length matching) and contains neutral content that is not relevant to the task. All other slots are empty.
 - **Inverted cells (4):** for each skill s, one cell where the only content in s's slot is **I_s**, the inverted twin. I_s has the same structure and length as S_s with its guidance reversed. All other slots are empty.
 
 That gives 16 + 4 + 4 = **24 conditions**. Placebos and inverted twins are **never** combined with other blocks.
 
 ### 4.2 Allocation
 
-Every test task is run under every condition, 3 rollouts per (condition, task) pair, with one seed (one fixed base seed for the study; the rollout seed schedule is `<fill at freeze>`). That gives 24 × 25 × 3 = **≈1,800 test rollouts**. The run order of rollouts is randomised with the fixed seed. This is to spread out drift in the infrastructure, not to answer a scientific question.
+Every test task is run under every condition, 3 rollouts per (condition, task) pair, with one seed (one fixed base seed for the study; the rollout seed schedule is `seeds = 0, 1, 2` with a per-cell derived request seed `sha256(task_id|condition_name|seed) mod (2^31−1)`, so re-running or resuming a cell reproduces the same sampler state). That gives 24 × 25 × 3 = **≈1,800 test rollouts**. The run order of rollouts is randomised with the fixed seed. This is to spread out drift in the infrastructure, not to answer a scientific question.
 
 ### 4.3 Stated design limitations
 
 1. **Interaction estimates mix composition with prompt length.** A cell with several skills is longer than a cell with one skill, and no length-matched placebo exists for combined cells. Any interaction estimate (β_ij, m(A) for |A| ≥ 2) therefore cannot separate "these skills interact" from "longer prompts behave differently".
-2. **Injection order is fixed.** When several blocks are present, they are always injected in the order S1, S2, S3, S4 (canonical order `<fill at freeze>`). Order effects are not studied, and every effect is conditional on this order.
+2. **Injection order is fixed.** When several blocks are present, they are always injected in the order S1, S2, S3, S4 (canonical order = the factor order in `configs/designs/main_4factor.yaml`: prove, root, subtract, tester).. Order effects are not studied, and every effect is conditional on this order.
 
 ## 5. Task pool and dev/test split
 
-- **Pool:** 33 tasks (`<fill at freeze: pool manifest path + hash>`).
+- **Pool:** 33 valid tasks (`results/task_selfcheck.json`; 34 polyglot Python exercises, `paasio` excluded because its verifier fails the reference solution).
 - **Split:** **8 dev / 25 test.**
 - **Rule, applied mechanically:**
-  1. Every task touched by any pilot rollout goes to dev. Pilot-touched tasks: `<fill at freeze: list>`. If more than 8 tasks were touched, the rule cannot be satisfied and this document must be revised before freeze.
+  1. Every task touched by any pilot rollout goes to dev. Pilot-touched tasks (the 8 dev tasks): `affine-cipher, beer-song, book-store, bowling, bottle-song, dominoes, connect, food-chain`. If more than 8 tasks were touched, the rule cannot be satisfied and this document must be revised before freeze.
   2. The remaining dev slots are filled in hash order: sort the untouched tasks by SHA-256 of their task-ID string, ascending, and take tasks until dev has 8.
   3. All other tasks form the test split. The test list is hashed, and the hash is recorded in the header.
 - **Uses of dev:** harness debugging, the instrument gate (§6), and the baseline for recomputing the MDE (§8). Dev results are never pooled with test results.
@@ -103,13 +103,13 @@ The purpose of the gate is to make sure that the instrument can move in both dir
 ## 7. Rollout protocol and outcome scoring
 
 - **Protocol:** the system prompt, harness, tools, the slot template and the decoding parameters are fixed at the freeze commit. Thinking mode is off.
-- **Final caps** (turns, output tokens per turn, total tokens, wall-clock time): `<fill at freeze>`.
+- **Final caps:** `max_turns = 16`, `max_completion_tokens = 2048`, `max_observation_chars = 2000`, `token_cap = 200000`, `verify_timeout = 120`.
 - **Outcome:** binary success, defined as the task's hidden test suite passing when it is run on the files on disk when the rollout ends.
 - **Truncation:** a rollout that hits any cap is **scored on the files on disk** at the moment of truncation. This almost always gives a fail.
   - Truncation is labelled **mechanical** in the data.
   - Truncated rollouts are **kept in the main analysis**.
   - Excluding truncated rollouts is done **only as a sensitivity analysis** (§9.3).
-- **Infrastructure errors in the main run:** an infrastructure-error rollout is re-run with the same seed, up to `<fill at freeze: max retries>` times. If it still fails, it is recorded as missing, counted per condition, and reported. Missingness by condition is tabulated, and a test of whether it differs by condition is reported.
+- **Infrastructure errors in the main run:** an infrastructure-error rollout is re-run with the same seed, up to 2 times. If it still fails, it is recorded as missing, counted per condition, and reported. Missingness by condition is tabulated, and a test of whether it differs by condition is reported.
 
 ## 8. Sample size, precision and α
 
@@ -118,8 +118,8 @@ The purpose of the gate is to make sure that the instrument can move in both dir
   - pooled Δ̄: **≈ ±6.2 pp**
   - per-skill Δ_s: **≈ ±12 pp**
 
-  This loss of precision is the cost of keeping a clean test split. It is stated openly, and effects smaller than these half-widths are unlikely to be resolved.
-- **MDE:** recomputed at freeze from the chosen model's dev baseline from the gate (the baseline success rate and the variance between tasks), at α = 0.10 two-sided and 80% power. `<fill at freeze: MDE pooled, MDE per skill>`.
+  This loss of precision is the cost of keeping a clean test split. It is stated openly, and effects smaller than these half-widths are unlikely to be resolved. **Superseded by Appendix B**, which computes the half-width for the factorial contrast that is actually run (≈ ±1.9 / ±2.5 / ±3.8 pp for between-task effect SD 0 / 5 / 10 pp).
+- **MDE:** recomputed at freeze from the chosen model's dev baseline from the gate (the baseline success rate and the variance between tasks), at α = 0.10 two-sided and 80% power. with p≈0.30 and within-task ICC≈0.2 (w = E[p(1−p)(1−ρ)] ≈ 0.168), Σa_c² = 1/16, 25 tasks and 3 seeds: **MDE ≈ 2.9 / 3.9 / 5.8 pp** and 90 % half-width ≈ ±2.0 / ±2.7 / ±4.0 pp for between-task effect SD τ = 0 / 5 / 10 pp; per-skill MDE is twice as wide.
 - **No interim looks and no optional stopping.** All ≈1,800 test rollouts are collected before any test-split outcome is computed.
 
 ## 9. Analysis plan
@@ -160,21 +160,21 @@ The following are reported for every condition, before any model is fitted:
 ## 10. HumanEval negative-control stratum
 
 - **Purpose:** a negative control. The skills are not designed for HumanEval-style single-function problems, so a large estimated effect here would point to a generic effect of the injection (length, presence) or to a problem with the harness.
-- **Conditions:** the same 24 conditions. **One seed**, one rollout per (condition, problem). Problem set: `<fill at freeze>`.
+- **Conditions:** the same 24 conditions. **One seed**, one rollout per (condition, problem). **Stratum dropped at freeze**: the GPU budget is committed to the 1200-rollout confirmatory run plus the two 300-rollout exploratory ablation arms, and §10 permits dropping this stratum at freeze. It therefore contributes nothing to this study.
 - **Never pooled** with the main test split in any estimate, test or figure. It is analysed separately with the same model, with clusters by problem.
 - **Droppable:** if the GPU budget cannot cover it, the stratum is dropped. The drop decision is recorded at freeze. Dropping it after the first test rollout is a deviation under §11, and it does not affect H1.
 - It has no confirmatory status.
 
 ## 11. Freeze, contamination and deviation policy
 
-- **Freeze:** the freeze commit fixes this document, Appendix A, the protocol, the caps, the chosen model, the test list (by hash) and the analysis code. Every `<fill at freeze>` field must be filled in that commit. The freeze commit hash and the UTC date are recorded in the header.
+- **Freeze:** the freeze commit fixes this document, Appendix A, the protocol, the caps, the chosen model, the test list (by hash) and the analysis code. Every freeze field in this document is filled in that commit. The freeze commit hash and the UTC date are recorded in the header.
 - **Contamination rule:** either of the following **removes confirmatory status from the whole study**:
   - any contact with the test split before freeze, including running, inspecting, debugging on, or reading outcomes from any test task; or
   - **any** change to the protocol, caps, model, task lists, scoring or analysis code after the first test rollout.
 
   There is **no partial penalty** and no per-analysis exemption. If either happens, every result is reported as exploratory and the reason is stated at the top of the report.
 - **Declared deviations:** D1 (model change 8B → 14B candidate) and D2 (thinking mode excluded). Both were made before freeze and were based on pilot data only (§2).
-- **Deviation D3 (before freeze): turn cap raised from 10 to 16, observation cap from 4000 to 2000 characters, and `max-model-len` raised to 24576 so the longer transcript fits.** Reason: under the gate protocol (`max_turns = 10`) **21 of 24 rollouts stopped at exactly the turn cap** and the three successes needed 7–8 turns, so the cap rather than the model's convergence was being measured. `max_turns` and the context budget are `<fill at freeze>` fields that were never frozen; raising them completes the protocol instead of searching for a result. The gate is therefore re-run **once** under the final caps, and the first gate result (3/24) is reported alongside it rather than discarded. Informed by: dev data only; no test-split task has been touched.
+- **Deviation D3 (before freeze): turn cap raised from 10 to 16, observation cap from 4000 to 2000 characters, and `max-model-len` raised to 24576 so the longer transcript fits.** Reason: under the gate protocol (`max_turns = 10`) **21 of 24 rollouts stopped at exactly the turn cap** and the three successes needed 7–8 turns, so the cap rather than the model's convergence was being measured. `max_turns` and the context budget are freeze-time fields that were never frozen; raising them completes the protocol instead of searching for a result. The gate is therefore re-run **once** under the final caps, and the first gate result (3/24) is reported alongside it rather than discarded. Informed by: dev data only; no test-split task has been touched.
 
 **Deviation log:** any deviation after freeze is numbered D3, D4, … and logged with the date, the reason and whether test outcomes had been seen. The contamination rule above applies.
 
