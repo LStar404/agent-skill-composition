@@ -54,3 +54,27 @@ The ZeroTier route to `10.147.20.54` drops for minutes at a time (observed: time
 - `pkill -f vllm.entrypoints` matches the ssh command line itself, killing the session before the rest of the command runs. Replaced by a PID file.
 
 Mitigation in force: every long job is `nohup setsid`-detached with its own log and PID file; launches are verified by checking that the log was truncated/rewritten; a background monitor records host availability in `results/ssh_monitor.log`.
+
+---
+
+## F5 — the pilot measured the harness, not the model (2026-12-07)
+
+**What was run.** The Stage 0 pilot finally executed on the served Qwen3-8B: 4 tasks × 8 conditions × 1 seed. 42 result rows were produced, but **0 of 42 rollouts succeeded in any condition**.
+
+**Why that number means nothing.** A trajectory dump shows the failure is ours, not the model's:
+
+```
+n_actions: 0, first_source_edit_turn: null, first_test_turn: null,
+made_plan: true, stopped_reason: "submit", turns: 3
+workspace beer_song.py:  "def recite(start, take=1):\n    pass"   # untouched stub
+```
+
+Every assistant turn consisted of a `<think>` block that ran into the 1024-token completion cap and was cut mid-sentence. The model therefore never emitted an `<action>` block, never ran a single command (`n_actions = 0`), and eventually replied `<action>submit</action>` over an untouched stub. 16.5k tokens per rollout were spent re-sending truncated reasoning.
+
+Root cause: `max_completion_tokens` was 1024, which is far too small for a thinking model. A thinking turn that is truncated before the action block produces an agent that literally cannot act. Fixed by raising the default to 4096.
+
+**Why this is recorded rather than quietly re-run.** The 0/42 looks like a substantive finding ("skills do not help") and is not. Any summary that quoted it without this note would be false. It also illustrates why the pilot exists: the go/no-go gate was about to be read off a harness artefact.
+
+**Second, independent bug found in the same run: duplicate rollouts.** The pilot directory ended up with 47 rows where 32 were expected, with some tasks appearing twice per condition. Two runner processes had been started against the same run directory (a watchdog and a manual launch), and the resume logic reads the completed-triple set **once at start**, so both processes concluded the grid was empty and both ran it. `results.jsonl` then contains duplicates, which `to_matrix` correctly refuses ("duplicate rollout for (task_id, condition, seed)") — the guard worked, but only after the compute was wasted. Consequence: a run directory must have **exactly one writer**. A lock file is required before any multi-hour run; until then launches are serialised by hand.
+
+**What survives from this run.** The pipeline itself is validated on a real model: HTTP 200s, multi-turn loop, per-turn observations, trajectory JSONL, token accounting, and a grader that restored the pristine test file. That is the only claim this run supports.
