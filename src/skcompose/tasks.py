@@ -1,4 +1,7 @@
-"""Loading, materialising and verifying polyglot-style Python exercises.
+"""Loading, materialising and verifying the harness's Python tasks.
+
+There are two task sources: polyglot-style exercises (loaded here) and
+OpenAI HumanEval (see `humaneval.py`). `load_tasks` picks between them.
 
 The experiment only holds up if the verifier is trustworthy: the gold
 solution must pass and the untouched stub must fail. `selfcheck` enforces
@@ -23,6 +26,8 @@ from .types import Task
 logger = logging.getLogger(__name__)
 
 _TAIL_CHARS = 4000
+
+SUPPORTED_SOURCES: tuple[str, ...] = ("polyglot", "humaneval")
 
 
 def _read(path: Path) -> str:
@@ -126,6 +131,28 @@ def load_polyglot(
             logger.warning("requested ids not loaded: %s", sorted(missing))
     logger.info("loaded %d tasks from %s", len(tasks), base)
     return tasks
+
+
+def load_tasks(
+    source: str,
+    root: str | os.PathLike[str],
+    ids: Iterable[str] | None = None,
+    lang: str = "python",
+) -> list[Task]:
+    """Load tasks from a named source. Every source returns the same `Task` record.
+
+    Having one entry point lets runners pool sources (to raise statistical
+    power) without special-casing each one. `lang` applies only to polyglot.
+    HumanEval is Python-only. `humaneval` is imported lazily so the module
+    graph has no cycles and stays cheap for polyglot-only runs.
+    """
+    if source == "polyglot":
+        return load_polyglot(root, lang=lang, ids=ids)
+    if source == "humaneval":
+        from . import humaneval
+
+        return humaneval.load_humaneval(root, ids=ids)
+    raise ValueError(f"unknown task source {source!r}; supported: {', '.join(SUPPORTED_SOURCES)}")
 
 
 def materialize(task: Task, dest_dir: str | os.PathLike[str], clean: bool = True) -> None:
