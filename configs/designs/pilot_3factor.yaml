@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# PILOT design: 3 real factors -> 2^3 = 8 conditions.
+#
+# This is the cheap, fast pilot design used to prove the pipeline runs end
+# to end and to calibrate task difficulty before spending real compute. It
+# is NOT the design used to test the research hypothesis (see
+# PREREGISTRATION.md) -- it intentionally omits the two length-matched
+# placebo factors that the main design will add to control for the mere
+# presence of extra injected text (as opposed to its content). Do not use
+# results from this design to draw conclusions about skill efficacy.
+#
+# The main design will extend this to 5 factors: the 3 real skills below
+# plus 2 length-matched placebo/control factors, for 2^5 = 32 conditions.
+# ---------------------------------------------------------------------------
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real

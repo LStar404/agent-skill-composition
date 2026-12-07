@@ -1,0 +1,321 @@
+"""Resumable experiment runner: execute and persist rollouts as they complete.
+
+Research constraints this runner enforces:
+- Completed work is never lost. Results are appended to JSONL as each
+  rollout finishes, with fsync to ensure the write is durable. A crash
+  loses at most the in-flight rollouts, and resume skips all completed
+  triples by reading the results file.
+- Deterministic grid order. The grid is sorted by (task, condition, seed),
+  so a resume knows exactly which triples have been attempted. If the order
+  varied between runs, the skip logic would not know which triples to skip.
+- Truncated JSONL lines are tolerated. A crash mid-write can produce a
+  partial last line; the reader ignores it rather than failing, so one
+  corrupted line never poisons the entire results file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import logging
+import os
+import sys
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from . import skills, tasks
+from .agent import AgentRunner
+from .config import AgentConfig, load_config
+from .design import assign_seeds, full_factorial, load_design, single_skill_conditions
+from .llm import LLMClient, MockLLM
+from .types import Condition, Rollout, Task
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class RunPaths:
+    """The directory structure for one experimental run."""
+
+    results: Path
+    trajectories: Path
+    workspaces: Path
+
+
+class ExperimentRunner:
+    """Execute a grid of rollouts, writing results as they complete."""
+
+    def __init__(
+        self,
+        client: Any,
+        agent_config: AgentConfig,
+        paths: RunPaths,
+        model_name: str,
+        run_id: str,
+    ) -> None:
+        self.client = client
+        self.agent_config = agent_config
+        self.paths = paths
+        self.model_name = model_name
+        self.run_id = run_id
+        self._write_lock = threading.Lock()
+
+    def done_keys(self) -> set[tuple[str, str, int]]:
+        """Read the results JSONL and return the set of completed (task, condition, seed) triples.
+
+        A truncated last line (from a crash mid-write) is silently skipped
+        rather than raising. This keeps one corrupted line from poisoning
+        the entire results file and blocking resume.
+        """
+        if not self.paths.results.is_file():
+            return set()
+        done: set[tuple[str, str, int]] = set()
+        with open(self.paths.results, "r", encoding="utf-8") as fh:
+            for line_no, line in enumerate(fh, start=1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    data = json.loads(line)
+                    task_id = data.get("task_id")
+                    condition = data.get("condition")
+                    seed = data.get("seed")
+                    if task_id and condition is not None and seed is not None:
+                        done.add((task_id, condition, int(seed)))
+                except json.JSONDecodeError:
+                    logger.warning(
+                        "results line %d: malformed JSON, skipping (likely a truncated last line)",
+                        line_no,
+                    )
+        logger.info("found %d completed triples in %s", len(done), self.paths.results)
+        return done
+
+    def run_grid(
+        self,
+        grid: list[tuple[Task, Condition, int]],
+        registry: dict[str, Any],
+        injection_fn: Callable[[Condition], str],
+        layer: str = "main",
+        workers: int = 4,
+        limit: int | None = None,
+        progress_every: int = 25,
+    ) -> dict[str, Any]:
+        """Execute the grid, skipping completed triples, writing results as they finish.
+
+        Returns a summary dict with keys: ran, skipped, errors, successes, wallclock_s.
+
+        Why results are written as they complete: a crash mid-run loses at
+        most the in-flight rollouts. If results were written only at the
+        end, a crash would lose hours of work. The write lock ensures that
+        concurrent threads do not corrupt the JSONL file.
+        """
+        t0 = time.monotonic()
+        done = self.done_keys()
+        to_run: list[tuple[Task, Condition, int]] = []
+        for task, condition, seed in grid:
+            if (task.id, condition.name, seed) in done:
+                continue
+            to_run.append((task, condition, seed))
+            if limit is not None and len(to_run) >= limit:
+                break
+
+        logger.info(
+            "grid: %d total, %d done, %d to run (limit=%s)",
+            len(grid),
+            len(done),
+            len(to_run),
+            limit,
+        )
+        if not to_run:
+            return {
+                "ran": 0,
+                "skipped": len(grid),
+                "errors": 0,
+                "successes": 0,
+                "wallclock_s": 0.0,
+            }
+
+        self.paths.results.parent.mkdir(parents=True, exist_ok=True)
+        self.paths.trajectories.mkdir(parents=True, exist_ok=True)
+        self.paths.workspaces.mkdir(parents=True, exist_ok=True)
+
+        runner = AgentRunner(self.client, self.agent_config, self.model_name)
+        successes = 0
+        errors = 0
+        completed = 0
+
+        def _run_one(item: tuple[Task, Condition, int]) -> Rollout:
+            task, condition, seed = item
+            injection = injection_fn(condition)
+            return runner.run(
+                task=task,
+                condition=condition,
+                seed=seed,
+                workspace_root=str(self.paths.workspaces),
+                run_id=self.run_id,
+                injection=injection,
+                trajectory_dir=str(self.paths.trajectories),
+            )
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {executor.submit(_run_one, item): item for item in to_run}
+            for future in concurrent.futures.as_completed(futures):
+                item = futures[future]
+                task, condition, seed = item
+                try:
+                    rollout = future.result()
+                    with self._write_lock:
+                        with open(
+                            self.paths.results, "a", encoding="utf-8", newline="\n"
+                        ) as fh:
+                            fh.write(rollout.to_json() + "\n")
+                            fh.flush()
+                            os.fsync(fh.fileno())
+                    if rollout.success:
+                        successes += 1
+                    if rollout.error:
+                        errors += 1
+                except Exception:
+                    logger.exception(
+                        "executor error for task=%s condition=%s seed=%d",
+                        task.id,
+                        condition.name,
+                        seed,
+                    )
+                    errors += 1
+                completed += 1
+                if completed % progress_every == 0 or completed == len(to_run):
+                    logger.info(
+                        "progress: %d/%d (%.1f%%), successes=%d, errors=%d",
+                        completed,
+                        len(to_run),
+                        100.0 * completed / len(to_run),
+                        successes,
+                        errors,
+                    )
+
+        wallclock = time.monotonic() - t0
+        return {
+            "ran": len(to_run),
+            "skipped": len(done),
+            "errors": errors,
+            "successes": successes,
+            "wallclock_s": wallclock,
+        }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point for the experiment runner."""
+    parser = argparse.ArgumentParser(
+        description="Run a grid of skill-composition experiments"
+    )
+    parser.add_argument("--config", required=True, help="YAML config file")
+    parser.add_argument("--run-dir", required=True, help="output directory for this run")
+    parser.add_argument("--run-id", required=True, help="unique run identifier")
+    parser.add_argument("--workers", type=int, default=4, help="concurrent rollouts")
+    parser.add_argument("--limit", type=int, help="stop after N rollouts (for testing)")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="use MockLLM instead of a real model"
+    )
+    parser.add_argument("--layer", default="main", help="layer name passed to injection_fn")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    )
+
+    try:
+        cfg_data = load_config(args.config)
+        agent_config = AgentConfig.from_dict(cfg_data.get("agent"))
+
+        corpus_root = cfg_data.get("corpus_root", "data/corpus/pstack")
+        logger.info("loading skills from %s", corpus_root)
+        skill_registry = skills.load_skills(corpus_root)
+        control_registry = skills.load_controls(corpus_root)
+        logger.info("loaded %d skills, %d with controls", len(skill_registry), len(control_registry))
+
+        design_path = cfg_data.get("design_path")
+        if not design_path:
+            raise ValueError("config must specify 'design_path'")
+        factors, custom_conditions = load_design(design_path)
+        if custom_conditions is not None:
+            conditions = custom_conditions
+        else:
+            design_type = cfg_data.get("design_type", "factorial")
+            if design_type == "factorial":
+                conditions = full_factorial(factors, skill_registry)
+            elif design_type == "ablation":
+                conditions = single_skill_conditions(factors, skill_registry)
+            else:
+                raise ValueError(f"unknown design_type: {design_type}")
+
+        tasks_root = cfg_data.get("tasks_root")
+        if not tasks_root:
+            raise ValueError("config must specify 'tasks_root'")
+        lang = cfg_data.get("lang", "python")
+        task_ids = cfg_data.get("task_ids")
+        logger.info("loading tasks from %s (%s)", tasks_root, lang)
+        all_tasks = tasks.load_polyglot(tasks_root, lang=lang, ids=task_ids)
+        logger.info("loaded %d tasks", len(all_tasks))
+
+        seeds = cfg_data.get("seeds", 1)
+        grid = assign_seeds(all_tasks, conditions, seeds)
+
+        run_dir = Path(args.run_dir)
+        paths = RunPaths(
+            results=run_dir / "results.jsonl",
+            trajectories=run_dir / "trajectories",
+            workspaces=run_dir / "workspaces",
+        )
+
+        if args.dry_run:
+            client = MockLLM([])
+            model_name = "mock"
+        else:
+            base_url = cfg_data.get("base_url")
+            model = cfg_data.get("model")
+            if not base_url or not model:
+                raise ValueError("config must specify 'base_url' and 'model' for real runs")
+            client = LLMClient(base_url=base_url, model=model)
+            model_name = model
+
+        def injection_fn(condition: Condition) -> str:
+            """Inject the real skill text for every active factor.
+
+            Control variants (filler/generic/inverted/shuffled) are selected by
+            running the same design with a different corpus layer, so this
+            function stays a pure lookup and cannot drift between layers.
+            """
+            if not condition.skill_ids:
+                return ""
+            return skills.build_injection(condition.skill_ids, skill_registry)
+
+        runner = ExperimentRunner(
+            client=client,
+            agent_config=agent_config,
+            paths=paths,
+            model_name=model_name,
+            run_id=args.run_id,
+        )
+        summary = runner.run_grid(
+            grid=grid,
+            registry=skill_registry,
+            injection_fn=injection_fn,
+            layer=args.layer,
+            workers=args.workers,
+            limit=args.limit,
+        )
+        print(json.dumps(summary, indent=2))
+        return 0 if summary["errors"] == 0 else 1
+
+    except Exception:
+        logger.exception("runner failed")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
