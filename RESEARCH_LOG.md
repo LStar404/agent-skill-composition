@@ -135,3 +135,25 @@ Both are **protocol-compliance** failures, i.e. gate G3 ("is the model able to f
 `[OBSERVED]` With thinking **on**, a 4096-token completion at ~30 tok/s costs ≈2 min per turn and the transcript overflows a 16 k context by turn 4; with thinking **off**, the model often does not follow the protocol at all. So neither configuration of Qwen3-8B has yet demonstrated a working instrument. A thinking-on compliance probe (32 k context, 2 tasks, 6 rollouts) was launched at the end of this round and had not finished when the round closed; its outcome decides between (a) keep thinking on and accept ~15 min/rollout only for the pilot, (b) move to a stronger model (Qwen3-14B, or a repo-tuned coding model), or (c) invest in a stronger protocol (few-shot action format in the fixed preamble).
 
 `[CONJECTURE]` (b) is most likely: Qwen3-8B is a strong model for its size but the tasks are multi-file Exercism exercises with fiddly specifications, and a non-thinking 8B is at the edge of what these tasks demand. This is a claim about the instrument, not about skills.
+
+### The protocol was under-specified; fixing it did not create successes
+
+`[VERIFIED]` The preamble now states **facts about grading** — only files on disk are graded, `<action>submit</action>` ends the episode immediately, code in the message is never saved, the stub cannot pass, keep the function names and signatures — and deliberately **no strategy advice**, because strategy text is exactly what the injected skills prescribe and would otherwise be applied to the control arm as well. A one-shot guard also rejects a submit that arrives with an unchanged workspace and feeds the rejection back as an observation (the second submit is always honoured, so it can never trap a rollout). A regression test asserts the preamble contains no strategy phrases.
+
+`[VERIFIED]` KV arithmetic explains the stalled thinking probe, and it was not slowness: at 32 k context vLLM reports **maximum concurrency 1.29×** for this model on one 3090, so the 6 concurrent thinking rollouts were preempting and recomputing continuously. Confirmed cause: KV exhaustion, not a hung request. Thinking-on is therefore unusable for a design that needs hundreds of rollouts (≈210 GPU-hours serially), and it is excluded from the confirmatory design.
+
+`[MEASURED]` Baseline run (no skill, all 33 tasks, one seed, protocol fix in place), first 6 rollouts completed:
+
+```
+n=6  successes=0   wallclock 4-15 s each   n_truncated=0
+beer-song     stop=submit   turns=5   submit_rejected=1
+book-store    stop=turn_cap turns=16  submit_rejected=1
+bottle-song   stop=submit   turns=12  submit_rejected=1
+affine-cipher stop=turn_cap turns=16  submit_rejected=0
+dominoes      stop=turn_cap turns=16  submit_rejected=1
+connect       stop=submit   turns=3   submit_rejected=1
+```
+
+So the guard is firing as designed (5 of 6 rollouts had a no-op submit rejected and kept going), the model now iterates rather than submitting immediately, truncation is zero, and **success is still 0**. That rules out the two protocol explanations (turn-1 submit, signature-only rewriting) as the whole story and points at capability: a non-thinking 8B on these particular Exercism exercises.
+
+`[CONJECTURE]` The pre-declared decision rule applies: if the baseline stays below 10% with protocol violations gone, the instrument has failed and the model changes (Qwen3-14B-AWQ, ~9.5 GB of weights on one card, which leaves *more* KV cache than 8B bf16 rather than less). This is a statement about the instrument, not about skills, and must not be written up as a finding about skills.
