@@ -3,17 +3,25 @@
 Research constraints this loop enforces:
 - Conditions differ only in the injected skill block. Budgets, sampling and
   the protocol come from one shared ``AgentConfig``, so any difference in
-  outcome comes from the skill and not from the harness.
+  outcome comes from the skill and not from the harness. The config is
+  authoritative for the sampler: every sampler field and the thinking flag
+  are sent explicitly, so nothing falls back to the server's
+  ``generation_config.json`` defaults.
+- Every rollout is seeded with a seed derived from the cell identity
+  ``(task, condition, seed)``, so re-running or resuming the same cell
+  reproduces the same sampler state.
 - Grading cannot be gamed. Before verification, the original test files are
   written back, so a model that edits the tests gains nothing.
 - Failures are data. Every exception still produces a ``Rollout`` and a
   trajectory file, so crashes are counted instead of silently dropped. A
   silent drop would bias success rates toward conditions that crash less.
+  Truncated completions are counted too, for the same reason.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import inspect
 import json
 import logging
@@ -34,6 +42,21 @@ REMINDER: str = (
     "No valid action found. Reply with exactly one <action>...</action> block "
     "containing bash commands, or <action>submit</action> to finish."
 )
+
+VERIFY_OUTPUT_CAP: int = 2000
+
+
+def derive_rollout_seed(task_id: str, condition_name: str, seed: int) -> int:
+    """Return a stable sampler seed for one logical cell of the grid.
+
+    An unseeded run cannot be reproduced. And the *same* logical cell must
+    get the same seed every time it is re-run (including on resume), which
+    requires deriving it from the cell identity ``(task, condition, seed)``
+    rather than from wall clock or queue order. SHA-256 is used instead of
+    ``hash()`` because Python's string hash is randomised per process.
+    """
+    digest = hashlib.sha256(f"{task_id}|{condition_name}|{seed}".encode("utf-8")).hexdigest()
+    return int(digest[:8], 16) % (2**31 - 1)
 
 
 def _field(obj: Any, name: str) -> Any:
@@ -60,6 +83,25 @@ def _unpack(resp: Any) -> tuple[str, int, int]:
     pt = _field(usage, "prompt_tokens") or 0
     ct = _field(usage, "completion_tokens") or 0
     return str(text or ""), int(pt), int(ct)
+
+
+def _is_truncated(resp: Any) -> bool:
+    """True if the completion was cut off at the completion-token cap.
+
+    Reads an explicit ``truncated`` flag when the client provides one and
+    otherwise falls back to an OpenAI-style ``finish_reason == "length"``.
+    """
+    if resp is None or isinstance(resp, str):
+        return False
+    if isinstance(resp, (tuple, list)):
+        if len(resp) > 2 and isinstance(resp[2], bool):
+            return resp[2]
+        usage = resp[1] if len(resp) > 1 else None
+        return bool(_field(usage, "truncated"))
+    flag = _field(resp, "truncated")
+    if flag is not None:
+        return bool(flag)
+    return _field(resp, "finish_reason") == "length"
 
 
 def _make_rollout(**kw: Any) -> Rollout:
@@ -117,6 +159,15 @@ class AgentRunner:
         Rollout alongside the skill's actual injected-token cost
         (`condition.injected_tokens`), on both the success and error paths,
         so the cost/control axis is never silently lost from the log.
+
+        Sampling: the config is authoritative. `cfg.sampling_params()` and
+        the thinking flag from `cfg.extra_body()` are sent on every call, so
+        no sampler field is left to the server's `generation_config.json`.
+        The request seed is derived from `(task.id, condition.name, seed)`:
+        an unseeded run cannot be reproduced, and the same logical cell must
+        get the same seed every time it is re-run (including on resume),
+        which requires deriving it from the cell identity rather than from
+        wall clock or queue order.
         """
         cfg = self.config
         t0 = time.monotonic()
@@ -126,6 +177,15 @@ class AgentRunner:
         trajectory: list[dict] = []
         pt_total = ct_total = 0
         n_turns = 0
+        n_truncated = 0
+
+        rollout_seed = derive_rollout_seed(task.id, condition.name, seed)
+        params = cfg.sampling_params()
+        chat_kwargs = cfg.extra_body()["chat_template_kwargs"]
+        sampler_record = dict(params)
+        sampler_record["enable_thinking"] = bool(chat_kwargs.get("enable_thinking", False))
+        sampler_record["seed"] = rollout_seed
+
         base = dict(run_id=run_id, task_id=task.id, condition=condition.name,
                     condition_name=condition.name, seed=seed, model=self.model_name,
                     model_name=self.model_name, trajectory_path=str(traj_path),
@@ -145,14 +205,21 @@ class AgentRunner:
             stopped = "turn_cap"
             for turn in range(cfg.max_turns):
                 n_turns = turn + 1
-                resp = self.client.complete(list(messages), temperature=cfg.temperature,
-                                            max_tokens=cfg.max_completion_tokens, seed=seed)
+                resp = self.client.complete(
+                    list(messages), seed=rollout_seed,
+                    chat_template_kwargs=dict(chat_kwargs),
+                    **params,
+                )
                 text, pt, ct = _unpack(resp)
+                truncated = _is_truncated(resp)
+                if truncated:
+                    n_truncated += 1
                 pt_total += pt
                 ct_total += ct
                 messages.append({"role": "assistant", "content": text})
                 kind, payload = parse_action(text)
                 rec = _turn(turn, "assistant", text, kind, payload)
+                rec["truncated"] = truncated
                 trajectory.append(rec)
                 if kind == "submit":
                     stopped = "submit"
@@ -167,8 +234,8 @@ class AgentRunner:
                 if pt_total + ct_total > cfg.token_cap:
                     stopped = "token_cap"
                     break
-            logger.info("%s: stopped=%s turns=%d tokens=%d", name, stopped, n_turns,
-                        pt_total + ct_total)
+            logger.info("%s: stopped=%s turns=%d tokens=%d truncated=%d", name, stopped,
+                        n_turns, pt_total + ct_total, n_truncated)
 
             # Write back the pristine tests (not the stub, which would erase
             # the agent's solution) so that editing tests cannot produce a pass.
@@ -181,7 +248,8 @@ class AgentRunner:
                 **base, success=bool(ok), stopped_reason=stopped, turns=n_turns,
                 prompt_tokens=pt_total, completion_tokens=ct_total,
                 wallclock_s=time.monotonic() - t0, probes=probe_vals,
-                verify_output=out, error=None)
+                verify_output=str(out or "")[:VERIFY_OUTPUT_CAP], error=None,
+                n_truncated=n_truncated, sampler=dict(sampler_record))
         except Exception:
             err = traceback.format_exc()
             logger.error("%s: rollout error\n%s", name, err)
@@ -189,10 +257,15 @@ class AgentRunner:
                 _write_trajectory(traj_path, trajectory)
             except Exception:
                 logger.exception("%s: could not write trajectory", name)
-            probe_vals = probes.compute(
-                task, trajectory, workspace=workspace if workspace.is_dir() else None)
+            try:
+                probe_vals = probes.compute(
+                    task, trajectory, workspace=workspace if workspace.is_dir() else None)
+            except Exception:
+                logger.exception("%s: probes failed on error path", name)
+                probe_vals = {}
             return _make_rollout(
                 **base, success=False, stopped_reason="error", turns=n_turns,
                 prompt_tokens=pt_total, completion_tokens=ct_total,
                 wallclock_s=time.monotonic() - t0, probes=probe_vals,
-                verify_output="", error=err)
+                verify_output="", error=err,
+                n_truncated=n_truncated, sampler=dict(sampler_record))

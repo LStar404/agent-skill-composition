@@ -172,7 +172,7 @@ class _BoomClient:
     def __init__(self):
         self.calls = 0
 
-    def complete(self, messages, temperature=0.7, max_tokens=1024, seed=None, stop=None):
+    def complete(self, messages, **kwargs):
         self.calls += 1
         raise RuntimeError("boom")
 

@@ -8,6 +8,20 @@ Two implementations share one ``complete`` signature:
   the analysis pipeline be tested without a GPU or a network. A harness bug
   that only shows up after hours of real rollouts is expensive.
 
+Every sampling argument on ``complete`` defaults to ``None``, meaning "do not
+send this on the wire" rather than "use some built-in default". vLLM applies
+the model's own ``generation_config.json`` to any field the request omits
+(Qwen3-8B ships ``top_p=0.95, top_k=20``), so a client that silently fills in
+its own defaults, or silently omits a field, hands sampling control to
+whichever default happened to be active on the server that day. Making every
+field explicit and ``None``-means-omit means the *caller* — ultimately
+``AgentConfig.sampling_params()`` — decides what is sent, and a run's sampler
+is exactly what was logged for it, nothing more.
+
+``chat_template_kwargs`` (used to flip ``enable_thinking`` off for a thinking
+model) travels the same way: only sent when explicitly supplied, via
+``extra_body``, alongside ``seed``.
+
 The ``openai`` package is imported lazily inside ``LLMClient.__init__``. That
 way the analysis machine, which never calls a model, can import this module
 without installing the package.
@@ -81,19 +95,45 @@ class LLMClient:
     def _create(
         self,
         messages: list[dict[str, Any]],
-        temperature: float,
-        max_tokens: int,
-        stop: list[str] | str | None,
+        temperature: float | None,
+        max_tokens: int | None,
+        top_p: float | None,
+        top_k: int | None,
+        min_p: float | None,
         seed: int | None,
+        stop: list[str] | str | None,
+        chat_template_kwargs: dict[str, Any] | None,
     ) -> Any:
-        """Issue a single request. Pass ``seed`` only when one is given."""
+        """Issue a single request, sending only the fields that were given.
+
+        ``temperature``, ``max_tokens``, ``top_p`` and ``stop`` are native
+        OpenAI-schema fields, so an omitted one is passed as ``NOT_GIVEN``.
+        ``top_k``, ``min_p``, ``seed`` and ``chat_template_kwargs`` are
+        vLLM/server extensions outside the official schema, so they only ever
+        travel inside ``extra_body`` and only when explicitly supplied.
+        """
+        extra_body: dict[str, Any] = {}
+        if seed is not None:
+            extra_body["seed"] = seed
+        if chat_template_kwargs is not None:
+            extra_body["chat_template_kwargs"] = chat_template_kwargs
+        if top_k is not None:
+            extra_body["top_k"] = top_k
+        if min_p is not None:
+            extra_body["min_p"] = min_p
+
+        kwargs: dict[str, Any] = {
+            "temperature": temperature if temperature is not None else self._not_given,
+            "max_tokens": max_tokens if max_tokens is not None else self._not_given,
+            "top_p": top_p if top_p is not None else self._not_given,
+            "stop": stop if stop is not None else self._not_given,
+        }
+
         return self._client.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            stop=stop,
-            extra_body={"seed": seed} if seed is not None else self._not_given,
+            extra_body=extra_body or self._not_given,
+            **kwargs,
         )
 
     @staticmethod
@@ -102,7 +142,10 @@ class LLMClient:
 
         ``content`` can be None (for example on a length cutoff or a
         tool-call reply). ``usage`` can be absent. Neither should crash a
-        rollout.
+        rollout. ``truncated`` is derived from ``finish_reason`` because a
+        completion cut off by the token cap is a mechanical failure mode of
+        the run, not a wrong answer from the model, and the two must be
+        counted separately per condition.
         """
         choices = getattr(resp, "choices", None) or []
         if not choices:
@@ -111,42 +154,69 @@ class LLMClient:
         message = getattr(choice, "message", None)
         text = getattr(message, "content", None) if message is not None else None
         usage = getattr(resp, "usage", None)
+        finish_reason = getattr(choice, "finish_reason", None) or ""
         return {
             "text": text or "",
             "prompt_tokens": _usage_tokens(usage, "prompt_tokens"),
             "completion_tokens": _usage_tokens(usage, "completion_tokens"),
-            "finish_reason": getattr(choice, "finish_reason", None) or "",
+            "finish_reason": finish_reason,
+            "truncated": finish_reason == "length",
         }
 
     def complete(
         self,
         messages: list[dict[str, Any]],
-        temperature: float = 0.7,
-        max_tokens: int = 1024,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        top_p: float | None = None,
+        top_k: int | None = None,
+        min_p: float | None = None,
         seed: int | None = None,
         stop: list[str] | str | None = None,
+        chat_template_kwargs: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Return ``{'text','prompt_tokens','completion_tokens','finish_reason'}``.
+        """Return ``{'text','prompt_tokens','completion_tokens','finish_reason','truncated'}``.
 
-        The seed is sent through ``extra_body`` because seeded sampling makes
-        rollouts reproducible per seed. Some compatible servers reject unknown
-        fields. So when a seeded call fails, it is retried once without the
-        seed before normal backoff begins. Losing reproducibility is better
-        than losing the attempt.
+        Every sampling argument defaults to ``None``, meaning "do not send
+        this" rather than "use a built-in default" — the caller (typically
+        ``AgentConfig.sampling_params()`` plus ``AgentConfig.extra_body()``)
+        decides what the sampler actually is, instead of inheriting whatever
+        the server's ``generation_config.json`` happens to set.
+
+        ``seed``, ``chat_template_kwargs``, ``top_k`` and ``min_p`` all travel
+        via ``extra_body``, which some OpenAI-compatible servers reject
+        outright (unknown-field errors) rather than ignoring unknown keys. So
+        when a call using any of them fails, it is retried once with
+        ``extra_body`` dropped entirely before normal backoff begins. Losing
+        those extras on one attempt is better than losing the attempt.
         """
+        used_extra_body = (
+            seed is not None
+            or chat_template_kwargs is not None
+            or top_k is not None
+            or min_p is not None
+        )
         last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
-                return self._parse(self._create(messages, temperature, max_tokens, stop, seed))
+                return self._parse(
+                    self._create(
+                        messages, temperature, max_tokens, top_p, top_k, min_p, seed, stop,
+                        chat_template_kwargs,
+                    )
+                )
             except Exception as exc:  # noqa: BLE001 - any failure is retried
                 last_exc = exc
-                if seed is not None:
+                if used_extra_body:
                     logger.warning(
-                        "seeded completion failed (%s); retrying once without seed", exc
+                        "completion with extra_body failed (%s); retrying once without it", exc
                     )
                     try:
                         return self._parse(
-                            self._create(messages, temperature, max_tokens, stop, None)
+                            self._create(
+                                messages, temperature, max_tokens, top_p, None, None, None,
+                                stop, None,
+                            )
                         )
                     except Exception as exc2:  # noqa: BLE001
                         last_exc = exc2
@@ -172,6 +242,11 @@ class MockLLM:
     It exists so the full agent loop can be tested without a model. When a
     list script runs out, it returns a submit action. That guarantees any loop
     driven by the mock ends, so a test can never hang.
+
+    It accepts (and ignores) the same sampling keyword arguments as
+    ``LLMClient.complete`` so test code and dry runs stay source-compatible
+    with the real client, and it always reports ``truncated: False`` since it
+    never actually hits a length cutoff.
     """
 
     def __init__(self, script: list[str] | Callable[[list[dict[str, Any]], int], str]) -> None:
@@ -181,10 +256,14 @@ class MockLLM:
     def complete(
         self,
         messages: list[dict[str, Any]],
-        temperature: float = 0.7,
-        max_tokens: int = 1024,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        top_p: float | None = None,
+        top_k: int | None = None,
+        min_p: float | None = None,
         seed: int | None = None,
         stop: list[str] | str | None = None,
+        chat_template_kwargs: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Return the next scripted reply with rough, length-based token counts."""
         if callable(self.script):
@@ -201,4 +280,5 @@ class MockLLM:
             "prompt_tokens": prompt_tokens,
             "completion_tokens": len(text) // 4,
             "finish_reason": "stop",
+            "truncated": False,
         }

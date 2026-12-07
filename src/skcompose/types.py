@@ -100,6 +100,19 @@ class Rollout:
     # ("real", "filler", "generic", "inverted", "shuffled") produced it.
     injected_tokens: int = 0
     layer: str = ""
+    # Mechanical-failure and reproducibility record.
+    #
+    # `n_truncated` counts turns whose completion was cut off at
+    # `max_completion_tokens`. That is a harness failure, not a wrong
+    # answer, and it is counted per rollout (hence per condition) so a skill
+    # that makes the model verbose is not silently penalised for mechanical
+    # reasons. `verify_output` is the (truncated) verifier output, so a
+    # failure can be audited without re-running it. `sampler` is the exact
+    # sampler sent to the server, plus `enable_thinking` and the derived
+    # per-cell seed.
+    n_truncated: int = 0
+    verify_output: str = ""
+    sampler: dict = field(default_factory=dict)
 
     def to_json(self) -> str:
         """Serialise to one JSONL line. Key order is fixed so logs are diffable."""

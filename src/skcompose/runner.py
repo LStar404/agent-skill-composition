@@ -11,12 +11,17 @@ Research constraints this runner enforces:
 - Truncated JSONL lines are tolerated. A crash mid-write can produce a
   partial last line; the reader ignores it rather than failing, so one
   corrupted line never poisons the entire results file.
+- One writer per run directory. Resume is only correct if a single process
+  reads ``done_keys()`` and then writes the remaining rows; two concurrent
+  runners would both see the same gaps and both fill them (observed: 47
+  rows where 32 were expected). ``RunLock`` enforces that.
 """
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import datetime as _dt
 import json
 import logging
 import os
@@ -36,6 +41,88 @@ from .llm import LLMClient, MockLLM
 from .types import Condition, Rollout, Task
 
 logger = logging.getLogger(__name__)
+
+LOCK_NAME = ".lock"
+
+
+class RunLock:
+    """Exclusive lock on a run directory, implemented as ``<run_dir>/.lock``.
+
+    The lock exists because correctness of resume depends on a single
+    writer: resume reads the completed triples once and then appends the
+    rest, so a second concurrent writer would duplicate rows. It is not a
+    performance device.
+
+    The lock file is created atomically with ``O_CREAT | O_EXCL`` and holds
+    the holder's pid and acquisition time. A stale lock (left by a killed
+    process) is never removed automatically: ``acquire()`` raises with the
+    previous holder's contents so a human can check and delete it
+    deliberately.
+    """
+
+    def __init__(self, run_dir: str | Path) -> None:
+        self.run_dir = Path(run_dir)
+        self.path = self.run_dir / LOCK_NAME
+        self._fd: int | None = None
+        self._owned = False
+
+    @property
+    def held(self) -> bool:
+        return self._owned
+
+    def acquire(self) -> None:
+        if self._owned:
+            raise RuntimeError(f"run lock {self.path} is already held by this RunLock")
+        self.run_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                previous = self.path.read_text(encoding="utf-8", errors="replace").strip()
+            except OSError as exc:
+                previous = f"<unreadable: {exc}>"
+            raise RuntimeError(
+                f"run directory is locked: {self.path} already exists "
+                f"(previous holder: {previous!r}). If no runner is still using this "
+                f"directory, delete the lock file deliberately and relaunch."
+            ) from None
+        self._fd = fd
+        self._owned = True
+        try:
+            stamp = _dt.datetime.now(_dt.timezone.utc).isoformat()
+            os.write(fd, f"pid={os.getpid()}\nacquired={stamp}\n".encode("utf-8"))
+            try:
+                os.fsync(fd)
+            except OSError:
+                pass
+        except BaseException:
+            self.release()
+            raise
+
+    def release(self) -> None:
+        """Close and remove the lock file. Idempotent; never raises."""
+        fd, self._fd = self._fd, None
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                logger.debug("closing lock fd failed", exc_info=True)
+        if self._owned:
+            self._owned = False
+            try:
+                self.path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                logger.warning("could not remove run lock %s", self.path, exc_info=True)
+
+    def __enter__(self) -> "RunLock":
+        self.acquire()
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> bool:
+        self.release()
+        return False
 
 
 @dataclass
@@ -64,6 +151,10 @@ class ExperimentRunner:
         self.model_name = model_name
         self.run_id = run_id
         self._write_lock = threading.Lock()
+
+    @property
+    def run_dir(self) -> Path:
+        return Path(self.paths.results).parent
 
     def done_keys(self) -> set[tuple[str, str, int]]:
         """Read the results JSONL and return the set of completed (task, condition, seed) triples.
@@ -113,7 +204,44 @@ class ExperimentRunner:
         most the in-flight rollouts. If results were written only at the
         end, a crash would lose hours of work. The write lock ensures that
         concurrent threads do not corrupt the JSONL file.
+
+        Why the run-directory lock: correctness of resume depends on a
+        single writer. The lock is held for the whole run (including the
+        ``done_keys()`` read) and released in a ``finally``. If another
+        runner holds it, this call logs an error and returns a no-op
+        summary with ``lock_held: True`` instead of raising, so a second
+        launch is a clean no-op rather than a crash.
         """
+        lock = RunLock(self.run_dir)
+        try:
+            lock.acquire()
+        except RuntimeError as exc:
+            logger.error("not running: %s", exc)
+            return {
+                "ran": 0,
+                "skipped": 0,
+                "errors": 0,
+                "successes": 0,
+                "wallclock_s": 0.0,
+                "lock_held": True,
+            }
+        try:
+            return self._run_grid_locked(
+                grid, registry, injection_fn, layer, workers, limit, progress_every
+            )
+        finally:
+            lock.release()
+
+    def _run_grid_locked(
+        self,
+        grid: list[tuple[Task, Condition, int]],
+        registry: dict[str, Any],
+        injection_fn: Callable[[Condition], str],
+        layer: str,
+        workers: int,
+        limit: int | None,
+        progress_every: int,
+    ) -> dict[str, Any]:
         t0 = time.monotonic()
         done = self.done_keys()
         to_run: list[tuple[Task, Condition, int]] = []
@@ -233,6 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         cfg_data = load_config(args.config)
         agent_config = AgentConfig.from_dict(cfg_data.get("agent"))
+        logger.info("sampler: %s", json.dumps(agent_config.sampling_params(), sort_keys=True))
 
         corpus_root = cfg_data.get("corpus_root", "data/corpus/pstack")
         logger.info("loading skills from %s", corpus_root)
@@ -355,6 +484,8 @@ def main(argv: list[str] | None = None) -> int:
             limit=args.limit,
         )
         print(json.dumps(summary, indent=2))
+        if summary.get("lock_held"):
+            return 2
         return 0 if summary["errors"] == 0 else 1
 
     except Exception:
