@@ -1,0 +1,45 @@
+# Screening study (rust shard): 22 verified rust tasks.
+# c_empty / c_allreal / c_allctrl in ONE run per task - see
+# configs/designs/screen_3cond.yaml for why, and for the CLI --layer warning.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/screen_3cond.yaml
+tasks_root: data/external/polyglot-benchmark
+lang: rust
+task_ids:
+  - accumulate
+  - acronym
+  - book-store
+  - bowling
+  - dot-dsl
+  - doubly-linked-list
+  - fizzy
+  - forth
+  - grade-school
+  - luhn-from
+  - macros
+  - nucleotide-codons
+  - ocr-numbers
+  - parallel-letter-frequency
+  - react
+  - say
+  - scale-generator
+  - two-bucket
+  - variable-length-quantity
+  - word-count
+  - wordy
+  - xorcism
+seeds: 2
+base_url: http://127.0.0.1:8000/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

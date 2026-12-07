@@ -1,0 +1,51 @@
+# Screening design: 3 conditions, ONE run per language, so every contrast that
+# the eventual confirmatory follow-up draws on is within-run and within-task.
+#
+#   c_empty   - no documents, layer real (the default/baseline layer)
+#   c_allreal - all three real documents together, layer real
+#   c_allctrl - the SAME three skill_ids, but at layer generic, i.e. their
+#               length-matched controls instead of the real documents
+#
+# This is why `condition_layers` exists below instead of two separate runs:
+# Study 1's matched-control arms were confounded because they ran as separate
+# invocations (the no-document baseline drifted 5-8pp between runs). Per-
+# condition control layers let one run hold the real cell and its length-
+# matched control cell together, so that drift cancels inside the run instead
+# of leaking into the contrast.
+#
+# *** DO NOT pass `--layer generic` on the CLI when running this design. ***
+# A CLI non-real layer overrides EVERY condition's layer, not just the ones
+# that are supposed to be non-real. A genuine conflict (CLI and
+# condition_layers disagreeing, both non-real) is refused by the harness, but
+# a BARE `--layer generic` is not a conflict: it silently wins and turns
+# c_allreal into a second control cell, destroying the within-run
+# real-vs-control contrast this design exists to produce. Run this design with
+# no `--layer` flag (or `--layer real`) and let `condition_layers` do the only
+# overriding.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+
+conditions:
+  - name: c_empty
+    skill_ids: []
+  - name: c_allreal
+    skill_ids:
+      - principle-prove-it-works
+      - principle-fix-root-causes
+      - principle-subtract-before-you-add
+  - name: c_allctrl
+    skill_ids:
+      - principle-prove-it-works
+      - principle-fix-root-causes
+      - principle-subtract-before-you-add
+
+condition_layers:
+  c_allctrl: generic

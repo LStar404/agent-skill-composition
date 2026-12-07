@@ -1,0 +1,56 @@
+# Screening study (python shard): 33 verified python tasks.
+# c_empty / c_allreal / c_allctrl in ONE run per task - see
+# configs/designs/screen_3cond.yaml for why, and for the CLI --layer warning.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/screen_3cond.yaml
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - affine-cipher
+  - beer-song
+  - book-store
+  - bottle-song
+  - bowling
+  - connect
+  - dominoes
+  - dot-dsl
+  - food-chain
+  - forth
+  - go-counting
+  - grade-school
+  - grep
+  - hangman
+  - list-ops
+  - phone-number
+  - pig-latin
+  - poker
+  - pov
+  - proverb
+  - react
+  - rest-api
+  - robot-name
+  - scale-generator
+  - sgf-parsing
+  - simple-linked-list
+  - transpose
+  - tree-building
+  - two-bucket
+  - variable-length-quantity
+  - wordy
+  - zebra-puzzle
+  - zipper
+seeds: 2
+base_url: http://127.0.0.1:8000/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120
