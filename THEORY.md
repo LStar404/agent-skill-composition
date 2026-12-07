@@ -1,6 +1,6 @@
 # Theory
 
-A formal object, a decomposition, and what the decomposition would mean. Every claim here is marked: `PROVEN` (short proof given), `DEFINITION`, or `CONJECTURE` (stated to be tested). Nothing in this file is a result about skills yet — there is no data yet.
+A formal object, a decomposition, and what the decomposition would mean. Every claim here is marked: `PROVEN` (short proof given), `DEFINITION`, or `CONJECTURE` (stated to be tested). **Status: this file was written before the experiment; §7 records what the data did to each conjecture.** The formal apparatus in §1–§6 is unchanged — the experiment tested one part of it (the pooled first-order term) and left the rest untested.
 
 ---
 
@@ -87,3 +87,43 @@ Feasibility caveat, stated up front: with $k=6$ factors there are only 15 pairs,
 - Is there a task-level covariate (baseline difficulty, task length) that explains the *sign* of interactions well enough to predict the optimal subset per task? If yes, the "adaptive harness" stage follows from the theory rather than being bolted on.
 - Does the interaction structure survive a change of model (8B vs 14B)? Formally: is $m^{(8B)}(A)$ monotonically related to $m^{(14B)}(A)$ across subsets? A "yes" would justify compiling a skill set once for all models — the strongest possible result for practice.
 - What is the right notion of reliability? Candidate: skills reduce $\mathrm{Var}[\text{success}]$ across seeds while leaving $\mathbb{E}[\text{success}]$ flat. This is a set-function property in the second moment, and it is not implied by anything above.
+
+---
+
+## 7. What the experiment did to this theory
+
+The main experiment (2⁴ factorial, 25 frozen tasks, 1,200 rollouts) tested one quantity from §1 and, in doing so, made four of these formal objects measurable or testable for the first time. The results are in [RESULTS.md](RESULTS.md); this section records the theory's status, not the numbers.
+
+### §1 (the set function and its Möbius transform) — `PARTIALLY MEASURED`
+
+- `[MEASURED]` The **pooled first-order term** $ar\Delta = rac{1}{4}\sum_i m(\{i\})$ is estimated at +1.17 pp, bounded above by the pre-registered equivalence margin. This is the only part of the decomposition that was estimated with adequate precision.
+- `[MEASURED]` The **higher-order structure is not resolvable at this scale**: the departure from additivity is +3.33 pp with a standard error of 2.64 pp, and by the identity in §3.3 that statistic measures three-way-and-higher terms only (all pair terms cancel out of it). So the experiment says nothing about $m(A)$ for $|A|\ge 2$; §3's submodularity question remains `UNTESTED`.
+- `[PROVEN, and used]` The relation $m(A)=2^{|A|}\sum_{B\supseteq A}(-1)^{|B|-|A|}eta_B$ is what makes $ar\Delta$ computable as a weighted sum of cell means with $a_c=(k_c-2)/16$. It is verified numerically in the test suite to $10^{-8}$ at $k=3$ and $10^{-9}$ at $k=2$.
+- `[PROVEN, and it mattered]` The identity that **any two-way term cancels out of the departure-from-additivity statistic** was discovered while writing the tests and is now a stated consequence in RESULTS. It is the reason the departure statistic cannot be used to test pairwise interference, and it would have been an easy and silent error to report the departure as evidence about pairs.
+
+### §2 (the placebo decomposition) — `NOT ESTABLISHED, and the design that tried was confounded`
+
+- `[MEASURED]` The ladder was implemented and run (300 rollouts per layer), and the **matched-control arms turned out to be confounded**: the no-document baseline differs by 5–8 pp across runs (4.0 % in the factorial run, 12.0 % and 9.3 % in the two arm runs), which is the same size as the effect under study. The raw comparison and the difference-in-differences disagree in sign.
+- `[CONJECTURE, revised]` The formal lesson belongs in the theory, not in an appendix: **$\Delta_{	ext{sem}}=f(L_3)-f(L_2)$ is only identified if $L_3$ and $L_2$ are measured in the same run.** A cross-run version of this contrast confounds the treatment with the run. The correct object is a contrast inside a factorial, which is why the next experiment (§4 below) puts the placebo in the grid.
+
+### §3 (additivity and submodularity) — `UNTESTED, and the power calculation now says why`
+
+- The theory said submodularity in a pairwise model is equivalent to all $eta_{ij}\le 0$. `[MEASURED]` The estimates are consistent with that — five of six pairwise contrasts are negative in the averaged form — but at 25 tasks the pair-level intervals are ≈±12 pp, so the statement is untested rather than supported. The observed strong negative correlation between two documents' contrasts ($r=-0.86$) is a *task-level* phenomenon and is explicitly not a mean-level interaction.
+
+### §4 (the load/dilution model) — `CONJECTURE, now with a specific empirical shape to fit`
+
+- The model predicted an interior optimum in $|S|$ and that effect size would depend on total injected length. `[MEASURED]` The observed dose–response **saturates** rather than peaking: 4.0 %, 10.3 %, 12.4 %, 11.0 %, 12.0 % for $k=0\dots4$, with a concave but non-significant quadratic contrast (−1.11 pp, se 0.71, p = 0.13) and a significant all-on-versus-none difference (+8.00 pp, p = 0.03). That is closer to a **step function with the step at the first document** than to the smooth attenuation $ho(\ell)=(1+\ell/\ell_0)^{-\gamma}$ I wrote down. The model in §4 should be revised before it is used again: the data prefer a threshold-plus-plateau form, and a length-based attenuation term is not needed to describe the first four documents.
+- `[OBSERVED]` A competing explanation the model did not contain: the first document may help because it changes *behaviour* (the probes show reads-before-edit rising with the documents), and later documents have nothing left to change. That is a mechanism, not a length effect, and it is testable with the same probes.
+
+### §5 (predictability, H3) — `UNCHANGED, still requires a larger design`
+
+Nothing here was testable at $k=4$: four documents give six pairs, which cannot support a fitted feature model.
+
+### §6 (open questions) — one is now empirically constrained
+
+- *"Is there a task-level covariate that explains the sign of interactions well enough to predict the optimal subset per task?"* — `[MEASURED]` The strongest observed covariate is not a task feature but **task responsiveness**: 13 of 25 tasks were solved 0/48 and contribute a contrast of exactly 0. Any predictive model of $f(S)$ must first predict *whether a task can move at all* under the instrument, and that prediction is nearly free (one arm of one run per candidate task).
+- The reliability question (skills as variance reducers) is `UNTESTED` but now cheap: the same rollout logs already contain three seeds per cell.
+
+### A methodological proposition the data supports
+
+`[MEASURED]` For a fixed rollout budget and a design in which $J$ main effects are estimated from a full factorial, the pooled contrast has weight-sum $\sum_c a_c^2 = 1/2^k$ while $J$ single blocks against a shared control have $1.25$ and correlated contrasts (pairwise $r=0.5$ through the shared arm, a 2.5× variance penalty). At $k=4$ that is a 20× variance advantage — the difference between a ±5 pp margin being reachable at 25 tasks and not being reachable at all. **The design choice, not the sample size, decided whether this study could answer its question.**
