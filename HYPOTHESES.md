@@ -122,7 +122,7 @@ Read together: any average per-document effect of these four skills is smaller t
 
 | Hypothesis | Status | Why |
 |---|---|---|
-| **H0** (semantic content vs length) | `UNTESTED` → **`IN PROGRESS`** | The placebo (`--layer generic`) and inverted (`--layer inverted`) arms are the only route to this, they are exploratory by pre-registration, they cover 3 of 4 documents, and they were still running when the confirmatory result landed. |
+| **H0** (semantic content vs length) | **`INCONCLUSIVE — the arms are confounded`** | Both arms ran (300 rollouts each). The no-document baseline differs by 5–8 pp between the factorial run and the arm runs (4.0 % vs 12.0 % and 9.3 %), so a raw cross-run comparison is confounded with that shift, and all six difference-in-differences estimates flip sign against it (+1.3 to +9.3 pp, none significant). The arms cannot answer H0 in either direction; a control loop must sit **inside** the factorial. See [RESULTS.md §7](RESULTS.md). |
 | **H1** (interaction magnitude τ) | `DEFERRED` | With 25 tasks the pair-level 90 % intervals are ≈±12 pp. The factorial estimates every pairwise contrast as exploratory, but a τ or additivity verdict would be uninformative in either direction. Not spent. |
 | **H2** (submodularity) | `DEFERRED` | Same power argument as H1. |
 | **H3** (text-predictability) | `DEFERRED` | 4 factors give 6 real×real pairs; a fitted feature model needs the larger design. |
