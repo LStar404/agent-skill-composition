@@ -93,3 +93,45 @@ Chronological, append-only. Every entry states what was **actually done and veri
 ### Serving status
 
 `[OBSERVED]` The Qwen3-30B-A3B route stayed dead (three distinct failures, [FAILURES.md](FAILURES.md#f1)). Dense `Qwen3-8B` download reached ~78% of 16 GB at ~10 MB/s, then the host link entered a cycle of 5–15 min availability alternating with `Connection refused`. The chained launcher (wait for the download sentinel, then start vLLM) is in place, so the server comes up without further intervention once the link holds long enough to finish. **No rollout has been executed yet.** No success rate, no interaction estimate, and no claim about skill composition exists in this project as of this entry.
+
+---
+
+## 2026-12-07/08 — Round 5: the harness now controls its own sampler; protocol compliance becomes the bottleneck
+
+### Measured: the pilot's second run (thinking off)
+
+`[MEASURED]` 21 rollouts completed before the run was stopped for diagnosis (`results/` on the host, `pilotv2`). Every rollout recorded the sampler it actually used:
+
+```
+{'enable_thinking': False, 'max_tokens': 2048, 'min_p': 0.0, 'seed': 1520109066,
+ 'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}
+```
+
+- **Truncation is gone**: `n_truncated = 0` on all 21 rollouts (it was the dominant failure mode before).
+- **Throughput is fine**: mean 7.5 s per rollout, mean 11 turns, mean 35 k tokens.
+- **Success is 0/21.** Stop reasons split 14 `turn_cap` / 7 `submit`.
+
+`[MEASURED]` Diagnosing *why* the 0 happened is the useful result. Two distinct failure modes, neither about difficulty:
+
+1. **7 rollouts submitted on turn 1 without acting.** First assistant message was literally `<action>submit</action>`; the workspace stub was untouched (`def encode(...): pass`). The verifier then failed with `AssertionError: None != 'anobstacleisoftenasteppingstone'`.
+2. **The rest iterated to the turn cap but rewrote the file's signature** — e.g. replacing `def encode(plain_text, a, b)` with `def affine_cipher(a, b, text, encrypt=True)` — so pytest failed at *collection*: `ImportError: cannot import name 'encode'`.
+
+Both are **protocol-compliance** failures, i.e. gate G3 ("is the model able to follow the harness protocol at all"), not gate G4 ("does any skill move the outcome"). A model that submits without acting cannot register a skill effect of any sign, so no design change fixes this; the instrument has to change.
+
+### Harness changes landed this round (all tested, 70 tests green)
+
+`[VERIFIED]` Five changes, each motivated by a measured failure rather than by taste:
+
+1. **The sampler is now explicit and recorded.** vLLM was applying Qwen3-8B's own `generation_config.json` (top_p=0.95, top_k=20) to every unset field. `AgentConfig.sampling_params()` and `extra_body()` push every field explicitly, and `Rollout.sampler` records exactly what was sent. A run whose sampler is set by an invisible server default is not reproducible.
+2. **Per-cell derived seed.** `seed = sha256(task|condition|seed)` so resume reproduces the same sampler state; Python's string `hash()` is per-process randomised and could not serve this purpose.
+3. **Thinking is a config flag.** `enable_thinking=false` is a documented operating mode of the same weights.
+4. **Truncation is counted, not scored.** `Rollout.n_truncated` and `verify_output` — a completion cut off at the cap is a mechanical failure of the harness, and a skill that causes verbosity would otherwise be penalised for mechanical reasons.
+5. **`RunLock`: one writer per run directory.** Resume reads the completed set once and then appends; two concurrent runners both saw an empty grid and both filled it (this produced 47 rows where 32 were expected). The lock is a correctness requirement, not a performance device, and a stale lock is reported with its previous holder's pid rather than silently removed.
+
+`[VERIFIED]` A statistical correction was also applied earlier this round-set: `m({i,j}) = 4β_ij` is **not** the anchored Möbius term when a 2-way fit is used with k>2 (it is the interaction averaged over other factors' levels), CR0 SEs are anti-conservative below ~12 clusters (now CR2), and the truncated τ estimator is unusable at 6 pairs (now an untruncated estimator plus a Wald homogeneity test). See the Round-3 entry.
+
+### The instrument question this raises
+
+`[OBSERVED]` With thinking **on**, a 4096-token completion at ~30 tok/s costs ≈2 min per turn and the transcript overflows a 16 k context by turn 4; with thinking **off**, the model often does not follow the protocol at all. So neither configuration of Qwen3-8B has yet demonstrated a working instrument. A thinking-on compliance probe (32 k context, 2 tasks, 6 rollouts) was launched at the end of this round and had not finished when the round closed; its outcome decides between (a) keep thinking on and accept ~15 min/rollout only for the pilot, (b) move to a stronger model (Qwen3-14B, or a repo-tuned coding model), or (c) invest in a stronger protocol (few-shot action format in the fixed preamble).
+
+`[CONJECTURE]` (b) is most likely: Qwen3-8B is a strong model for its size but the tasks are multi-file Exercism exercises with fiddly specifications, and a non-thinking 8B is at the edge of what these tasks demand. This is a claim about the instrument, not about skills.
