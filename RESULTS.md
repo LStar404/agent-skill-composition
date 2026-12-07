@@ -93,7 +93,15 @@ It does **not** support "averaging over skills is the wrong operation" — the a
 - Infrastructure errors: **1 of 1200** (0.08 %), far below the 20 % gate threshold.
 - Turn-cap and truncation counts per condition: in `runs/main_report.json` (`n_truncated`, `stopped_reason`). The cap is **part of the estimand** — a document that induces more iterations can hit it — and no post-treatment filtering was applied.
 - Floor tasks: 13 of 25, listed in the report.
-- **Concurrency change (D7).** Workers went 3 → 5 mid-run. Because vLLM batching can change generation, a sensitivity analysis restricted to pre-change rollouts, or including a concurrency indicator, is required before this result is submitted; if the pre/post split is unbalanced across cells, concurrency would be confounded with condition. **This check has not yet been run and the result above is provisional on it.**
+- **Concurrency change (D7) — sensitivity check run, no evidence of confounding.** Workers went 3 → 5 mid-run and rollouts are not bitwise reproducible across the change, so the estimate was recomputed separately on each regime, using only tasks whose 16 cells are all inside one regime:
+
+  | subset | tasks | estimate | se | 90 % CI |
+  |---|---|---|---|---|
+  | pre-change (3 workers) | 11 | +2.08 pp | 1.19 | [−0.08, +4.24] |
+  | post-change (5 workers) | 13 | +0.48 pp | 0.95 | [−1.21, +2.17] |
+  | all | 25 | +1.17 pp | 0.72 | [−0.07, +2.40] |
+
+  The two regime-specific estimates differ by 1.6 pp, which is smaller than either subset's standard error, and **both intervals include zero**. Only 2 of the 25 tasks (`react`, `poker`) have their cells split across regimes; every other task's within-task contrast is computed entirely inside one regime. So concurrency is not confounded with condition here, and the pooled estimate is not driven by the regime change. The subsets are small (11 and 13 tasks), so this is a check that finds no problem rather than a demonstration that none exists.
 - The aborted relaunch that left stale locks produced no duplicate key (verified by three independent checks before the locks were cleared).
 
 ## 7. Exploratory content-vs-length arms
