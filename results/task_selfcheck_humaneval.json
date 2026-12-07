@@ -1,0 +1,950 @@
+[
+ {
+  "task_id": "he0",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he1",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he2",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he3",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he4",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he5",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he6",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he7",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he8",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he9",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he10",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he11",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he12",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he13",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he14",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he15",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he16",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he17",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he18",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he19",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he20",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he21",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he22",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he23",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he24",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he25",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he26",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he27",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he28",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he29",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he30",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he31",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he32",
+  "gold_ok": false,
+  "stub_ok": false,
+  "valid": false
+ },
+ {
+  "task_id": "he33",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he34",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he35",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he36",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he37",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he38",
+  "gold_ok": false,
+  "stub_ok": false,
+  "valid": false
+ },
+ {
+  "task_id": "he39",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he40",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he41",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he42",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he43",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he44",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he45",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he46",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he47",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he48",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he49",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he50",
+  "gold_ok": false,
+  "stub_ok": false,
+  "valid": false
+ },
+ {
+  "task_id": "he51",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he52",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he53",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he54",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he55",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he56",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he57",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he58",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he59",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he60",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he62",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he63",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he64",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he65",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he66",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he67",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he68",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he69",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he70",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he72",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he73",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he74",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he75",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he76",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he77",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he78",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he79",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he80",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he81",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he82",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he83",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he84",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he86",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he87",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he88",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he89",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he90",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he91",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he92",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he93",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he94",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he95",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he96",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he97",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he98",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he99",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he100",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he101",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he102",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he103",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he104",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he105",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he106",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he107",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he108",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he109",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he110",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he111",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he112",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he113",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he114",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he115",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he117",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he118",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he119",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he120",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he121",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he122",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he123",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he124",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he125",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he126",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he127",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he128",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he129",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he130",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he131",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he132",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he133",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he134",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he135",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he136",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he137",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he138",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he139",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he140",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he141",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he143",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he144",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he145",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he146",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he147",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he148",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he149",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he150",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he151",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he152",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he153",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he154",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he155",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he156",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he157",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he158",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he159",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he160",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he162",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "he163",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ }
+]
