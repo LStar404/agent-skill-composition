@@ -2,7 +2,7 @@
 
 **Study:** Effect of injected skill documents on agentic coding-task success
 **Status:** Draft — becomes binding at freeze
-**Freeze commit:** `<fill at freeze>`
+**Freeze commit:** `c5580eb8009bbe9ef46107502b25cfaaaf27b25b`
 **Freeze date (UTC):** `2026-12-07T17:52:35Z`
 **Chosen model:** `Qwen/Qwen3-14B-AWQ` (served by vLLM 0.10.1; selected by the instrument gate, §6: 7/23 successes, 0 infrastructure errors, two runs recorded)
 **Test-list hash (SHA-256 of the newline-joined, sorted test task IDs):** `e4b3706a475e585b009d5c14b3eacef9d6292699f98a5bcd38062fcd64f9bf19`
