@@ -253,3 +253,23 @@ Per task (D3): affine-cipher 2/3, book-store 1/3, dominoes 2/3, food-chain 2/3, 
 `[VERIFIED]` Context headroom checked, since 16 turns × 2048 tokens exceeds the 24 576-token window on paper: the maximum **cumulative** prompt tokens per rollout is 91 616 (shard 0) and 89 501 (shard 1), accumulated over ≤16 turns, i.e. ≈5.7 k per request — comfortably inside the window — and the logs contain **0** context-length errors. So the cap that binds is the turn budget, not the context.
 
 `[OBSERVED]` Concurrency was changed mid-run (3 → 5 workers), which changes batch composition and therefore the numerics of individual rollouts. This is disclosed as **D7**. It is not a bias: a cell's placement in a batch is unrelated to its condition, and every contrast is formed within a task, so any concurrency effect is common-mode and cancels. Results are still not bitwise reproducible across the change, and D7 says so.
+
+### Round 14 — THE CONFIRMATORY RESULT
+
+`[MEASURED]` 1200/1200 rollouts, **0 duplicate keys**, 1 infrastructure error (0.08 %). The pre-registered analysis ran and the result is:
+
+**Pooled per-document effect = +1.17 pp** (se 0.72; 90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]; $t_{24}$; p = 0.12). **TOST at the pre-registered ±5 pp margin: EQUIVALENT (p < 0.001).** Minimum detectable effect at 80 % power from the observed se: **≈2.1 pp**.
+
+So the pre-registered claim is a **tight null on the per-document estimand**: the design could detect a 5 pp effect with essentially full power and found +1.2 pp, equivalent to zero within the pre-registered margin.
+
+`[MEASURED]` **But the estimand matters more than the p-value.** The literature's 5–10 pp claims are usually about *skills on versus off*; this study's estimand is *adding one document*. Under additivity the four-document bundle is $4\bar\Delta$ = **+4.68 pp, 90 % CI [−0.25, +9.61]** — **not** ruled out. The paper must not let a per-document null be read as a bundle null, and the first draft of RESULTS.md risked exactly that.
+
+`[MEASURED]` **13 of 25 test tasks were unsolved by the instrument under every condition** (0 of 25 were ceiling). Those tasks contribute $D_t = 0$ exactly, so the pooled estimate is diluted by 12/25 — verified numerically (D6/pooled = 2.08 = 25/12 exactly). The pre-registered D6 secondary is therefore **arithmetic, not a finding**; its only substantive content is that **equivalence at ±5 pp fails on the 12 responsive tasks** (90 % CI [−0.17, +5.03], p_upper = 0.052). The equivalence result is thus partly carried by tasks on which no effect was expressible.
+
+`[MEASURED]` Per-skill (exploratory): `root` +5.67 pp (95 % CI [+1.13, +10.21], p = 0.017, **Holm p = 0.066**), `subtract` −2.67 pp (95 % CI [−6.24, +0.90], p = 0.14), `prove` +0.33, `tester` +1.33. **Nothing survives multiplicity correction.** The four estimates span ≈8 pp around a near-zero average — a description of these four documents, and the case for a follow-up with a pre-registered directional contrast on a **new** task set.
+
+`[VERIFIED]` **A factual error in my own first draft, corrected.** I wrote that `subtract`'s 90 % CI excludes zero. It does not: the 90 % interval is [−5.63, +0.29]. I had read a 95 % interval. The published RESULTS.md carries the correction and states that the earlier claim was a misreading, rather than quietly fixing the number.
+
+`[OBSERVED]` Two process failures this round, both self-inflicted and both contained: the ablation watchdog I chained to run completion deadlocked because **its own command line contains the plain string it greps for**, so it could never see zero runners; and the run needed a manual relaunch at 5 workers after the stale-lock incident. The watchdog is killed and the generic arms launched by hand.
+
+`[VERIFIED]` Ranking of what the data can support, decided before writing the abstract: the honest framing is a **pre-registered negative result on the per-document estimand**, with the instrument/methodology findings as its methods section. A paper built on the per-skill heterogeneity would rest on an uncorrected exploratory contrast across four documents, and is the follow-up study, not this one.
