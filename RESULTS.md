@@ -31,7 +31,13 @@ complete: True; rows 1200; tasks 25; cells 16; seeds 3; missing keys 0; duplicat
 
 > On the pre-registered 25-task test split, the average marginal effect of adding one skill document was **+1.17 pp** (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]; $t_{24}$). This is statistically **equivalent to zero at the pre-registered ±5 pp margin** (TOST, p < 0.001) and **not different from zero** (p = 0.12). The design's minimum detectable effect at 80 % power was ≈2.1 pp.
 
-Two things must be said together and neither alone: the effect is not distinguishable from zero, **and** the design was capable of detecting an effect of 5 pp with essentially full power. The second is what makes the first informative.
+**Do not read this as "the effect is zero".** Read it as a bound from above, for three reasons a reader is entitled to check:
+
+1. **The margin is in diluted units.** Because 13 of 25 tasks contribute a contrast of exactly 0, the pooled ±5 pp margin corresponds to ≈±10.4 pp on the tasks that could move ($5 	imes 25/12$), and the pooled MDE of 2.1 pp corresponds to ≈4.4 pp on those tasks.
+2. **The zeros inflate the degrees of freedom.** The 13 floor tasks contribute no variance, yet they raise $df$ from 11 to 24, so the $t_{24}$ interval treats them as perfectly precise observations. This is mildly anticonservative and a reviewer working with clustered data will notice.
+3. **The point estimate leans positive.** The 90 % lower bound is −0.07, so the one-sided p is ≈0.06: the data are compatible with zero but do not point at it.
+
+The defensible summary is **"a bounded per-document effect, with an unresolved bundle effect"**, not "a null".
 
 **Scope of that sentence, which is narrower than it may look.** The estimand is the effect of adding **one document**. The skill literature's 5–10 pp claims are usually about turning **skills on versus off**. Under additivity the all-four bundle effect is $4\bar\Delta$ = **+4.68 pp, 90 % CI [−0.25, +9.61], 95 % CI [−1.26, +10.62]** — which is **not** ruled out. This study therefore does not, and cannot, claim that the bundle is inert.
 
@@ -55,7 +61,11 @@ A task solved 0/48 contributes a contrast $D_t$ of exactly 0. That is not bias �
 
 **The substantive point is not its magnitude.** It is that **equivalence at ±5 pp fails on the tasks that could respond**. The confirmatory equivalence result is partly carried by tasks on which no effect was expressible. The conditional estimand is "the average effect among tasks that were not deterministically unsolved or solved under every condition in this design" — **not** "the effect on moderately difficult tasks" — and it is selection on the outcome, disclosed as such.
 
-**"Unsolvable" would be the wrong word.** Those 13 tasks were unsolved *by this instrument*: a 14B model with thinking off, a 16-turn cap and 2048-token completions. The floor is a joint property of the model, the caps and the tasks, and it cannot be attributed to the task pool alone.
+**The floor is a result in its own right.** Those 13 tasks were unsolved *by this instrument* — a 14B model with thinking off, a 16-turn cap and 2048-token completions — so "unsolvable" would be the wrong word: the floor is a joint property of the model, the caps and the tasks. But the count is exact: **0 successes in 624 rollouts across 16 conditions**. By the rule of three, the 95 % upper bound on the success probability of those tasks under *any* condition is ≈0.5 %.
+
+> No skill document, in any combination, lifted a single one of those 13 tasks off the floor. The documents only had room to act on tasks the model could already sometimes solve.
+
+That is a positive claim about where prompt-only skills can and cannot act, and it is the most practically useful statement in this study.
 
 ## 4. Per-skill contrasts (EXPLORATORY, not confirmatory, no correction in the pre-registration)
 
