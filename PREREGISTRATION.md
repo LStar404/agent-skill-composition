@@ -210,3 +210,27 @@ The following are reported for every condition, before any model is fitted:
 - A logistic regression with the same terms and task fixed effects. Tasks with all-0 or all-1 outcomes drop out, and their number is reported.
 - Effects are reported as average marginal effects on the probability scale.
 - The refit **cannot overturn** the primary LPM result. Any disagreement in sign, or in whether the 90% CI excludes 0, **must be stated inline** next to the primary result.
+
+---
+
+## Appendix B. Primary estimator (addendum, written before freeze)
+
+This appendix fixes the exact arithmetic of the confirmatory test, and supersedes the descriptive role of the LPM in A.1: the LPM is a reparameterisation of what follows, and the task-level contrast below is the primary computation.
+
+**B.1 Why a task-level contrast.** Rollouts of the same task are not independent, and task difficulty is the dominant source of variance. Computing the contrast **within each task first** and then averaging over tasks makes both the within-task binomial noise and the between-task heterogeneity appear in a single standard error, without relying on a cluster-robust approximation with only 25 clusters.
+
+**B.2 Weights.** For each factorial cell $c$ let $k_c$ be the number of skills loaded (0–4). Assign
+$$a_c = \frac{k_c - 2}{16}.$$
+Then $\sum_c a_c^2 = 1/16$ and $\bar\Delta = \sum_c a_c \bar y_c$ is exactly the average effect of adding one more skill — equivalently the mean over the four skills of their marginal effect averaged over the 8 on/off configurations of the others. The six two-skill cells have weight $a_c = 0$: they contribute nothing to $\bar\Delta$ and exist only for per-skill and interaction estimates.
+
+**B.3 Computation.**
+1. For each task $t$: $D_t = \sum_c a_c \bar y_{tc}$, where $\bar y_{tc}$ is the mean success over the 3 seeds in cell $c$.
+2. $\hat\Delta = \frac{1}{25}\sum_t D_t$, $\mathrm{SE} = \mathrm{sd}(D_t)/\sqrt{25}$.
+3. 90% CI: $\hat\Delta \pm t_{24,\,0.95}\,\mathrm{SE}$ with $t_{24,0.95} = 1.711$. 95% CI uses $t_{24,0.975} = 2.064$ (sensitivity S2).
+4. Per-skill $j$: same construction with weights $+1/8$ on cells where bit $j$ is set and $-1/8$ where it is clear, zero elsewhere.
+
+**B.4 Expected precision (pre-data).** With $n=25$ tasks, 3 seeds, $w = E_t[p_t(1-p_t)] \approx 0.168$ (p ≈ 0.30, within-task ICC ≈ 0.2) and between-task effect SD $\tau$: $\mathrm{SE}(\hat\Delta) \approx 1.18$ pp at $\tau=0$, $1.55$ pp at $\tau=5$ pp, $2.32$ pp at $\tau=10$ pp; corresponding 90% half-widths **±1.9 / ±2.5 / ±3.8 pp** and minimum detectable effects (80% power) **2.9 / 3.9 / 5.8 pp**. Per-skill half-width is twice as wide. These numbers replace the ±6.2 pp pooled figure quoted in §8, which was computed for a single-cell design rather than for the factorial contrast that is actually being run; §8 is corrected accordingly.
+
+**B.5 Pre-registered equivalence test.** In addition to the superiority test in §3.1, a **TOST equivalence test on $\hat\Delta$ with margin ±5 pp** is pre-registered. It is reported whichever way the superiority test goes, because "the pooled effect is smaller than 5 pp" is a substantive result for the claim that skill documents do not meaningfully change task success. It does not replace the confirmatory hypothesis of §3.1 and cannot make a null result into a confirmation of superiority.
+
+**B.6 What the factorial buys, stated plainly.** Because every rollout of the design informs all four main effects, the contrast variance is $1/16$ of a cell weight-sum rather than $1.25$ as it would be for four single blocks sharing one empty control (where the four contrasts are correlated 0.5 through the shared control, a 2.5× variance penalty). A 13-condition single-block design would therefore need ≈3.2× the rollouts for the same precision, and it would estimate a *different* quantity (the effect of adding one skill to an empty cell, not the marginal effect averaged over co-loaded skills). The 24-condition factorial is kept for that reason.

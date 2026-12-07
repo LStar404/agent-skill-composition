@@ -1,0 +1,25 @@
+# Exploratory dev pilot on the 14B: does the three-skill factorial move anything
+# at all? Runs on DEV tasks only (the four that produced any success in the gate),
+# so it can never touch the test split. Exploratory by construction: it is for
+# sanity, not for a claim (see PREREGISTRATION.md §5).
+corpus_root: data/corpus/pstack
+design_path: configs/designs/pilot_3factor.yaml
+design_type: factorial
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids: [affine-cipher, book-store, dominoes, food-chain]
+seeds: 1
+base_url: http://127.0.0.1:8000/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120
