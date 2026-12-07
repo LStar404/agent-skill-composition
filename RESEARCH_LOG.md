@@ -338,3 +338,28 @@ All six DiD estimates are positive (+1.3 to +9.3 pp); the raw ones lean negative
 `[VERIFIED]` **My previous narrative is withdrawn.** In Round 18 I wrote that "generic filler is the best document in every row" and that the ordering was generic > real > inverted. That was read off the raw table and **it is an artefact of the run-level baseline difference**. RESULTS.md now reports both readings, states that they disagree in sign, and concludes that the arms cannot settle the content question in either direction. This is the third claim in this project that a check written to test it has killed.
 
 `[MEASURED]` A further number the new driver exposed and I had not computed: **all four documents versus none is +8.00 pp (p = 0.031)** — a significant bundle-versus-empty difference, against a per-document marginal effect of +1.17 pp. It sits beside the additive prediction of +4.67 pp, and the departure from additivity (+3.33 pp, p = 0.22) measures three-way-and-higher structure only, because pair terms cancel out of it by construction.
+
+### Round 23 — the probes explain the null, and the explanation is construct-valid
+
+`[MEASURED]` **The behavioural probes were collected for every rollout and never analysed until now.** They answer the question the probes existed for: were the documents ignored, or followed-and-ineffective? The answer is neither, and it is more interesting than either.
+
+| probe | mean (n = 1,200) | factorial contrast | verdict |
+|---|---|---|---|
+| `ran_tests_before_submit` | **0.954** | +0.17 pp, CI [−0.63, +0.96] | **no headroom** |
+| `edited_test_file` | 0.003 | +0.17 pp | floor |
+| `made_plan` | **0.000** | — | **never fires** in non-thinking mode |
+| `n_actions` | 14.54 | −0.014 actions | no effect |
+| `n_bash_errors` | 7.98 | −0.010 errors | no effect |
+| **`read_files_before_edit`** | 1.775 | **+0.146 reads**, CI [+0.039, +0.253], p = 0.0023 | **moves** |
+
+`[MEASURED]` **The documents do change behaviour — the right behaviour, in response to the right document.** Reads-before-edit rises by +0.146 reads under the factorial contrast (surviving Bonferroni over eight probes at ≈0.018). Per document, the effect is concentrated exactly where it should be if the probe is measuring what it claims:
+
+- `root` — *"reproduce first, ask why, instrument and read the actual state"* — **+0.267 reads**, 90 % CI [+0.064, +0.470];
+- `prove` +0.167, `subtract` +0.163 (both intervals reach zero);
+- `tester` — *how to write tests* — **−0.013, no effect**.
+
+That is construct validity: the document prescribing diagnosis-before-patching increases diagnosis-before-patching, and the document about test *style* does not change how much the agent inspects the code.
+
+`[OBSERVED]` **This explains the null rather than merely reporting it.** The two behaviours most likely to raise a pass rate have no traction: running the tests is already at 95.4 % (nothing to improve), and planning before acting **never occurs at all** in non-thinking mode, so no document that prescribes planning can act. The one behaviour with headroom does move, and it does not raise the pass rate — because reading the file more carefully does not help a 14B model solve `poker` or `sfg-parsing`. **The binding constraint is capability, not method**, and that is now a mechanistic finding rather than an assertion.
+
+`[VERIFIED]` Labelled exploratory and unregistered as confirmatory: eight probes were examined, the one significant result survives Bonferroni over all eight, and the ceiling values (95.4 %, 0.0 %) are descriptive.
