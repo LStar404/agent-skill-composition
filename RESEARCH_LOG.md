@@ -387,3 +387,21 @@ That is construct validity: the document prescribing diagnosis-before-patching i
 So the honest statement is: **reads-before-edit rises by +0.146 reads (90 % CI [+0.039, +0.253], p = 0.029) and does not survive multiplicity correction.** The qualitative reading is unchanged — the one behaviour with headroom moves, and it moves most for the document that prescribes diagnosis — but it is now a hypothesis rather than a corrected finding.
 
 `[OBSERVED]` This is the third claim in the project that generating the number properly has killed or weakened: the per-skill heterogeneity story (killed by the omnibus test), the "generic beats real" ordering (killed by the run-level confound), and now the probe p-value (weakened by using the wrong p and the wrong test count). Each was found by writing the check the claim required, not by reviewing the prose.
+
+### Round 25 — the pool constraint is lifted at the infrastructure level; the follow-up design is fixed
+
+`[VERIFIED]` **All six polyglot runtimes now work under `$HOME`, without sudo**: node v20.18.1, go 1.22.10, rustc/cargo 1.100.1, OpenJDK 21.0.13.1, plus the pre-existing python 3.10 and g++ 12.3. Installed from tarballs and China mirrors because `go.dev` is blocked from this network and HuggingFace is blocked entirely. The exercise pool available to the harness is now **225 tasks** (python 34, go 39, rust 30, javascript 49, java 47, cpp 26) instead of 34.
+
+`[VERIFIED]` **Two verifier facts established by running them, not by reading docs:**
+
+- **Go works offline end to end.** Copying an exercise and its `.meta/example.go` over the stub and running `go test ./...` gives `ok alphametics 1.091s`. No package downloads, no network.
+- **Rust silently under-tests unless asked not to.** Every Exercism Rust test except the first carries `#[ignore]` (11 of 12 in `accumulate`). Measured: with the gold solution, plain `cargo test --offline --tests` reports **`1 passed; 0 failed; 11 ignored`** and **exit 0**, while `-- --include-ignored` reports **`12 passed; 0 failed`**. So a plain Rust verifier would award a pass to a solution that satisfies one test in twelve. The mandatory invocation is `cargo test --offline --tests -- --include-ignored`, with a per-worker `CARGO_TARGET_DIR` to avoid lock contention.
+
+`[OBSERVED]` This is the fourth instance of the same lesson in this project: **a verifier that is merely plausible is worse than no verifier**, and each defect (broken polyglot task, truncated thinking, turn-1 submit, `#[ignore]`) was found by executing the thing rather than by reading about it.
+
+`[CONJECTURE]` Fixed for the follow-up (design reviewed, not yet built):
+
+- **The content-vs-length question moves inside a grid.** A 2⁴ factorial whose four factors are each *real document vs its length-matched control*, plus an empty anchor cell (17 cells), decomposes study 1's one detected effect: (all-real − empty) = **content** (all-real − all-control) + **length/placebo** (all-control − empty). That is the experiment the confounded arms could not be.
+- **Language is a blocking factor, not a confound.** Every task sees every cell and every contrast is within task, so the pooled task-weighted estimate stays primary and per-language estimates are secondary. Study 1 supplies design priors only (base rates, the floor share, saturation, the 5–8 pp run-level variance, the reads-before-edit effect as a *pre-registered directional secondary*), never pooled data.
+- **Screening is on the sum of the two corner arms**, not on the empty cell, because the empty cell's base rate is ~4 % and the tasks worth keeping are precisely those that look like the floor there. Selecting on a symmetric function of the two arms does not bias the confirmatory contrast, since the screening rollouts are discarded.
+- **Order of work**: Go verifier → Rust verifier → shared-`node_modules` JavaScript; Java skipped, C++ held as a contingency pool.
