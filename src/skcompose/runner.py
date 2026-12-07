@@ -31,6 +31,7 @@ from . import skills, tasks
 from .agent import AgentRunner
 from .config import AgentConfig, load_config
 from .design import assign_seeds, full_factorial, load_design, single_skill_conditions
+from .injection import available_layers, build_injection_for_condition, resolve_kind
 from .llm import LLMClient, MockLLM
 from .types import Condition, Rollout, Task
 
@@ -99,7 +100,7 @@ class ExperimentRunner:
         grid: list[tuple[Task, Condition, int]],
         registry: dict[str, Any],
         injection_fn: Callable[[Condition], str],
-        layer: str = "main",
+        layer: str = "real",
         workers: int = 4,
         limit: int | None = None,
         progress_every: int = 25,
@@ -159,6 +160,7 @@ class ExperimentRunner:
                 run_id=self.run_id,
                 injection=injection,
                 trajectory_dir=str(self.paths.trajectories),
+                layer=layer,
             )
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
@@ -221,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="use MockLLM instead of a real model"
     )
-    parser.add_argument("--layer", default="main", help="layer name passed to injection_fn")
+    parser.add_argument("--layer", default="real", help="layer name passed to injection_fn")
     args = parser.parse_args(argv)
 
     logging.basicConfig(
@@ -252,6 +254,46 @@ def main(argv: list[str] | None = None) -> int:
                 conditions = single_skill_conditions(factors, skill_registry)
             else:
                 raise ValueError(f"unknown design_type: {design_type}")
+
+        # Report the resolved layer and how many factors have no matching
+        # control document at that layer, so a mis-specified --layer (e.g. a
+        # typo'd control kind, or a layer requested for a corpus that was
+        # never given that control) cannot silently produce a real-skills
+        # run while claiming to be a placebo run.
+        available = available_layers(control_registry)
+        if args.layer not in available:
+            logger.warning(
+                "layer=%s is not among the available layers %s derived from the corpus; "
+                "every factor will fall back to its real skill text",
+                args.layer, available,
+            )
+        fallback_factor_names = sorted(
+            {
+                factor.name
+                for factor in factors
+                if resolve_kind(factor.kind, args.layer) != "real"
+                and resolve_kind(factor.kind, args.layer)
+                not in control_registry.get(factor.skill_id, {})
+            }
+        )
+        logger.info(
+            "layer=%s resolved (available layers: %s); %d/%d factor(s) have no matching "
+            "control document and will fall back to the real skill text: %s",
+            args.layer, available, len(fallback_factor_names), len(factors), fallback_factor_names,
+        )
+
+        # `condition.injected_tokens` as produced by full_factorial /
+        # single_skill_conditions / load_design is computed from the *real*
+        # skills. For any layer other than "real" that misreports the cost
+        # axis the analysis depends on, so recompute it here from the text
+        # actually injected at the chosen layer -- the cost axis must track
+        # what was actually injected, not what the real skill would have
+        # cost.
+        for condition in conditions:
+            _, resolved_tokens = build_injection_for_condition(
+                condition, factors, skill_registry, control_registry, layer=args.layer
+            )
+            condition.injected_tokens = resolved_tokens
 
         tasks_root = cfg_data.get("tasks_root")
         if not tasks_root:
@@ -284,15 +326,18 @@ def main(argv: list[str] | None = None) -> int:
             model_name = model
 
         def injection_fn(condition: Condition) -> str:
-            """Inject the real skill text for every active factor.
+            """Inject the variant selected for the run's layer.
 
-            Control variants (filler/generic/inverted/shuffled) are selected by
-            running the same design with a different corpus layer, so this
-            function stays a pure lookup and cannot drift between layers.
+            Delegates to `build_injection_for_condition`, which resolves
+            each active factor's control kind against `args.layer` and
+            falls back (with a warning) to the real skill text when the
+            requested control is missing, so the control ladder (H0
+            placebo design) is actually runnable via `--layer`.
             """
-            if not condition.skill_ids:
-                return ""
-            return skills.build_injection(condition.skill_ids, skill_registry)
+            text, _ = build_injection_for_condition(
+                condition, factors, skill_registry, control_registry, layer=args.layer
+            )
+            return text
 
         runner = ExperimentRunner(
             client=client,

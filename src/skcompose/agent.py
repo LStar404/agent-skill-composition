@@ -108,8 +108,16 @@ class AgentRunner:
         return block
 
     def run(self, task: Task, condition: Condition, seed: int, workspace_root: str | Path,
-            run_id: str, injection: str, trajectory_dir: str | Path) -> Rollout:
-        """Execute one rollout and return its record. Never raises."""
+            run_id: str, injection: str, trajectory_dir: str | Path,
+            layer: str = "real") -> Rollout:
+        """Execute one rollout and return its record. Never raises.
+
+        `layer` names which row of the control ladder this rollout was run
+        at (e.g. "real", "generic"); it is stamped onto the returned
+        Rollout alongside the skill's actual injected-token cost
+        (`condition.injected_tokens`), on both the success and error paths,
+        so the cost/control axis is never silently lost from the log.
+        """
         cfg = self.config
         t0 = time.monotonic()
         name = f"{run_id}__{task.id}__{condition.name}"
@@ -121,7 +129,8 @@ class AgentRunner:
         base = dict(run_id=run_id, task_id=task.id, condition=condition.name,
                     condition_name=condition.name, seed=seed, model=self.model_name,
                     model_name=self.model_name, trajectory_path=str(traj_path),
-                    workspace=str(workspace))
+                    workspace=str(workspace), injected_tokens=condition.injected_tokens,
+                    layer=layer)
         try:
             tasks.materialize(task, workspace)
             listing = sorted(p.name for p in workspace.iterdir())

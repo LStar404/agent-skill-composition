@@ -91,6 +91,15 @@ class Rollout:
     error: str | None = None
     trajectory_path: str = ""
     stopped_reason: str = ""
+    # Appended after the existing defaulted fields so any positional
+    # construction elsewhere in the codebase does not break.
+    #
+    # `injected_tokens` is the cost of the skill actually injected for this
+    # rollout (analysis/stats.py::to_matrix reads it to build the
+    # Pareto/token axis); `layer` records which row of the control ladder
+    # ("real", "filler", "generic", "inverted", "shuffled") produced it.
+    injected_tokens: int = 0
+    layer: str = ""
 
     def to_json(self) -> str:
         """Serialise to one JSONL line. Key order is fixed so logs are diffable."""
