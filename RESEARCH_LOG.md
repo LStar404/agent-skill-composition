@@ -67,3 +67,29 @@ Chronological, append-only. Every entry states what was **actually done and veri
 `[VERIFIED]` Fallback decision: serve dense `Qwen3-8B` (16 GB bf16, one GPU, leaves ~8 GB for KV cache), then `Qwen3-14B` as the primary if 8B is too weak. The capability axis becomes 8B vs 14B. This scopes the eventual claim explicitly to models of this size — recorded as a limitation rather than glossed over.
 
 `[OBSERVED]` The ZeroTier link to the host drops for minutes at a time (timeouts and `Connection refused` alternating). A background monitor (`results/ssh_monitor.log`) records availability so gaps are visible rather than being mistaken for a hung experiment.
+
+---
+
+## 2026-12-07 — Round 3: control ladder, injection plumbing, and a statistics correction from adversarial review
+
+### Control ladder authored
+
+`[VERIFIED]` Six placebo documents now exist for the three pilot skills: `SKILL.l2.md` (generic advice) and `SKILL.l4.md` (inverted directives) for `principle-prove-it-works`, `principle-fix-root-causes`, `principle-subtract-before-you-add`. They were written by hand (by the reasoning model, never by the model under test — a model-generated inversion would be a circular instrument). `skills.assert_matched` accepts all six: token deviation ≤ 0.81%, identical header counts, bullet counts within 1. The L4 documents are the decisive arm of H0: same length, same register, opposite directives.
+
+### Pipeline gap found and fixed
+
+`[VERIFIED]` The control ladder was **not runnable** before this round: `runner`'s injection function always used the real skill text, and `Rollout` carried no `injected_tokens` field, so the Pareto cost axis (`analysis/stats.to_matrix` reads `injected_tokens`) was silently always zero. Both fixed: `injection.py` resolves a factor's document through a run-level layer with an explicit fallback when a control is missing (never "inject nothing", which would silently collapse a placebo arm into the baseline), the runner recomputes each condition's injected-token cost *at the chosen layer*, and `Rollout` now records `injected_tokens` and `layer`. Verified end-to-end: `--layer generic` resolves all three pilot factors with zero fallbacks. 49 tests green.
+
+### A real error in the statistics, found by asking for adversarial review
+
+`[VERIFIED]` A scheduled adversarial review of the derivations produced three corrections. All three are now implemented; the fact that they were wrong before is recorded because a reader should know the analysis was wrong once.
+
+1. **Cluster-robust SEs were anti-conservative.** We have ~10–40 task clusters, where CR0 understates variance. `fit_ols` now defaults to the **CR2 (Bell–McCaffrey)** adjustment and returns the full coefficient covariance block (needed for joint tests). Note honestly: in our implementation CR2 is *not* uniformly larger than CR0, because our CR0 already carries a G/(G−1) inflation; what CR2 removes is the finite-cluster downward bias in the meat. The t(G−1) reference distribution is the main safeguard, and a wild cluster bootstrap remains preferable below ~12 clusters — flagged in code as a warning.
+2. **The τ moment estimator was unusable.** With 6 real×real pairs, `max(0, Var(β̂) − mean(SE²))` has 5 df, correlated sampling errors (all pairs share the same rollouts, and each skill appears in 3 of 6 pairs), and positive truncation bias. Replaced by an **untruncated covariance-corrected** estimator `τ̃² = [b'Mb − tr(MV)]/(n−1)` (descriptive only, may legitimately be negative) plus a **Wald homogeneity test** as the actual inferential instrument for "are these interactions different?".
+3. **The Möbius identity was stated too strongly.** `m({i,j}) = 4β_ij` holds exactly only if all terms above order 2 vanish. In a balanced factorial with an order-2 fit, `4β̂_ij` is the 2×2 contrast **averaged over the other factors' levels**, not the anchored Möbius term. Docstrings corrected; the old k=2 numerical check could not have caught this because there were no higher-order terms to omit. A k=3 test with a nonzero 3-way coefficient is now required.
+
+`[VERIFIED]` Also confirmed by the same review: in an orthogonal effects-coded full factorial, **SE(β̂)=σ/√N for every coefficient**, so `SE(2β̂_i)=2σ/√N` and `SE(4β̂_ij)=4σ/√N`. Our power table is internally consistent *because it is stated in pp (contrast) units*, but the two scales must never be mixed — mixing them overstates the required N by a factor of 16. The MDE multiplier should also use t_{G−1} rather than the asymptotic 2.8.
+
+### Serving status
+
+`[OBSERVED]` The Qwen3-30B-A3B route stayed dead (three distinct failures, [FAILURES.md](FAILURES.md#f1)). Dense `Qwen3-8B` download reached ~78% of 16 GB at ~10 MB/s, then the host link entered a cycle of 5–15 min availability alternating with `Connection refused`. The chained launcher (wait for the download sentinel, then start vLLM) is in place, so the server comes up without further intervention once the link holds long enough to finish. **No rollout has been executed yet.** No success rate, no interaction estimate, and no claim about skill composition exists in this project as of this entry.
