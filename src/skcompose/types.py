@@ -32,6 +32,21 @@ class Task:
     gold_files: dict[str, str]
     tokens_estimate: int
     invalid: bool = False
+    # Appended after the existing defaulted fields so any positional
+    # construction elsewhere in the codebase does not break.
+    #
+    # `lang` selects the verifier profile (see langs.py) used to run and
+    # judge this task's tests; it defaults to "python" so every pre-existing
+    # Task(...) call site keeps working unchanged.
+    #
+    # `expected_tests` is the anti-skip guard: the exact number of tests the
+    # gold solution passed during selfcheck, pinned once and carried with the
+    # task. A verifier that reports success while silently running fewer
+    # tests than the gold — because a test got skipped, ignored, or filtered
+    # out — must still be treated as a failure. Without this expected count,
+    # a reduced-but-nonzero pass count looks identical to a real pass.
+    lang: str = "python"
+    expected_tests: int | None = None
 
 
 @dataclass
