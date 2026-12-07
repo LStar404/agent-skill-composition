@@ -1,0 +1,38 @@
+# MAIN confirmatory run - shard 1 of 2 (12 of the 25 frozen test tasks), replica B (port 8001).
+#
+# Same frozen test split (sha256 e4b3706a475e585b009d5c14b3eacef9d6292699f98a5bcd38062fcd64f9bf19
+# over the sorted newline-joined ids), same protocol and same 4-factor design as
+# shard 0; only the task subset, the replica port and the run directory differ.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/main_4factor.yaml
+design_type: factorial
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - forth
+  - grade-school
+  - hangman
+  - phone-number
+  - poker
+  - proverb
+  - rest-api
+  - scale-generator
+  - simple-linked-list
+  - tree-building
+  - variable-length-quantity
+  - zebra-puzzle
+seeds: 3
+base_url: http://127.0.0.1:8001/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

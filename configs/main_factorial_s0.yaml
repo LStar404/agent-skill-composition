@@ -1,0 +1,43 @@
+# MAIN confirmatory run - shard 0 of 2 (13 of the 25 frozen test tasks), replica A (port 8000).
+#
+# The test split is frozen: sha256(e4b3706a475e585b009d5c14b3eacef9d6292699f98a5bcd38062fcd64f9bf19)
+# over the sorted newline-joined task ids. No pilot rollout has ever touched any
+# of these tasks (PREREGISTRATION §5).
+#
+# Two shards, each with its own replica and run directory, split BY TASK so that
+# every task's paired contrasts come from one replica and any replica-level
+# offset cancels inside the within-task contrast.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/main_4factor.yaml
+design_type: factorial
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - dot-dsl
+  - go-counting
+  - grep
+  - list-ops
+  - pig-latin
+  - pov
+  - react
+  - robot-name
+  - sgf-parsing
+  - transpose
+  - two-bucket
+  - wordy
+  - zipper
+seeds: 3
+base_url: http://127.0.0.1:8000/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

@@ -1,0 +1,27 @@
+# MAIN design: 2^4 full factorial over four real skills (PREREGISTRATION §4.1).
+#
+# Four factors, not three, because the pre-registered Appendix B weights
+# a_c = (k_c - 2)/2^k form a proper contrast (sum a_c = 0, sum a_c^2 = 1/2^k)
+# exactly when k = 4. Running three factors would require a generalised weight
+# formula and would change the confirmatory estimator; running four keeps the
+# confirmatory arithmetic exactly as pre-registered.
+#
+# Length-matched L2 (generic) and L4 (inverted) controls exist for the first
+# three factors only (prove, root, subtract). The fourth factor, tester, takes
+# part in the factorial (so the confirmatory contrast is exactly as specified)
+# but has no placebo/inverted twin, so those two exploratory arms cover three
+# of the four skills. That asymmetry is recorded in the research log and bounds
+# the scope of the wording-attribution analyses, not the confirmatory one.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
