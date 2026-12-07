@@ -438,3 +438,18 @@ So the honest statement is: **reads-before-edit rises by +0.146 reads (90 % CI [
 `[OBSERVED]` **The fix is a harness change, and it is small.** `build_injection_for_condition(..., layer=...)` already takes the layer as a call parameter, and the runner already calls it once per condition. So the layer can become a **per-condition** property: one run can hold `c_allreal` at the `real` layer and `c_allctrl` at the `generic` layer, giving a content-versus-control contrast measured inside a single run, in a single time window, on a single serving state — which is the only form of that contrast that is identified. This is now the required prerequisite for the follow-up, and it supersedes the "run the arms again" plan.
 
 `[VERIFIED]` The `injection.py` docstring currently states as a design principle that *"a whole run must be executed at one layer"*. That principle was right for study 1 and is wrong for the follow-up: what must be shared is not the run but the **contrast**. The change must amend that docstring rather than quietly contradict it.
+
+### Round 29 — the screening study is running, and the per-condition layer mechanism is verified end to end
+
+`[VERIFIED]` **One run now holds both sides of the content contrast.** A dry run of the Go shard recorded, for the same task and the same run:
+
+| condition | layer recorded on the rollout | injected tokens |
+|---|---|---|
+| `c_allctrl` | **generic** | 739 |
+| `c_allreal` | **real** | 741 |
+
+A 2-token length match between the real bundle and its control bundle, resolved **inside a single run**. That is precisely the contrast study 1 could not form, and its startup log confirms `0/3 factor(s) have no matching control document`, so no condition silently fell back to real text.
+
+`[VERIFIED]` **The screening analysis is built to refuse the conclusion it must not draw.** `analysis/screen.py` reports only `(R, C, s)` per task and which band the task falls in; `_assert_no_content_effect` runs on every value it returns and raises if anything resembling a real-vs-control contrast appears (by substring, so renaming a field does not evade it). The reason is in the docstring: selecting tasks on a 2-rollout-per-arm split and then reporting that same split as an effect would be circular. Precision figures exist only behind an explicit `simulate=True`, are labelled `simulated_se`, and carry a note saying they are not an estimate from these data.
+
+`[MEASURED]` **Launched: 546 rollouts** — 3 conditions × (python 33 + go 36 + rust 22) × 2 seeds, sharded as python+rust on replica A and go on replica B, 6 workers each. Selection band `1 <= s <= 3` on `s = R + C` over 4 rollouts per task. First progress check confirmed all three conditions landing in one run per language, with `c_allreal` at the real layer and `c_allctrl` at the generic layer.
