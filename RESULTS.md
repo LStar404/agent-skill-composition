@@ -128,33 +128,40 @@ It does **not** support "averaging over skills is the wrong operation" — the a
   The two regime-specific estimates differ by 1.6 pp, which is smaller than either subset's standard error, and **both intervals include zero**. Only 2 of the 25 tasks (`react`, `poker`) have their cells split across regimes; every other task's within-task contrast is computed entirely inside one regime. So concurrency is not confounded with condition here, and the pooled estimate is not driven by the regime change. The subsets are small (11 and 13 tasks), so this is a check that finds no problem rather than a demonstration that none exists.
 - The aborted relaunch that left stale locks produced no duplicate key (verified by three independent checks before the locks were cleared).
 
-## 7. Exploratory: does content matter, or just length? (`EXPLORATORY — cannot be elevated`)
+## 7. Exploratory: does content matter, or only length? (`EXPLORATORY — cannot be elevated`)
 
-The placebo arm (`--layer generic`, 300 rollouts complete) replaces each real document with a **length- and structure-matched generic** document. Both contrasts below are formed **within task** and averaged over 25 tasks. They are **single-cell** contrasts, so their standard errors are ≈5–6.5 pp — four times wider than the primary factorial contrast, which is exactly why the factorial, not this, was the confirmatory design.
+Two matched-control arms ran alongside the factorial: a **generic** arm (each real document replaced by hand-written, length- and structure-matched generic advice) and an **inverted** arm (the same directives flipped, matched for length). Each is 300 rollouts on the ablation design, and each is a **single-cell** contrast whose standard error (2.5–6.5 pp) is 3× the per-document factorial contrast's — which is exactly why the factorial, not this, was confirmatory.
 
-**Real document vs its length-matched generic twin**
+**Raw success rates (25 tasks, 75 rollouts per cell)**
 
-| document | difference (real − generic) | se | 90 % CI | n |
+| document | empty | **inverted** | **real** | **generic** |
 |---|---|---|---|---|
-| `prove` | **−6.67 pp** | 5.77 | [−16.54, +3.21] | 25 |
-| `root` | **−1.33 pp** | 6.23 | [−11.99, +9.33] | 25 |
-| `subtract` | **−2.67 pp** | 2.67 | [−7.23, +1.90] | 25 |
+| `prove` | 12.0 % | 6.7 % | 10.7 % | **17.3 %** |
+| `root` | 12.0 % | 13.5 % | 14.7 % | **16.0 %** |
+| `subtract` | 12.0 % | 5.3 % | 6.7 % | **9.3 %** |
 
-**Generic twin vs the empty cell**
+**In every row the generic filler is the best-performing document**, ahead of the real skill, which is ahead of its inverted twin. That ordering is what one would see if the *direction* of a document's advice mattered a little — but it also means the best document in every row is one that says nothing task-relevant.
 
-| document | difference (generic − empty) | se | 90 % CI | n |
-|---|---|---|---|---|
-| `prove` | +5.33 pp | 5.99 | [−4.91, +15.58] | 25 |
-| `root` | +4.00 pp | 6.48 | [−7.08, +15.08] | 25 |
-| `subtract` | −2.67 pp | 5.06 | [−11.33, +5.99] | 25 |
+**The formal contrasts are all null, and the one that reaches nominal significance has the wrong sign.**
 
-Raw success rates over the placebo run: empty cell **12.0 %**, generic-prove **17.3 %**, generic-root **16.0 %**, generic-subtract **9.3 %** (75 rollouts each).
+| contrast | `prove` | `root` | `subtract` |
+|---|---|---|---|
+| real − inverted | +4.0 pp (se 3.51) | 0.0 pp (se 5.77) | +1.3 pp (se 3.03) |
+| real − generic | −6.7 pp (se 5.77) | −1.3 pp (se 6.23) | −2.7 pp (se 2.67) |
+| inverted − empty | −2.7 pp (se 3.29) | **+5.3 pp (se 2.49), 90 % CI [+1.07, +9.60]** | −4.0 pp (se 3.51) |
+| generic − empty | +5.3 pp (se 5.99) | +4.0 pp (se 6.48) | −2.7 pp (se 5.06) |
 
-**The pattern, stated at the strength the data allows.** All three real-vs-generic differences are **negative** (−6.7, −1.3, −2.7 pp), while two of three generic-vs-empty differences are positive (+5.3, +4.0 pp). That is the direction one would see if **adding instruction-shaped text of the right length helps a little, and the specific document content adds nothing**. It is consistent with the prior literature's report that length-matched placebos reproduce much of a skill's measured gain.
+Every `real − inverted` interval contains zero, with point estimates of 0–4 pp. If wording mattered, flipping the directives should have cost roughly as much as any document gains over an empty slot. It did not. And the **only nominally significant contrast in the table is the inverted `root` document, which *helped* by +5.3 pp** — the wrong sign for a semantic story.
 
-**But no claim can be made from it.** Every interval includes zero, the standard errors are 5–6.5 pp, and none of these arms was pre-registered as confirmatory. The correct statement is: *the point estimates give no indication of a content advantage and are consistent with a pure length/presence effect; the design cannot establish equivalence on this question at these sample sizes.* Establishing it would need the matched-control contrast to be run **inside** a factorial (so that it inherits the same 1/16 weight advantage), which is precisely the follow-up this study motivates.
+**Two caveats that must travel with these numbers.**
+- The `subtract` real−generic estimate of −2.67 pp with a standard error of exactly 2.67 pp is the signature of **one task differing by two of three seeds**. Its interval is meaningless; report it as "one task, 2/3 seeds".
+- `real − empty = (generic − empty) + (real − generic)` is an **identity**, not two independent pieces of evidence: the two right-hand terms are negatively correlated and sum to the left-hand term by construction.
 
-The inverted (`--layer inverted`) arm is running; its purpose is the direction test — if flipping each document's directives moves success in the same direction as the real document, then even the small effects attributed to "the document" cannot be attributed to its meaning.
+**What this supports.** The pattern is *consistent with* length-and-register-matched text helping a little while the specific content contributes nothing, or slightly less than neutral filler. **It does not establish that.** No contrast excludes zero once the six contrasts in this section are accounted for, the arms were never pre-registered as confirmatory, and the standard errors are far too large.
+
+**What must not be said.** That the real skills are *worse* than filler. All three point estimates lean that way, but three single-cell contrasts with standard errors of 2.7–6.5 pp cannot carry it, and "all three negative" is not evidence here: one of the three is a single task, and 3-of-3 negative under the null has one-sided p = 1/8.
+
+**The test this motivates.** Run the matched-control contrast **inside** a factorial, so it inherits the same $1/16$ weight advantage the primary contrast had, and pre-register it as the primary estimand on a fresh task set. That is the study this one points to.
 
 ## 8. Dose–response in the number of documents (EXPLORATORY)
 
