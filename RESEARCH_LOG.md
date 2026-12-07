@@ -310,3 +310,31 @@ So the pre-registered claim is a **tight null on the per-document estimand**: th
 `[MEASURED]` **The dose–response was not linear, so my bundle extrapolation was unsupported in shape.** Mean success by number of documents loaded: 4.0 % (k=0), 10.3 % (k=1), 12.4 % (k=2), 11.0 % (k=3), 12.0 % (k=4). Almost the whole gain is the first document; beyond it the curve is flat within noise. Quadratic-in-$k$ contrast −1.11 pp (se 0.71, p = 0.13); observed all-on-minus-none **+8.00 pp** (90 % CI [+2.04, +13.96]) against an additive prediction of +4.67 pp. The "$4\bar\Delta$ bundle" figure is a model-based extrapolation whose shape the data do not confirm, and the observed endpoints are now reported beside it.
 
 `[MEASURED]` **The most interesting structure in the data is the correlations.** In a $2^k$ factorial the main-effect contrasts are orthogonal, so under the null the per-task per-document contrasts should be uncorrelated. Testing six pairs against a seed-bootstrap null (500 replicates, within-task cell exchangeability): five are indistinguishable from noise ($p$ = 0.18–0.64) and **`subtract` × `tester` gives $r = -0.86$, $p = 0.006$** — which also survives Bonferroni over six pairs (0.036). Its consequence is measurable: the across-task SD of $\bar\Delta_t$ is **3.61 pp observed against 4.62 pp if the four contrasts were independent (ratio 0.78)**, so **part of the primary estimate's precision comes from the documents cancelling inside a task**. It is *not* a mean-level interaction (anchored −5.33 pp, se 3.15; averaged −1.33 pp, p = 0.75) — a task-specific opposing pattern can produce a strong negative correlation with no average interaction, and that is what the data show.
+
+### Round 21 — the matched-control arms turned out to be confounded, and the correction flips their sign
+
+`[VERIFIED]` **One command now regenerates every reported number.** `analysis/full_report.py` assembles the primary report, the dose–response, the contrast correlations, the pair interactions, both matched-control arms and the regime sensitivity, with a PROVENANCE footer naming the function and input files behind each block. It was run against the archived logs and reproduces every number in RESULTS.md. This closes the one place where I had been transcribing ad-hoc script output by hand for the exploratory sections.
+
+`[MEASURED]` **A confound that the raw comparison hid.** The no-document baseline was measured separately in each run:
+
+| run | no-document success rate |
+|---|---|
+| factorial (`c0000`) | **4.0 %** (n = 74) |
+| generic arm (`c_empty`) | **12.0 %** (n = 75) |
+| inverted arm (`c_empty`) | **9.3 %** (n = 74) |
+
+The same nominal condition differs by up to 8 pp across runs. So a raw comparison of a real cell from the factorial run against a control cell from an arm run is **confounded with a run-level shift of 5–8 pp**. The ablation arms are separate runs precisely because the layer is a run-level setting — which is exactly why they are weaker than the factorial, whose contrasts are all formed inside one run.
+
+`[MEASURED]` **The correction flips the sign of every estimate.** Using each run's own no-document cell as its reference (difference-in-differences):
+
+| document | raw vs generic | **DiD vs generic** | raw vs inverted | **DiD vs inverted** |
+|---|---|---|---|---|
+| `prove` | −6.67 | **+1.33** | +4.00 | **+9.33** (p = 0.070) |
+| `root` | −1.33 | **+6.67** | 0.00 | **+5.33** |
+| `subtract` | −2.67 | **+5.33** | +1.33 | **+6.67** |
+
+All six DiD estimates are positive (+1.3 to +9.3 pp); the raw ones lean negative against generic. **Neither reaches 5 % significance** once six contrasts are accounted for, and the standard errors (4.6–6.9 pp) are three times the per-document factorial contrast's.
+
+`[VERIFIED]` **My previous narrative is withdrawn.** In Round 18 I wrote that "generic filler is the best document in every row" and that the ordering was generic > real > inverted. That was read off the raw table and **it is an artefact of the run-level baseline difference**. RESULTS.md now reports both readings, states that they disagree in sign, and concludes that the arms cannot settle the content question in either direction. This is the third claim in this project that a check written to test it has killed.
+
+`[MEASURED]` A further number the new driver exposed and I had not computed: **all four documents versus none is +8.00 pp (p = 0.031)** — a significant bundle-versus-empty difference, against a per-document marginal effect of +1.17 pp. It sits beside the additive prediction of +4.67 pp, and the departure from additivity (+3.33 pp, p = 0.22) measures three-way-and-higher structure only, because pair terms cancel out of it by construction.
