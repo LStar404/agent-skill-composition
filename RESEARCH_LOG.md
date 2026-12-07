@@ -184,3 +184,26 @@ Gate verdict: **PASS** — 3 successes is exactly the lower bound of the pre-dec
 2. **The surviving signal is concentrated in 2 of 8 tasks.** Six tasks score 0/3. For a task-clustered analysis the informative clusters are effectively two, whatever the nominal n. This is the same power problem that killed the ±3 pp equivalence claim, now visible at the level of individual tasks: a 33-task pool whose difficulty distribution places almost everything at p = 0 cannot be rescued by seeds, caps, or a bigger grid.
 
 `[CONJECTURE]` Raising `max_turns` to 16–20 (with `max-model-len` raised so the transcript fits) will move a fraction of the 21 `turn_cap` rollouts into either successes or genuine failures, and so into the mid-range band where the design has power. If it does not, the pre-declared instrument-failure outcome applies and the paper becomes a measured report on why a ≤14B local model cannot be used to study behavioural skills on repo-style tasks — with the failure taxonomy (turn-1 submit, signature rewriting, truncation, engine stalls, binding turn caps, zero-variance task pools) and the per-rollout cost numbers, all of which are already measured.
+
+### Round 8 — the turn cap was the binding constraint; raising it produced a usable instrument
+
+`[MEASURED]` Same gate, same model (Qwen3-14B-AWQ), same 8 dev tasks and 3 seeds, with **D3** applied: `max_turns` 10 to 16, `max_observation_chars` 4000 to 2000, `max-model-len` 16384 to 24576. The larger context was affordable because AWQ leaves far more KV room than 8B bf16: vLLM reports **maximum concurrency 2.93x** at 24k, against 1.29x at 32k for the 8B.
+
+| | cap 10 | cap 16 (D3) |
+|---|---|---|
+| rollouts | 24 | 23 |
+| successes | 3 (12.5%) | **7 (30.4%)** |
+| infra errors | 0 | 0 |
+| truncated | 0 | 0 |
+| tasks with any success | 2 of 8 | **4 of 8** |
+| stop reasons | 21 turn_cap / 3 submit | 13 turn_cap / 10 submit |
+| mean turns | 9.7 | 13.5 |
+| mean wallclock | 31 s | 53 s |
+
+Per task (D3): affine-cipher 2/3, book-store 1/3, dominoes 2/3, food-chain 2/3, beer-song 0/3, bottle-song 0/3, bowling 0/3, connect 0/2.
+
+`[VERIFIED]` Both gate runs are recorded, not just the favourable one. The first (3/24) sits exactly at the lower bound of the pre-declared pass window and is reported alongside the second; the change between them is a declared deviation (D3) applied before freeze, on dev data only, and the reason is mechanical (88% of rollouts were hitting the cap, and the successes needed 7-8 turns).
+
+`[OBSERVED]` The caps are now **frozen at max_turns = 16, max_observation_chars = 2000, max-model-len = 24576**. The turn cap is still hit by 13 of 23 rollouts, and a further raise would probably buy more successes - but stopping here is the disciplined choice: the gate's purpose was to establish that the instrument can move in both directions on more than a couple of tasks, and a 30% baseline with 4 of 8 tasks contributing does that. Raising the cap again after seeing this result would be fitting the instrument to a desired outcome.
+
+`[OBSERVED]` The failure distribution is now interpretable rather than degenerate: 4 tasks sit in the informative band, 3 are unsolved at this model scale (beer-song, bottle-song, bowling - string formatting and multi-rule scoring tasks), and 1 (connect) is under-sampled at 2 rollouts.
