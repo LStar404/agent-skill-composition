@@ -1,38 +1,47 @@
 # Roadmap
 
-Ordered by what unblocks the most work. Nothing here is a promise; it is re-ordered whenever evidence says so, and re-ordering is recorded in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Rewritten after the confirmatory result (see [RESULTS.md](RESULTS.md)). The order below is now driven by what the data showed, not by what was planned before it.
 
-## Now (blocking everything)
+## What the result changed
 
-1. **Get one model serving reliably.** Dense `Qwen3-8B` is downloading; serve it on one 3090 (`--gpu-memory-utilization 0.85`, 16k context), verify a completion and measure throughput at concurrency 1/8/16. Then `Qwen3-14B` (TP=2) as the primary if 8B proves too weak. The 30B-MoE route is abandoned (see [FAILURES.md](FAILURES.md#f1)).
-2. **Run the Stage 0 pilot** (E3 in [EXPERIMENTS.md](EXPERIMENTS.md)) and record the go/no-go outcomes, including the per-rollout wall-clock that sets the real budget.
-3. **Measure first, estimate later.** Replace every "~" in the budget with a measured number from the pilot.
+The pre-registered per-document effect is **+1.17 pp, equivalent to zero within ±5 pp** (MDE ≈2.1 pp). Three facts from the same run determine what is worth doing next:
 
-## Next (makes the science possible)
+1. **13 of 25 test tasks were never solved** by the instrument under any of the 16 conditions. Over half the task budget bought no information about skills.
+2. **Per-document effects did not differ** (omnibus $F(3,22)=2.19$, $p=0.12$), so nothing here identifies a "good" document.
+3. In the exploratory arm, real documents did **no better than length-matched generic filler** (all three point estimates negative), while generic filler was slightly better than an empty slot.
 
-4. **Grow the task pool to ≥100 tasks in the 0.2–0.8 difficulty band.** The Python polyglot set gives only 33 valid tasks (E0). Two options, in order of preference:
-   - a) install `node`, `go`, `rustup` and a JDK under `$HOME` (no sudo needed) and enable the other 165 polyglot exercises — same task family, so the pool grows without changing what is being measured;
-   - b) add a second Python suite with in-repo data (HumanEval-style), accepting a likely higher pass rate and heavier filtering.
-   Multi-language must not happen by weakening the verifier: every added language gets the same gold-passes / stub-fails self-check.
-5. **Write the control ladder** (E6): L1 filler, L2 generic, L4 inverted, L5 shuffled for each factor skill, hand-written for L4 and L2, mechanically produced for L1/L5, all passing `skills.assert_matched`. The inverted version must never be produced by the model under test.
-6. **Preregister** (H1–H3, the analysis scale, the equivalence margin, exclusion rules) in `PREREGISTRATION.md`, tagged in git, then freeze the test split.
+Together those point at one conclusion: **the instrument, not the skills hypothesis, is the binding constraint at this scale.**
 
-## Then (the experiment proper)
+## 1. Immediate (finish this study)
 
-7. **Main factorial** (E5): 4 real + 2 placebo factors, tasks as blocks, seeds paired.
-8. **Second model** for the capability axis (8B vs 14B) at the same grid — this is what turns a single-model result into a general claim.
-9. **Ordering study** (new, cheap): same subset, permuted injection order. Tests whether the position of a skill in the prompt matters as much as its presence, which is a direct challenge to the "set function" framing and therefore worth doing as a *falsification* of our own model.
-10. **Theory paper-side**: submodularity, the load/dilution model, and what it predicts about the optimal subset size (see [THEORY.md](THEORY.md)).
+1. **Complete the inverted-direction arm** (300 rollouts, running) and report it as exploratory. Its purpose is the direction test: if flipping a document's directives moves success the same way as the original, then even the small non-significant effects cannot be attributed to meaning.
+2. **Write the paper** from `PAPER.md` — pre-registered negative result, with the instrument failure taxonomy as its methods contribution.
+3. **Archive** the raw runs, the frozen preregistration and the report JSON alongside the repo.
 
-## Later (only if the earlier stages produce signal)
+## 2. The next study the result motivates (highest value)
 
-11. **Predictive harness** — predict $m(A)$ from skill-text features (conflict, redundancy, complementarity) and validate out-of-sample on held-out pairs.
-12. **Adaptive selection** — budget-constrained subset selection using the fitted model; compare against greedy, against all-skills, and against random subsets of equal token cost.
-13. **Self-evolving harness** — let the agent rewrite/prune its own skill set from trajectories; the composition machinery built here is what makes "did the evolution work?" measurable rather than anecdotal.
-14. **Paper draft** — target ICML/NeurIPS; the strongest current framing is the placebo-controlled decomposition, with interaction structure as the second result.
+**Put the length-matched control inside a factorial.** The exploratory placebo contrast has standard errors of 5–6.5 pp because each arm is a single cell; the factorial contrast has 0.72 pp. A 2⁵ design that crosses four real documents **with four length-matched placebos** would give the content-vs-length question the same 1/16 weight advantage the primary contrast had, converting the current exploratory hint into a testable claim. This is the single most defensible follow-up and it reuses the entire harness.
 
-## Explicitly deferred
+Preregistration for it must fix: the placebo contrast as the *primary* estimand, the same TOST margin, and a fresh task set (the 25 test tasks are now spent).
 
-- Any fine-tuning or weight modification (out of scope by the research question).
-- Frontier-model API experiments (no budget authorised; would also change the object of study).
-- Reproducing pstack's full 60-skill library in context: 196 KB ≈ 56 k tokens does not fit alongside a task, which is itself a finding about skill libraries (see [RESEARCH_LOG.md](RESEARCH_LOG.md)).
+## 3. Fix the task pool before anything else is measured
+
+The floor problem is now quantified: **52 % of the frozen test split was unsolvable**. Options, in order of preference:
+
+- **Screen for responsiveness before freezing.** Run the empty condition on a large candidate pool, keep only tasks with 0.15 ≤ p̂ ≤ 0.85 under the instrument, then split. This is the single largest power gain available and costs one cheap screening run.
+- **Raise the instrument's competence** for these tasks: more turns (the cap was still binding at 16 for 13/23 gate rollouts), larger completion budget, or a stronger model. Note the tension: a stronger model may raise the ceiling and shrink effects, and this study cannot resolve that trade-off with one model.
+- **Grow the pool** so that even a 50 % floor rate leaves ≥100 responsive tasks. Multi-language polyglot expansion (node/go/rust/JDK installed under `$HOME`, no sudo) is the cheapest route and needs no new construct-validity argument.
+
+## 4. Questions this study deliberately did not answer
+
+- **Interaction structure.** The 16-cell grid estimates all pairwise Möbius terms, but at 25 tasks the pair intervals are ≈±12 pp. Nothing was claimed. A pool of ≥100 responsive tasks would make a pooled interaction test worth running.
+- **Ordering.** Injection order is fixed by design (a stated limitation). A cheap, high-value variant: same subset, permuted injection order, tested on responsive tasks only — it directly tests the "set function" framing this work assumes.
+- **Dose–response.** Context length was treated as a nuisance (the placebo arm) rather than as a manipulated variable.
+- **Cross-model transfer.** One model. Whether a 5–10 pp effect exists on a stronger model is open, and it is the question most readers will ask first.
+
+## 5. Explicitly abandoned, with reasons
+
+- **30B-class local model as the primary instrument.** Three serving stacks failed (see [FAILURES.md](FAILURES.md#f1)); not revisited without a hardware or vLLM change.
+- **Thinking mode for the confirmatory design.** At 32 k context, one 3090 gives 1.29× concurrency, so the full grid is ≈210 GPU-hours serially. Excluded as deviation D2.
+- **HumanEval as a power source.** Structurally insensitive to behavioural skills, and pooling an inert stratum *lowers* power. It was demoted to a negative-control stratum and then dropped at freeze.
+- **A ±3 pp equivalence claim on 25 tasks.** It needs ~107 tasks; the pivot to the factorial estimator was what made 25 tasks adequate for a ±5 pp claim.
