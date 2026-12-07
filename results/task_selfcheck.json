@@ -1,0 +1,206 @@
+[
+ {
+  "task_id": "affine-cipher",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "beer-song",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "book-store",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "bottle-song",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "bowling",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "connect",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "dominoes",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "dot-dsl",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "food-chain",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "forth",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "go-counting",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "grade-school",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "grep",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "hangman",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "list-ops",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "paasio",
+  "gold_ok": false,
+  "stub_ok": false,
+  "valid": false
+ },
+ {
+  "task_id": "phone-number",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "pig-latin",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "poker",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "pov",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "proverb",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "react",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "rest-api",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "robot-name",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "scale-generator",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "sgf-parsing",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "simple-linked-list",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "transpose",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "tree-building",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "two-bucket",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "variable-length-quantity",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "wordy",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "zebra-puzzle",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ },
+ {
+  "task_id": "zipper",
+  "gold_ok": true,
+  "stub_ok": false,
+  "valid": true
+ }
+]
