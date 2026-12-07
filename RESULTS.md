@@ -68,7 +68,21 @@ A task solved 0/48 contributes a contrast $D_t$ of exactly 0. That is not bias �
 
 **No per-skill effect survives multiplicity correction.** `root` is the only contrast whose uncorrected 95 % CI excludes zero, and its Holm-adjusted p is 0.066. `subtract`'s 90 % CI is [−5.63, +0.29] and does *not* exclude zero; an earlier draft of this file said it did, which was a misreading of a 95 % interval and is corrected here.
 
-**What may and may not be said.** The four estimates span roughly 8 pp, from −2.7 to +5.7, around a near-zero average. That is a description of **these four documents**. Selecting `root` and `subtract` as a follow-up hypothesis is **post-hoc selection**: they are the maximum and minimum of four noisy estimates, chosen after seeing the data. Any follow-up must (i) state that the pair was selected from this run, (ii) pre-register the `root` − `subtract` contrast and its direction, and (iii) be tested on a **new task set**. An omnibus test of homogeneity (all four effects equal, 3 df) is the selection-free way to ask whether any heterogeneity exists and is reported with the exploratory analyses, not as a finding of this confirmatory run.
+**The selection-free test says the spread is noise.** Before naming any pair, the four effects were tested jointly for equality with Hotelling's $T^2$ on the per-task successive differences — a test that involves **no selection**:
+
+| omnibus test, $H_0$: all four per-skill effects equal | |
+|---|---|
+| $T^2$ | 7.16 |
+| $F(3, 22)$ | 2.19 |
+| $p$ | **0.118** |
+
+**Not significant.** There is therefore **no evidence that the four documents differ in effect**. The observed spread from −2.7 to +5.7 pp is consistent with sampling noise around a common value, and the individual intervals above are wide enough to be unsurprising under that null.
+
+For completeness, the `root` − `subtract` contrast that the eye is drawn to is $+8.33$ pp (se 3.30, 95 % CI [+1.53, +15.14], **unadjusted** $p = 0.019$). It must be read in the light of the omnibus test: this is one of six possible pairs, chosen after looking at the estimates, and the joint test that would license a difference is not significant. Treating $p = 0.019$ here as a finding would be exactly the post-hoc selection the pre-registration was designed to prevent.
+
+**Task-level correlations among the four contrasts** (reported because they explain why the pooled estimate is so small relative to the individual ones): `subtract` and `tester` correlate at **−0.86**, `root` and `subtract` at −0.40, `prove` and `tester` at −0.48. Within a task, documents that help are partly offset by documents that do not — which is a concrete reason a pooled main effect can be near zero while individual documents appear to move in opposite directions, and also a reason not to over-read those individual estimates.
+
+**What may and may not be said.** The four estimates span ≈8 pp around a near-zero average, and that is a description of **these four documents** on **these 25 tasks**, not evidence of document-specific effects. Naming `root` and `subtract` as a follow-up is **post-hoc selection** and must be disclosed as such; any follow-up must (i) state that the pair was selected from this run, (ii) pre-register the `root` − `subtract` contrast and its direction, and (iii) be tested on a **new task set**.
 
 ## 5. What this supports and what it does not
 
@@ -84,9 +98,9 @@ A task solved 0/48 contributes a contrast $D_t$ of exactly 0. That is not bias �
 
 **The methodological conclusion the data does support**, in its strongest defensible form:
 
-> The pooled estimand is near zero, but it averages four documents whose individual estimates range from −2.7 to +5.7 pp. A pooled main effect therefore cannot tell us whether individual documents help or hurt; document-level effects need their own pre-registered contrasts, on tasks that are demonstrably responsive.
+> The pre-registered average per-document effect is below the pre-registered 5 pp margin. The four document-level estimates range over ≈8 pp, but a selection-free omnibus test finds no evidence that they differ ($p = 0.12$), so **this study provides no basis for picking a "good" document**; doing so would require a pre-registered directional contrast on a fresh task set. Two structural facts limit what any such study can claim from this design: 13 of 25 tasks could not move at all under this instrument, and the per-task document contrasts are strongly negatively correlated, so individual document effects partly cancel inside a task.
 
-It does **not** support "averaging over skills is the wrong operation" — the average answers a real question and was the pre-registered estimand. Heterogeneity makes the average *insufficient* for document-level questions, not wrong. And with four documents this is a statement about these four, not about skills in general.
+It does **not** support "averaging over skills is the wrong operation" — the average answers a real question and was the pre-registered estimand — and, after the omnibus test, it does not support "the interesting variance is between documents" either: that variance is not distinguishable from noise here.
 
 ## 6. Failure and confound accounting
 
