@@ -157,3 +157,30 @@ connect       stop=submit   turns=3   submit_rejected=1
 So the guard is firing as designed (5 of 6 rollouts had a no-op submit rejected and kept going), the model now iterates rather than submitting immediately, truncation is zero, and **success is still 0**. That rules out the two protocol explanations (turn-1 submit, signature-only rewriting) as the whole story and points at capability: a non-thinking 8B on these particular Exercism exercises.
 
 `[CONJECTURE]` The pre-declared decision rule applies: if the baseline stays below 10% with protocol violations gone, the instrument has failed and the model changes (Qwen3-14B-AWQ, ~9.5 GB of weights on one card, which leaves *more* KV cache than 8B bf16 rather than less). This is a statement about the instrument, not about skills, and must not be written up as a finding about skills.
+
+### Round 7 — the 8B was replaced by a 14B and the instrument gate passed (barely)
+
+`[VERIFIED]` **Engine deadlock diagnosed, not slowness.** The stalled baseline run showed `num_requests_running = 3` with `Avg generation throughput: 0.0 tokens/s` sustained for 8+ minutes and KV cache usage 11.9%. Requests were "running" and producing nothing: a vLLM stall, not an overloaded or KV-starved engine. Restarting was the only recovery. This is the third distinct serving failure mode recorded (see [FAILURES.md](FAILURES.md#f1)).
+
+`[VERIFIED]` **Thinking-on excluded with arithmetic, not taste.** At 32 k context vLLM reports *maximum concurrency 1.29×* for the 8B on one 3090, so concurrent thinking rollouts preempt-continuously; the serial estimate for the full grid is ≈210 GPU-hours. Thinking is therefore out of the confirmatory design, and this is preregistered as deviation **D2**.
+
+`[VERIFIED]` **Protocol fixed.** The preamble now states grading *facts* (files on disk are graded; submit ends the episode and grades immediately; message code is never executed; the stub cannot pass; keep the function names and signatures) and no strategy. A one-shot guard rejects a submit arriving with an unchanged workspace. Evidence it worked: in the gate run below, **0 of 24 rollouts had a rejected submit and 0 had a truncated completion**, versus 5/6 rejections and a wall of truncation before.
+
+`[MEASURED]` **Instrument gate (PREREGISTRATION §6), Qwen3-14B-AWQ, 8 dev tasks × 3 seeds = 24 rollouts, empty-skill condition:**
+
+```
+n=24  successes=3  infra_errors=0  truncated=0  submit_rejected=0
+by task:  affine-cipher 2/3, dominoes 1/3, beer-song 0/3, book-store 0/3,
+          bottle-song 0/3, bowling 0/3, connect 0/3, food-chain 0/3
+stop: 21 turn_cap, 3 submit      turns mean 9.7 (cap 10)
+wallclock: mean 31 s, min 6 s, max 79 s
+```
+
+Gate verdict: **PASS** — 3 successes is exactly the lower bound of the pre-declared [3, 21] window, and the infrastructure-error rate is 0.
+
+`[OBSERVED]` Two things about that pass matter more than the pass itself:
+
+1. **The turn cap is binding, not the model's ability to converge.** 21 of 24 rollouts stopped at exactly `turn_cap` with `max_turns = 10`, and the 3 successes took 7–8 turns. A cap that is hit by 88 % of rollouts is measuring the cap. The cap is a `<fill at freeze>` field and was never frozen, so raising it is completing the protocol rather than searching for a result — but it must be declared as a deviation (D3) and the gate re-run once under the final caps, stated as such.
+2. **The surviving signal is concentrated in 2 of 8 tasks.** Six tasks score 0/3. For a task-clustered analysis the informative clusters are effectively two, whatever the nominal n. This is the same power problem that killed the ±3 pp equivalence claim, now visible at the level of individual tasks: a 33-task pool whose difficulty distribution places almost everything at p = 0 cannot be rescued by seeds, caps, or a bigger grid.
+
+`[CONJECTURE]` Raising `max_turns` to 16–20 (with `max-model-len` raised so the transcript fits) will move a fraction of the 21 `turn_cap` rollouts into either successes or genuine failures, and so into the mid-range band where the design has power. If it does not, the pre-declared instrument-failure outcome applies and the paper becomes a measured report on why a ≤14B local model cannot be used to study behavioural skills on repo-style tasks — with the failure taxonomy (turn-1 submit, signature rewriting, truncation, engine stalls, binding turn caps, zero-variance task pools) and the per-rollout cost numbers, all of which are already measured.
