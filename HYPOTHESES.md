@@ -76,3 +76,24 @@ Then $\Delta_{\text{sem}} > 0$ for most skills, and $\operatorname{sign}(\Delta_
 ## Provenance of this document
 
 Written 2026-12-07 from the research design review in [RESEARCH_LOG.md](RESEARCH_LOG.md) (2026-12-07, opus-5-5 consultation) plus the literature in [LITERATURE.md](LITERATURE.md). No hypothesis here is derived from data; all statuses are `UNTESTED`.
+
+## Status as of round 12 (2026-12-08)
+
+Nothing in this file has been tested on the test split yet. The statuses below record **what the instrument
+development established**, which is itself evidence and is labelled as such.
+
+| Hypothesis | Status | Evidence so far |
+|---|---|---|
+| **H0** (semantic vs length) | `UNTESTED` | The apparatus exists and is validated: three real skills have hand-written, length-matched L2/L4 controls (≤0.81 % token deviation, matched structure), the ladder runs at `--layer generic` / `--layer inverted`, and `single_block_contrasts` computes the real-vs-control difference within task. The main factorial (1200 rollouts) is running; the placebo/inverted arms are queued. **No outcome has been read.** |
+| **H1** (interaction magnitude) | `UNTESTED` | The confirmatory question was **narrowed** before data: with 25 test tasks the study tests the *pooled average marginal effect* of adding a skill, not interaction structure. The factorial still estimates all pairwise terms as exploratory contrasts, but a confirmatory interaction claim would need either many more tasks or a wider margin, and is not claimed. |
+| **H2** (submodularity) | `DEFERRED` | Same reason as H1: at 25 tasks the pair-level intervals are ≈±12 pp, so a submodularity verdict would be uninformative in either direction. The estimator (`submodularity_test`, Wald homogeneity) is implemented and tested; it is not being spent on an underpowered question. |
+| **H3** (text-predictability) | `DEFERRED` | Unchanged from the original statement: 4 factors give 6 real×real pairs, which cannot support a fitted feature model. Requires the larger design. |
+| S1 (reliability), S2 (declared graph), S3 (negative skills), S4 (dose–response) | `UNTESTED` | Exploratory; S2 and S4 need designs not yet run. S3 comes free from the per-skill table. |
+
+**What was established instead (instrument work, not hypothesis tests):**
+
+1. A verifier self-check that rejects any task whose reference solution fails or whose stub passes: 33/34 polyglot Python tasks valid, 155/158 HumanEval (the latter demoted to a secondary stratum and then dropped at freeze).
+2. Three distinct serving failure modes on this hardware, each diagnosed and recorded ([FAILURES.md](FAILURES.md)): a 30B MoE quantisation incompatibility, a vLLM engine deadlock (`running=3`, `0.0 tok/s`), and KV exhaustion at long context (concurrency 1.29× at 32 k).
+3. Four protocol failures that would have silently corrupted any measurement, each caught by a test or a trajectory dump: truncated thinking with no action, turn-1 submit on an untouched workspace, signature rewriting that breaks collection, and two concurrent runners double-writing a run directory.
+4. A workable instrument: Qwen3-14B-AWQ, thinking off, frozen caps, 30.4 % baseline success on the dev split with 4 of 8 tasks contributing and zero infrastructure errors.
+5. The confirmatory estimator's arithmetic corrected twice — the factorial contrast has Σa_c² = 1/16, not the single-cell 1.25, which is the difference between "infeasible at 25 tasks" and "≈±2–4 pp".
