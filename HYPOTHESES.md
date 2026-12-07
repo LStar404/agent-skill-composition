@@ -97,3 +97,41 @@ development established**, which is itself evidence and is labelled as such.
 3. Four protocol failures that would have silently corrupted any measurement, each caught by a test or a trajectory dump: truncated thinking with no action, turn-1 submit on an untouched workspace, signature rewriting that breaks collection, and two concurrent runners double-writing a run directory.
 4. A workable instrument: Qwen3-14B-AWQ, thinking off, frozen caps, 30.4 % baseline success on the dev split with 4 of 8 tasks contributing and zero infrastructure errors.
 5. The confirmatory estimator's arithmetic corrected twice — the factorial contrast has Σa_c² = 1/16, not the single-cell 1.25, which is the difference between "infeasible at 25 tasks" and "≈±2–4 pp".
+
+---
+
+## Status after the confirmatory run (2026-12-08)
+
+The pre-registered hypothesis was a **directional test of the pooled per-document main effect** (PREREGISTRATION §3.1), with a pre-registered equivalence test at ±5 pp alongside it. Its outcome is now known.
+
+### Confirmatory hypothesis — RESULT: equivalence supported, difference not significant
+
+| | |
+|---|---|
+| Estimate | **+1.17 pp** |
+| 90 % CI ($t_{24}$) | [−0.07, +2.40] pp |
+| 95 % CI ($t_{24}$) | [−0.32, +2.66] pp |
+| Test of Δ̄ ≠ 0 | **not rejected** (p = 0.12) |
+| TOST, ±5 pp margin | **equivalence declared** (p < 0.001) |
+| MDE at 80 % power | ≈2.1 pp |
+| Status | **SUPPORTED for equivalence; NOT SUPPORTED for a non-zero effect** |
+
+Read together: any average per-document effect of these four skills is smaller than the pre-registered 5 pp margin, and the design had essentially full power to detect a 5 pp effect. See [RESULTS.md](RESULTS.md).
+
+### What happened to the original H0–H3
+
+| Hypothesis | Status | Why |
+|---|---|---|
+| **H0** (semantic content vs length) | `UNTESTED` → **`IN PROGRESS`** | The placebo (`--layer generic`) and inverted (`--layer inverted`) arms are the only route to this, they are exploratory by pre-registration, they cover 3 of 4 documents, and they were still running when the confirmatory result landed. |
+| **H1** (interaction magnitude τ) | `DEFERRED` | With 25 tasks the pair-level 90 % intervals are ≈±12 pp. The factorial estimates every pairwise contrast as exploratory, but a τ or additivity verdict would be uninformative in either direction. Not spent. |
+| **H2** (submodularity) | `DEFERRED` | Same power argument as H1. |
+| **H3** (text-predictability) | `DEFERRED` | 4 factors give 6 real×real pairs; a fitted feature model needs the larger design. |
+| S1–S4 | `UNTESTED` | Exploratory; S3 (negative skills) is partially answerable from the per-skill table but no document reaches significance after correction. |
+
+### A pre-registered secondary that did *not* rescue anything
+
+D6 (non-degenerate tasks, pre-specified) gave +2.43 pp on 12 tasks, 90 % CI [−0.17, +5.03], and **failed** equivalence at ±5 pp (p_upper = 0.052). That is its only substantive content: the pooled equivalence result is partly carried by 13 of 25 tasks on which no effect was expressible. It is **arithmetic**, not a finding — D6/pooled = 25/12 exactly.
+
+### A tempting narrative that the data refused
+
+The four per-skill estimates span ≈8 pp (`root` +5.67, `subtract` −2.67), which invites "the interesting variance is between documents". A **selection-free** Hotelling $T^2$ test of equality across the four found **no evidence of heterogeneity** ($F(3,22)=2.19$, $p=0.118$). The spread is consistent with noise. This is recorded here rather than in a footnote because it is the second claim in this project that a pre-specified check killed after the analysis looked promising.
