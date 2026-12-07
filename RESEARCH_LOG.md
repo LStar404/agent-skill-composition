@@ -285,3 +285,28 @@ So the pre-registered claim is a **tight null on the per-document estimand**: th
 `[OBSERVED]` A structural fact that fell out of the same computation and is now reported: the per-task per-skill contrasts are **strongly negatively correlated** (`subtract` vs `tester` −0.86, `root` vs `subtract` −0.40, `prove` vs `tester` −0.48). Within a task, documents that help are partly offset by documents that do not. That is a concrete mechanism by which a pooled main effect can be near zero while individual documents appear to move in opposite directions — and simultaneously a reason not to over-read any single estimate.
 
 `[VERIFIED]` The exploratory placebo/inverted arms are running on the ablation design (4 conditions × 25 tasks × 3 seeds per layer, sharded across the two replicas). Their earlier launch had silently failed because the ablation configs were never committed — a command that was gate-blocked in an earlier round and that I failed to retry. Both arms were then launched and are producing rows.
+
+### Round 18 — the direction test, and two framings withdrawn
+
+`[MEASURED]` **The inverted-direction arm completed** (300 rollouts), making the exploratory content-vs-length picture complete. Raw success rates over 25 tasks × 75 rollouts per cell:
+
+| document | empty | inverted | real | generic |
+|---|---|---|---|---|
+| `prove` | 12.0 % | 6.7 % | 10.7 % | **17.3 %** |
+| `root` | 12.0 % | 13.5 % | 14.7 % | **16.0 %** |
+| `subtract` | 12.0 % | 5.3 % | 6.7 % | **9.3 %** |
+
+`[OBSERVED]` Three things follow, and each one is uncomfortable for the semantic hypothesis:
+
+1. **Generic filler is the best document in every row** — ahead of the real skill, which is ahead of its inverted twin.
+2. **`real − inverted` is 0.0 to +4.0 pp with every interval containing zero.** If wording mattered, flipping a document's directives should cost roughly what any document gains over an empty slot. It does not.
+3. **The only nominally significant contrast in the arm is the *inverted* `root` document, which helped (+5.3 pp, 90 % CI [+1.07, +9.60])** — the wrong sign for a semantic story.
+
+`[VERIFIED]` **Two of my framings were withdrawn after review, both before submission and both recorded here rather than quietly:**
+
+- **"Tight null" is wrong.** The 13 floor tasks contribute a contrast of exactly 0, so the pooled ±5 pp margin is really ≈±10.4 pp on the tasks that could move, the zeros inflate $df$ from 11 to 24 (anticonservative), and the point estimate leans positive (one-sided p ≈ 0.06). The honest summary is **"a bounded per-document effect with an unresolved bundle effect"**, and RESULTS.md now says so.
+- **The floor is not an apology, it is a finding.** 0 successes in 624 rollouts across 16 conditions, so by the rule of three the 95 % upper bound on those tasks' success under *any* condition is ≈0.5 %. **No skill document, in any combination, lifted a single one of those 13 tasks off the floor** — the documents only had room to act where the model could already sometimes succeed. That is a positive claim about the scope of prompt-only skills, and it is now the most practically useful statement in the results.
+
+`[MEASURED]` **The dose–response was not linear, so my bundle extrapolation was unsupported in shape.** Mean success by number of documents loaded: 4.0 % (k=0), 10.3 % (k=1), 12.4 % (k=2), 11.0 % (k=3), 12.0 % (k=4). Almost the whole gain is the first document; beyond it the curve is flat within noise. Quadratic-in-$k$ contrast −1.11 pp (se 0.71, p = 0.13); observed all-on-minus-none **+8.00 pp** (90 % CI [+2.04, +13.96]) against an additive prediction of +4.67 pp. The "$4\bar\Delta$ bundle" figure is a model-based extrapolation whose shape the data do not confirm, and the observed endpoints are now reported beside it.
+
+`[MEASURED]` **The most interesting structure in the data is the correlations.** In a $2^k$ factorial the main-effect contrasts are orthogonal, so under the null the per-task per-document contrasts should be uncorrelated. Testing six pairs against a seed-bootstrap null (500 replicates, within-task cell exchangeability): five are indistinguishable from noise ($p$ = 0.18–0.64) and **`subtract` × `tester` gives $r = -0.86$, $p = 0.006$** — which also survives Bonferroni over six pairs (0.036). Its consequence is measurable: the across-task SD of $\bar\Delta_t$ is **3.61 pp observed against 4.62 pp if the four contrasts were independent (ratio 0.78)**, so **part of the primary estimate's precision comes from the documents cancelling inside a task**. It is *not* a mean-level interaction (anchored −5.33 pp, se 3.15; averaged −1.33 pp, p = 0.75) — a task-specific opposing pattern can produce a strong negative correlation with no average interaction, and that is what the data show.
