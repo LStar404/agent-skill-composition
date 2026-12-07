@@ -145,3 +145,53 @@ Raw success rates over the placebo run: empty cell **12.0 %**, generic-prove **1
 **But no claim can be made from it.** Every interval includes zero, the standard errors are 5–6.5 pp, and none of these arms was pre-registered as confirmatory. The correct statement is: *the point estimates give no indication of a content advantage and are consistent with a pure length/presence effect; the design cannot establish equivalence on this question at these sample sizes.* Establishing it would need the matched-control contrast to be run **inside** a factorial (so that it inherits the same 1/16 weight advantage), which is precisely the follow-up this study motivates.
 
 The inverted (`--layer inverted`) arm is running; its purpose is the direction test — if flipping each document's directives moves success in the same direction as the real document, then even the small effects attributed to "the document" cannot be attributed to its meaning.
+
+## 8. Dose–response in the number of documents (EXPLORATORY)
+
+The pooled contrast $ar\Delta$ is exactly the within-task OLS slope of cell mean on $k_c$ (since $\sum_c(k_c-2)^2=16$), so the additivity assumption behind the "$4ar\Delta$ bundle" claim is testable with the same data.
+
+| documents loaded $k$ | mean success | Wilson 95 % (descriptive) | rollouts |
+|---|---|---|---|
+| 0 | **4.0 %** | [1.4, 11.3] | 74 |
+| 1 | **10.3 %** | [7.4, 14.3] | 300 |
+| 2 | **12.4 %** | [9.7, 15.8] | 450 |
+| 3 | **11.0 %** | [7.9, 15.0] | 300 |
+| 4 | **12.0 %** | [6.4, 21.3] | 75 |
+
+**The dose–response is not linear: it saturates.** Almost the entire gain is the step from zero documents to one (+6.3 pp); beyond that the curve is flat within noise.
+
+- Quadratic-in-$k$ contrast: **−1.11 pp** (se 0.71, p = 0.13) — concave in sign, not significant.
+- Observed all-on minus none: **+8.00 pp** (se 3.49, 90 % CI [+2.04, +13.96]).
+- Additive prediction $4ar\Delta$: +4.67 pp (90 % CI [−0.28, +9.61]).
+- Departure from additivity: +3.33 pp (se 2.64, p = 0.22).
+
+So the linear extrapolation I had used for the "bundle effect" is **not supported in shape**: the data are better described as "the first document does the work, the rest add nothing" than as "each document contributes equally". The observed all-on-minus-none is larger than the additive prediction but not significantly so, and with $n=25$ tasks neither the concavity nor the departure can be resolved. The honest statement is that **the additive bundle figure is a model-based extrapolation whose shape the data do not confirm** — which is a reason to quote the observed endpoints alongside it, not instead of it.
+
+## 9. Do the documents move together or against each other? (EXPLORATORY)
+
+In a $2^k$ factorial the main-effect contrasts are mutually orthogonal, so under the null the per-task per-document contrasts should be **uncorrelated across tasks**; a near-zero $r$ is the expectation, not a discovery. Testing six pairs against a seed-bootstrap null that imposes within-task cell exchangeability (500 replicates, seeded):
+
+| pair | $r$ | null 95 % range | $p$ (two-sided) |
+|---|---|---|---|
+| `prove` × `root` | +0.17 | [−0.62, +0.62] | 0.64 |
+| `prove` × `subtract` | +0.49 | [−0.67, +0.69] | 0.23 |
+| `prove` × `tester` | −0.48 | [−0.65, +0.65] | 0.18 |
+| `root` × `subtract` | −0.40 | [−0.70, +0.66] | 0.32 |
+| `root` × `tester` | +0.21 | [−0.66, +0.68] | 0.58 |
+| **`subtract` × `tester`** | **−0.86** | [−0.66, +0.64] | **0.006** |
+
+**One pair survives, and it survives Bonferroni over six pairs** (0.006 × 6 = 0.036). The other five are indistinguishable from noise.
+
+**Why this matters more than it looks.** The per-document contrasts are strongly negatively correlated across tasks, and that has a direct consequence for the primary estimate:
+
+| | |
+|---|---|
+| across-task SD of $ar\Delta_t$ (observed) | 3.61 pp |
+| the same SD if the four contrasts were independent | 4.62 pp |
+| **ratio** | **0.78** |
+
+So the pooled estimate is **more precise than independence would predict, because the documents partly cancel inside a task**. Part of what makes the primary confidence interval as tight as it is comes from contrasts pulling against each other — which is exactly what one would see if different documents help and hurt on different tasks.
+
+**What this is not.** It is not a non-zero interaction in the mean: the `subtract` × `tester` interaction contrast is −5.33 pp anchored (se 3.15) and −1.33 pp averaged over contexts (se 4.10, p = 0.75). A *task-specific* opposing pattern can produce a strong negative correlation with no mean-level interaction at all, and that is what the data show. The pair was selected after seeing the correlation matrix, so it is exploratory; and with 25 tasks $r$ is estimated with a null range of roughly ±0.65, so even −0.86 would not have been detectable at half that magnitude.
+
+**Also reported:** the across-task SD of each per-document contrast exceeds its binomial-noise expectation by a factor of 1.30 (`prove`), **1.71** (`root`), 1.34 (`subtract`) and 1.34 (`tester`). The excess suggests real task-to-task variation in at least `root`'s effect, but the expectation uses $ar p(1-ar p)$ which bounds the cell variance from above, so the ratios are conservative and are not evidence on their own.
