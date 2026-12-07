@@ -182,6 +182,8 @@ The pooled contrast $ar\Delta$ is exactly the within-task OLS slope of cell mea
 - Additive prediction $4ar\Delta$: +4.67 pp (90 % CI [−0.28, +9.61]).
 - Departure from additivity: +3.33 pp (se 2.64, p = 0.22).
 
+**A consequence of the design worth stating, because it bounds what the departure can mean.** For a grid that is balanced in $k_c$, any **two-way** term contributes to all-on-minus-none exactly as much as it contributes to $k\cdotar\Delta$, so the two-way terms cancel out of the departure. The departure therefore measures **three-way and higher-order** structure only. At $n=25$ tasks, +3.33 pp with a standard error of 2.64 pp is not evidence of anything, but it is the right statistic for the question "is there higher-order structure?", and the answer here is that the data cannot say.
+
 So the linear extrapolation I had used for the "bundle effect" is **not supported in shape**: the data are better described as "the first document does the work, the rest add nothing" than as "each document contributes equally". The observed all-on-minus-none is larger than the additive prediction but not significantly so, and with $n=25$ tasks neither the concavity nor the departure can be resolved. The honest statement is that **the additive bundle figure is a model-based extrapolation whose shape the data do not confirm** — which is a reason to quote the observed endpoints alongside it, not instead of it.
 
 ## 9. Do the documents move together or against each other? (EXPLORATORY)
