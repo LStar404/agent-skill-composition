@@ -363,3 +363,27 @@ That is construct validity: the document prescribing diagnosis-before-patching i
 `[OBSERVED]` **This explains the null rather than merely reporting it.** The two behaviours most likely to raise a pass rate have no traction: running the tests is already at 95.4 % (nothing to improve), and planning before acting **never occurs at all** in non-thinking mode, so no document that prescribes planning can act. The one behaviour with headroom does move, and it does not raise the pass rate — because reading the file more carefully does not help a 14B model solve `poker` or `sfg-parsing`. **The binding constraint is capability, not method**, and that is now a mechanistic finding rather than an assertion.
 
 `[VERIFIED]` Labelled exploratory and unregistered as confirmatory: eight probes were examined, the one significant result survives Bonferroni over all eight, and the ceiling values (95.4 %, 0.0 %) are descriptive.
+
+### Round 24 — a third self-correction, this time in the probe statistics
+
+`[VERIFIED]` **The probe analysis is now generated code, and generating it caught an error in what I had reported by hand.** `full_report.probes_block` writes each probe to a private key on a flattened copy of the rows and runs the unchanged `factorial_contrast`, deriving the two-sided t p-value from the estimator's own est/se/df and a Bonferroni level over the probes that actually produced a test. 12 tests.
+
+`[MEASURED]` The regenerated numbers, with the correction:
+
+| probe | mean | contrast | 90 % CI | p | headroom |
+|---|---|---|---|---|---|
+| `ran_tests_before_submit` | **95.5 %** | +0.17 pp | [−0.63, +0.96] | 0.72 | **ceiling** |
+| `made_plan` | **0.0 %** | 0.00 | degenerate | — | floor |
+| `edited_test_file` | 0.25 % | +0.17 pp | [−0.03, +0.36] | 0.16 | floor |
+| `n_actions` | 14.55 | −0.014 | [−0.131, +0.103] | 0.84 | — |
+| `n_bash_errors` | 7.99 | −0.010 | [−0.182, +0.162] | 0.92 | — |
+| **`read_files_before_edit`** | 1.776 | **+0.146 reads** | **[+0.039, +0.253]** | **0.029** | — |
+
+`[VERIFIED]` **Two errors in my Round-23 report, both now corrected in RESULTS and in the paper.** I wrote that reads-before-edit had *p = 0.0023* and that it "survives Bonferroni over the eight probes". In fact:
+
+1. **0.0023 was not the contrast's p-value** — it was the one-sided lower component of the TOST object (`sf((est+margin)/se)`), which is a different quantity and roughly half a two-sided p at the margin. The correct two-sided p is **0.029**.
+2. **Only six probes produced a defined test**, not eight (two are null for rollouts that never edited or never tested, leaving an incomplete grid that the estimator refuses rather than subsetting). The Bonferroni level is therefore **0.05/6 = 0.0083**, and **0.029 does not clear it.**
+
+So the honest statement is: **reads-before-edit rises by +0.146 reads (90 % CI [+0.039, +0.253], p = 0.029) and does not survive multiplicity correction.** The qualitative reading is unchanged — the one behaviour with headroom moves, and it moves most for the document that prescribes diagnosis — but it is now a hypothesis rather than a corrected finding.
+
+`[OBSERVED]` This is the third claim in the project that generating the number properly has killed or weakened: the per-skill heterogeneity story (killed by the omnibus test), the "generic beats real" ordering (killed by the run-level confound), and now the probe p-value (weakened by using the wrong p and the wrong test count). Each was found by writing the check the claim required, not by reviewing the prose.
