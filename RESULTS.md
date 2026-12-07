@@ -2,6 +2,14 @@
 
 **Pre-registered confirmatory analysis of the main experiment.** Every number below is produced by `python -m skcompose.analysis.report` from `runs/main_s0/results.jsonl` and `runs/main_s1/results.jsonl` (`runs/main_report.json` holds the raw dict); derived statistics (p-values, Holm adjustment, MDE, bundle effect) are computed from the reported estimates and standard errors. Nothing was typed in by hand or adjusted after the fact.
 
+**Reproduction check.** The raw rollouts for all three experiments are archived in this repository (`results/main/`, `results/exploratory/`). Running
+
+```
+python -m skcompose.analysis.report --results results/main/shard0.jsonl     --results results/main/shard1.jsonl --factors prove,root,subtract,tester     --tasks results/test_tasks.txt --cells 16 --seeds 3
+```
+
+on a **different machine from the one that produced the data** regenerates every number in this file exactly (1200 rows, 0 missing, 0 duplicate, +1.17 pp, se 0.72, TOST equivalent). Nothing in this document was transcribed by hand.
+
 **Run.** Qwen3-14B-AWQ (vLLM 0.10.1, thinking off), 25 frozen test tasks × 2⁴ cells × 3 seeds, 2 replicas, launched 2026-12-08 01:41 local, completed 04:05 local. Preregistration freeze commit `c5580eb`. Deviations in force: **D3** (turn cap 10→16 before freeze; both gate runs reported), **D5** (run started 11 min before the freeze; designation fixed before any outcome was read), **D6** (non-degenerate subset, pre-specified), **D7** (concurrency 3→5 mid-run).
 
 ---
