@@ -174,7 +174,9 @@ The following are reported for every condition, before any model is fitted:
 
   There is **no partial penalty** and no per-analysis exemption. If either happens, every result is reported as exploratory and the reason is stated at the top of the report.
 - **Declared deviations:** D1 (model change 8B → 14B candidate) and D2 (thinking mode excluded). Both were made before freeze and were based on pilot data only (§2).
-- **Deviation log:** any deviation after freeze is numbered D3, D4, … and logged with the date, the reason and whether test outcomes had been seen. The contamination rule above applies.
+- **Deviation D3 (before freeze): turn cap raised from 10 to 16, observation cap from 4000 to 2000 characters, and `max-model-len` raised to 24576 so the longer transcript fits.** Reason: under the gate protocol (`max_turns = 10`) **21 of 24 rollouts stopped at exactly the turn cap** and the three successes needed 7–8 turns, so the cap rather than the model's convergence was being measured. `max_turns` and the context budget are `<fill at freeze>` fields that were never frozen; raising them completes the protocol instead of searching for a result. The gate is therefore re-run **once** under the final caps, and the first gate result (3/24) is reported alongside it rather than discarded. Informed by: dev data only; no test-split task has been touched.
+
+**Deviation log:** any deviation after freeze is numbered D3, D4, … and logged with the date, the reason and whether test outcomes had been seen. The contamination rule above applies.
 
 ---
 
