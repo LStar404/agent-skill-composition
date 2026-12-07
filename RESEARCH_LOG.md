@@ -350,9 +350,9 @@ All six DiD estimates are positive (+1.3 to +9.3 pp); the raw ones lean negative
 | `made_plan` | **0.000** | — | **never fires** in non-thinking mode |
 | `n_actions` | 14.54 | −0.014 actions | no effect |
 | `n_bash_errors` | 7.98 | −0.010 errors | no effect |
-| **`read_files_before_edit`** | 1.775 | **+0.146 reads**, CI [+0.039, +0.253], p = 0.0023 | **moves** |
+| **`read_files_before_edit`** | 1.775 | **+0.146 reads**, CI [+0.039, +0.253], p = 0.0023 → **CORRECTED to 0.029 in Round 24, which also unsigns it after Bonferroni** | **moves, but not significanly after correction** |
 
-`[MEASURED]` **The documents do change behaviour — the right behaviour, in response to the right document.** Reads-before-edit rises by +0.146 reads under the factorial contrast (surviving Bonferroni over eight probes at ≈0.018). Per document, the effect is concentrated exactly where it should be if the probe is measuring what it claims:
+`[MEASURED]` **(SUPERSEDED BY ROUND 24 — the p-value below was a one-sided TOST component and the test count was wrong; the corrected value does not survive Bonferroni. The qualitative pattern is retained as a hypothesis.)** The documents do change behaviour — the right behaviour, in response to the right document. Reads-before-edit rises by +0.146 reads. Per document, the effect is concentrated exactly where it should be if the probe is measuring what it claims:
 
 - `root` — *"reproduce first, ask why, instrument and read the actual state"* — **+0.267 reads**, 90 % CI [+0.064, +0.470];
 - `prove` +0.167, `subtract` +0.163 (both intervals reach zero);
