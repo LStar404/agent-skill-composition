@@ -1,95 +1,71 @@
 # Agent Skill Composition
 
-**Is it the words or the tokens?** A placebo-controlled factorial decomposition of prompt-only agent skills.
+**Do prompt-only skill documents change an agent's task success — and by how much?**
 
-Status: **active research, round 1** (started 2026-12-07). No experimental results yet — see [RESEARCH_LOG.md](RESEARCH_LOG.md) for what has actually been verified so the docs cannot drift ahead of the evidence.
+Status: **confirmatory experiment complete** (2026-12-08). Pre-registered, 1,800 rollouts, all raw data archived in this repository. Read [RESULTS.md](RESULTS.md) for the numbers; [PAPER.md](PAPER.md) for the write-up in progress.
 
 ---
 
-## 1. The question
+## 1. The result in one paragraph
 
-Agent "skills" (e.g. `pstack`, `anthropic/skills`, `obra/superpowers`) are plain markdown files injected into an agent's context. Practitioners combine them freely, and a large method literature now optimizes *which* skills to retrieve and *how to order* them (GraSP, Graph-of-Skills, HiSkill, SkillRSI, ...).
+In a pre-registered 2⁴ factorial experiment over four real `pstack` skill documents — 25 frozen test tasks × 16 skill subsets × 3 seeds = **1,200 rollouts** on a locally served Qwen3-14B-AWQ — adding one document changed task success by **+1.17 pp** on average (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]). That is **equivalent to zero within the pre-registered ±5 pp margin** (TOST p < 0.001) and not different from zero (p = 0.12), with a minimum detectable effect of ≈2.1 pp. Three further things are true and must be said with it: the four-document **bundle is not excluded** (+4.67 pp, 90 % CI [−0.25, +9.61]); the dose–response **saturates**, with almost all of the gain coming from the *first* document; and **13 of 25 tasks were never solved under any condition** (0 successes in 624 rollouts), so the documents only had room to act where the model could already sometimes succeed.
 
-Two findings in that literature make the composition question urgent rather than cosmetic:
+The phrase that survived review is **"a bounded per-document effect with an unresolved bundle effect"** — not "a null". See [RESULTS.md §2](RESULTS.md) for why the naive null framing is wrong.
 
-- The same skills **help some model–harness configurations and hurt others on 36.78% of tasks** ([arXiv:2610.08875](https://arxiv.org/abs/2610.08875)).
-- **Length-matched placebos reproduce much of the measured skill gain** (reported in [arXiv:2612.07398](https://arxiv.org/abs/2612.07398)).
+## 2. What was actually tested (and what was not)
 
-If the second is true in general, then much of "skill engineering" is token-count engineering, and *composition* effects may be nothing but accumulated length. Nobody, as far as our literature scan goes, has separated these.
-
-## 2. What we measure
-
-For a task distribution $\mathcal{T}$, a fixed model, and a skill subset $S$ drawn from a library $\mathcal{L}$, define
-
-$$f(S) = \mathbb{E}_{\tau \sim \mathcal{T}}\left[\text{success}\right], \qquad c(S) = \text{injected tokens} + \text{agent tokens}$$
-
-and decompose the **set function** $f$ by Möbius / ANOVA over the Boolean lattice:
-
-$$f(S) = \sum_{A \subseteq S} m(A), \qquad m(\varnothing) = f(\varnothing)$$
-
-with $m(\{i\})$ the single-skill effect, $m(\{i,j\})$ the pairwise interaction (positive = synergy, negative = interference), and so on. The scientific claims we want to test:
-
-- **H1 (interaction magnitude).** Pairwise interactions are small relative to main effects: the random-effects standard deviation $\tau$ of $m(\{i,j\})$ is below an equivalence bound.
-- **H2 (submodularity sign).** $f$ is submodular on average — $\mathbb{E}[m(\{i,j\})] \le 0$, i.e. skills show diminishing returns (the assumption that justifies greedy selection).
-- **H3 (predictability).** The sign and size of $m(\{i,j\})$ are predicted by *text-level* features of the two skill documents (directive conflict, semantic redundancy, combined length) — not by their identities.
-
-And one methodological claim that gates all of the above:
-
-- **H0 (semantic vs. length).** Real skills beat *length- and structure-matched generic placebos*, and **inverted skills** (directives flipped, same length) move both behavior and success in the opposite direction. If H0 fails, H1–H3 are about prompt length, not about skills, and we say so.
-
-See [HYPOTHESES.md](HYPOTHESES.md) for predictions, falsification criteria and current status of each.
-
-## 3. Design in one paragraph
-
-A $2^k$ full factorial over $k$ factors, where factors are **6 real pstack skills + 2 length-matched placebos**, crossed with all task instances (tasks are complete blocks). Every cell is one condition $S$; every task is attempted under every condition. Primary analysis is a linear probability model with task fixed effects and task-clustered standard errors; interactions are the coefficients of interest. A separate **control ladder** (L0 none → L1 off-topic filler → L2 generic advice → L3 real skill → L4 inverted skill → L5 token-shuffled skill) decomposes any measured effect into length, instruction-genre, and semantics. Deterministic verifiers decide success (unit tests), and **behavioral probes** on the trajectory separate "the model ignored the skill" from "the model followed the skill and it did not help".
-
-## 4. Infrastructure (verified 2026-12-07)
-
-| Item | Value |
+| | |
 |---|---|
-| Compute | 2× NVIDIA RTX 3090 (24 GB), 64 cores, 125 GB RAM, Ubuntu, driver 550.120 / CUDA 12.4 |
-| Access | `ssh jiajian@10.147.20.54` (passwordless), remote work dir `~/research` |
-| Serving | vLLM 0.8.5, OpenAI-compatible API, tensor-parallel = 2 |
-| Primary model | `Qwen/Qwen3-30B-A3B-GPTQ-Int4` (MoE, 3B active — the only way 12.8k rollouts are affordable) |
-| Secondary model | `Qwen/Qwen3-8B` (capability axis) |
-| Network | HuggingFace blocked from the server; **ModelScope works** (all model/data pulls go through it) |
-| Task suite | Python only — the server has `python3` + `g++` and **no docker**; polyglot python practice set (34 tasks), expansion planned |
-| Budget | shared server; no paid APIs; runs are `nohup`-detached with resumable JSONL logs |
+| **Confirmatory hypothesis** | the pooled average marginal effect of adding one of four skill documents differs from zero, with a pre-registered TOST equivalence margin of ±5 pp |
+| **Design** | 2⁴ full factorial, tasks as complete blocks, 3 seeds per cell, 25 test tasks / 8 dev tasks, test split frozen by hash before any outcome was read |
+| **Estimator** | per-task contrast $D_t=\sum_c a_c\bar y_{tc}$ with $a_c=(k_c-2)/16$, then a $t_{24}$ interval; $\sum a_c^2=1/16$ |
+| **Exploratory** | per-document effects, the length-matched placebo and inverted-direction arms, the dose–response in $k$, pairwise interactions, and the correlation structure |
+| **Deferred, not spent** | interaction magnitude, submodularity, and text-predictability: at 25 tasks the pair-level intervals are ≈±12 pp, so a verdict on any of them would be uninformative |
 
-## 5. Repository map
+## 3. Where the honest limits are
 
-```
-LITERATURE.md      related work and the gap, with links
-HYPOTHESES.md      H0–H3, predictions, falsification criteria, status
-EXPERIMENTS.md     experiment specs and run records
-RESULTS.md         results + statistics (empty until there are results)
-THEORY.md          formal model, propositions, proofs
-FAILURES.md        negative results and dead ends
-ROADMAP.md         ordered next steps
-RESEARCH_LOG.md    dated log of what was done and verified
-PREREGISTRATION.md frozen hypotheses/analysis plan (before touching test set)
-src/skcompose/     harness: tasks, skills, agent loop, sandbox, runner, analysis
-data/corpus/       vendored skill texts (pinned commit) + controls
-data/external/     task suites (git submodules / pinned clones)
-results/           raw rollouts (JSONL), not source
-```
+- One model (Qwen3-14B-AWQ, thinking disabled), one harness, one task family and **four** documents. The documents are fixed effects; inference covers sampling of **tasks**, not of **skills**. Nothing here licenses "pstack helps" or "pstack does not help".
+- **52 % of the test split was unsolvable by the instrument.** That is the single largest limitation and also a finding: see [RESULTS.md §3](RESULTS.md).
+- Every exploratory number carries its status. The per-document spread (−2.7 to +5.7 pp) is **not** evidence of document differences: the selection-free omnibus test gives $p=0.12$.
+- Four deviations are disclosed in the [preregistration](PREREGISTRATION.md), including one timing violation (D5) and a mid-run concurrency change (D7), each with what was and was not inspected.
 
-## 6. Reproduce
+## 4. What is in this repository
+
+| Path | What |
+|---|---|
+| [RESULTS.md](RESULTS.md) | the results, with every number traceable to the archived logs |
+| [PAPER.md](PAPER.md) | paper draft; methods and results written, abstract current |
+| [PREREGISTRATION.md](PREREGISTRATION.md) | frozen at commit `c5580eb`, with the deviations log and Appendix B (the estimator) |
+| [THEORY.md](THEORY.md) | the formal object: Möbius decomposition, submodularity, the load/dilution model |
+| [HYPOTHESES.md](HYPOTHESES.md) | hypotheses and what happened to each |
+| [LITERATURE.md](LITERATURE.md) | the three anchor papers and the gap |
+| [EXPERIMENTS.md](EXPERIMENTS.md) | every run, with configs and run ids |
+| [FAILURES.md](FAILURES.md) | three serving failure modes, four protocol failure modes, and the mistakes that were mine |
+| [REPRODUCE.md](REPRODUCE.md) | exact commands, version pins, and six environment traps |
+| [ROADMAP.md](ROADMAP.md) | what the result changes about what to do next |
+| [RESEARCH_LOG.md](RESEARCH_LOG.md) | dated log of what was done and verified |
+| `src/skcompose/` | the harness, runner and analysis, 121 tests |
+| `results/main/`, `results/exploratory/` | **all 1,800 raw rollouts** |
+| `data/corpus/pstack/` | the real skill documents plus the hand-written length-matched controls |
+
+## 5. Reproduce
 
 ```bash
-# local (analysis only)
-python -m skcompose.analysis.report results/run-*.jsonl
+python -m pytest -q                      # 121 tests, no GPU needed
 
-# server (serving + rollouts)
-ssh jiajian@10.147.20.54
-~/research/start_server.sh          # vLLM, TP=2, port 8000
-python -m skcompose.runner --config configs/stage1_factorial.yaml
+# regenerate every published number from the archived logs
+python -m skcompose.analysis.report \
+  --results results/main/shard0.jsonl --results results/main/shard1.jsonl \
+  --factors prove,root,subtract,tester \
+  --tasks results/test_tasks.txt --cells 16 --seeds 3
 ```
 
-## 7. Integrity rules
+This was verified to reproduce the results **on a machine that did not produce the data**. Full setup, serving and run instructions are in [REPRODUCE.md](REPRODUCE.md).
 
-- Nothing is reported as a finding until it is in `RESULTS.md` with n, an effect size, a CI and the run id that produced it.
-- Every claim is tagged `[PROVEN]`, `[MEASURED]`, `[OBSERVED]` (preliminary), `[CONJECTURE]`, or `[SPECULATION]`.
-- Failed experiments go to `FAILURES.md`, not to `/dev/null`.
-- The test split is created once, frozen, and not touched until the analysis plan is preregistered.
-- No numbers are ever typed by hand into a document; they are generated from `results/` by `src/skcompose/analysis/report.py`.
+## 6. Integrity rules this project actually followed
+
+- The estimator, weights, margin and analysis code were committed **before** any test-split outcome was read (`25c0dd8`, an ancestor of the freeze commit).
+- The analysis driver **refuses** to analyse an incomplete or duplicated grid rather than estimating on it.
+- Two claims were **withdrawn after checks written to test them**: a per-skill heterogeneity story killed by a selection-free omnibus test, and a factual misreading of a confidence interval.
+- Three gate runs and both halves of the instrument gate are reported, including the one that sat at the lower bound.
+- No number in the documents was typed by hand; a regression test asserts the prompt preamble contains no strategy advice, because strategy is the treatment.
