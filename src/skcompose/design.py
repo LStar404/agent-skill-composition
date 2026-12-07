@@ -15,6 +15,16 @@ Research rationale for factorial designs:
   which means that any task-level variance (a hard instance, an unlucky
   initial state) affects all conditions equally and does not bias the
   comparison.
+
+Per-condition control layers:
+- A custom design may carry a top-level ``condition_layers`` mapping
+  ``{condition_name: layer}``. It sets ``Condition.layer`` for the named
+  conditions; every other condition stays at ``"real"``. This lets one run
+  hold real-document cells and length-matched-control cells side by side,
+  so a content-vs-control contrast is measured inside a single run instead
+  of across runs whose no-document baselines can differ by several points.
+- Unknown condition names and unknown layer names are hard errors: a typo
+  would otherwise silently turn an intended control cell into a real cell.
 """
 
 from __future__ import annotations
@@ -26,10 +36,19 @@ from typing import Any
 
 import yaml
 
-from .skills import count_tokens
+from .skills import count_tokens  # noqa: F401  (re-exported for callers)
 from .types import Condition, Skill, Task
 
 logger = logging.getLogger(__name__)
+
+#: Layers a condition may be assigned via ``condition_layers``.
+ALLOWED_LAYERS: frozenset[str] = frozenset({"real", "generic", "inverted", "filler", "shuffled"})
+
+
+def _set_layer(condition: Condition, layer: str) -> Condition:
+    """Set ``condition.layer`` explicitly (works whether or not the field has a default)."""
+    setattr(condition, "layer", layer)
+    return condition
 
 
 @dataclass
@@ -58,6 +77,7 @@ def full_factorial(
     The skill_ids tuple holds the ids whose bit is 1, sorted alphabetically
     for determinism. The `factors` dict maps factor names to boolean values.
     The `injected_tokens` field sums the token counts of the included skills.
+    Every generated condition has ``layer="real"``.
 
     Why deterministic order matters: a dropped run resumes by skipping
     already-completed triples. If the condition order varied between loads,
@@ -73,11 +93,14 @@ def full_factorial(
         tokens_sum = sum(registry[f.skill_id].tokens for f in active)
         name = f"c{mask:0{n}b}"
         conditions.append(
-            Condition(
-                name=name,
-                skill_ids=skill_ids,
-                factors=factor_dict,
-                injected_tokens=tokens_sum,
+            _set_layer(
+                Condition(
+                    name=name,
+                    skill_ids=skill_ids,
+                    factors=factor_dict,
+                    injected_tokens=tokens_sum,
+                ),
+                "real",
             )
         )
     logger.info("generated %d full-factorial conditions for %d factors", len(conditions), n)
@@ -92,15 +115,19 @@ def single_skill_conditions(
     This is the ablation design: each skill is tested alone, with no other
     skills present, so its standalone effect can be measured without
     confounding from interactions. The empty condition (name 'c_empty') is
-    the shared baseline for all single-skill conditions.
+    the shared baseline for all single-skill conditions. Every generated
+    condition has ``layer="real"``.
     """
     n = len(factors)
     conditions: list[Condition] = []
     # Empty condition (baseline)
     empty_factors = {f.name: False for f in factors}
     conditions.append(
-        Condition(
-            name="c_empty", skill_ids=(), factors=empty_factors, injected_tokens=0
+        _set_layer(
+            Condition(
+                name="c_empty", skill_ids=(), factors=empty_factors, injected_tokens=0
+            ),
+            "real",
         )
     )
     # One condition per factor
@@ -110,26 +137,61 @@ def single_skill_conditions(
         tokens = registry[factor.skill_id].tokens
         name = f"c_{factor.name}"
         conditions.append(
-            Condition(
-                name=name,
-                skill_ids=skill_ids,
-                factors=factor_dict,
-                injected_tokens=tokens,
+            _set_layer(
+                Condition(
+                    name=name,
+                    skill_ids=skill_ids,
+                    factors=factor_dict,
+                    injected_tokens=tokens,
+                ),
+                "real",
             )
         )
     logger.info("generated %d single-skill ablation conditions for %d factors", len(conditions), n)
     return conditions
 
 
+def _apply_condition_layers(
+    conditions: list[Condition], raw: Any, source: Path
+) -> None:
+    """Validate a ``condition_layers`` mapping and apply it to `conditions` in place."""
+    if not isinstance(raw, dict):
+        raise ValueError(
+            f"'condition_layers' in {source} must be a mapping of condition name -> layer"
+        )
+    by_name = {c.name: c for c in conditions}
+    allowed = sorted(ALLOWED_LAYERS)
+    for raw_name, raw_layer in raw.items():
+        name = str(raw_name)
+        layer = str(raw_layer)
+        if name not in by_name:
+            raise ValueError(
+                f"'condition_layers' in {source} names unknown condition {name!r}; "
+                f"known conditions: {sorted(by_name)}"
+            )
+        if layer not in ALLOWED_LAYERS:
+            raise ValueError(
+                f"'condition_layers' in {source} assigns unknown layer {layer!r} to "
+                f"condition {name!r}; allowed layers: {allowed}"
+            )
+        _set_layer(by_name[name], layer)
+
+
 def load_design(path: str) -> tuple[list[FactorSpec], list[Condition] | None]:
-    """Load a design YAML file with `factors` and optional `conditions`.
+    """Load a design YAML file with `factors`, optional `conditions` and `condition_layers`.
 
     The file must contain a `factors` key with a list of {name, skill_id,
     kind} mappings. If a `conditions` key is present, it must be a list of
     {name, skill_ids} mappings, and those conditions are returned verbatim
     (factors dict and injected_tokens are left empty for custom designs).
     If `conditions` is absent, return None so the caller can generate the
-    factorial or ablation grid.
+    factorial or ablation grid (every generated condition is ``"real"``).
+
+    An optional top-level `condition_layers` mapping ``{condition_name:
+    layer}`` sets ``Condition.layer`` for the named custom conditions; all
+    others stay ``"real"``. An unknown condition name or a layer outside
+    ``ALLOWED_LAYERS`` raises ``ValueError``. `condition_layers` requires an
+    explicit `conditions` list (generated names cannot be validated here).
 
     Why custom conditions are supported: some experiments test specific
     hypotheses that do not require the full factorial. A custom design can
@@ -159,22 +221,37 @@ def load_design(path: str) -> tuple[list[FactorSpec], list[Condition] | None]:
     ]
 
     custom = data.get("conditions")
+    condition_layers = data.get("condition_layers")
     if custom is None:
+        if condition_layers:
+            raise ValueError(
+                f"'condition_layers' in {p} requires an explicit 'conditions' list; "
+                f"generated factorial/ablation grids always run every condition at 'real'"
+            )
         logger.info("loaded %d factors from %s, no custom conditions", len(factors), p)
         return factors, None
 
     if not isinstance(custom, list):
         raise ValueError(f"'conditions' in {p} must be a list")
     conditions = [
-        Condition(
-            name=str(c["name"]),
-            skill_ids=tuple(str(sid) for sid in c["skill_ids"]),
-            factors={},
-            injected_tokens=0,
+        _set_layer(
+            Condition(
+                name=str(c["name"]),
+                skill_ids=tuple(str(sid) for sid in (c.get("skill_ids") or [])),
+                factors={},
+                injected_tokens=0,
+            ),
+            "real",
         )
         for c in custom
     ]
-    logger.info("loaded %d factors and %d custom conditions from %s", len(factors), len(conditions), p)
+    if condition_layers is not None:
+        _apply_condition_layers(conditions, condition_layers, p)
+    non_real = sorted(c.name for c in conditions if getattr(c, "layer", "real") != "real")
+    logger.info(
+        "loaded %d factors and %d custom conditions from %s (%d at a non-real layer: %s)",
+        len(factors), len(conditions), p, len(non_real), non_real,
+    )
     return factors, conditions
 
 

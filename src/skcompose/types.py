@@ -81,6 +81,13 @@ class Condition:
     skill_ids: tuple[str, ...]
     factors: dict[str, bool]
     injected_tokens: int
+    # Which row of the control ladder this condition's ACTIVE factors inject.
+    # Defaults to "real" so every pre-existing Condition(...) call site keeps
+    # working. It exists so one run can hold a real-document cell and its
+    # length-matched control cell together: a content-vs-control contrast must
+    # be measured inside one run, because the no-document baseline was measured
+    # to differ by 5-8 pp between separate runs (Study 1, RESULTS.md §7).
+    layer: str = "real"
 
 
 @dataclass

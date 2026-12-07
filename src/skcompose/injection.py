@@ -2,14 +2,19 @@
 
 The control ladder (real / filler / generic / inverted / shuffled) exists
 to tell apart what a skill's *content* contributes from what merely
-occupying the same slot in the prompt, in the same shape, contributes. For
-that comparison to mean anything, a whole run must be executed at one
-layer: one row of the ladder. If different factors within the same run
-were each left at their own ``FactorSpec.kind``, the run would mix rows of
-the ladder and the comparison across conditions would no longer isolate
-anything. So the run's ``--layer`` always wins over a factor's own kind,
-except at the "real" layer, where there is nothing to override and each
-factor's own kind (almost always "real") decides.
+occupying the same slot in the prompt, in the same shape, contributes.
+
+What must share a layer is the *contrast*, not the run. Within one
+condition every active factor sits on the same row of the ladder (the
+condition's layer wins over each factor's own ``FactorSpec.kind``, except
+at "real", where each factor's own kind decides), so a cell never mixes
+rows. A run, however, may hold conditions at *different* layers -- and
+should, when the goal is a content-vs-control contrast: placing a
+real-document cell and its length-matched-control cell in the same run
+measures the contrast against one shared baseline. Computing that contrast
+across separate runs confounds document content with run-to-run drift
+(Study 1: the no-document baseline differed by 5-8 pp between the
+``--layer real`` and ``--layer generic`` runs).
 
 A requested control document that is missing from the corpus must never
 silently turn into *no* injection -- that would collapse a control
@@ -34,14 +39,14 @@ logger = logging.getLogger(__name__)
 def resolve_kind(spec_kind: str, layer: str) -> str:
     """Resolve which document variant to inject for one factor.
 
-    The layer wins whenever it is not "real": a run executed at e.g.
+    The layer wins whenever it is not "real": a condition executed at e.g.
     layer="generic" must inject the generic control for *every* active
     factor, regardless of what each factor's own ``kind`` says, so that
-    every active factor in the run sits on the same row of the control
-    ladder and the comparison between conditions stays clean. Only at
-    layer="real" -- where there is no override in play -- does the
-    factor's own kind decide (this lets a design still mark one factor as
-    e.g. "inverted" by default while everything else is real).
+    every active factor in that condition sits on the same row of the
+    control ladder. Only at layer="real" -- where there is no override in
+    play -- does the factor's own kind decide (this lets a design still
+    mark one factor as e.g. "inverted" by default while everything else is
+    real).
     """
     if layer != "real":
         return layer

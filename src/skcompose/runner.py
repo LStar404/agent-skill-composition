@@ -15,6 +15,17 @@ Research constraints this runner enforces:
   reads ``done_keys()`` and then writes the remaining rows; two concurrent
   runners would both see the same gaps and both fill them (observed: 47
   rows where 32 were expected). ``RunLock`` enforces that.
+
+Layer precedence (per-condition control layers):
+- Each condition carries ``Condition.layer`` (default ``"real"``, set from a
+  design's ``condition_layers``). The CLI ``--layer`` is a run-wide override.
+- ``--layer real`` (the default): each condition's own layer decides.
+- ``--layer X`` with X != "real": X wins for every condition whose own layer
+  is "real" or X.
+- Both non-"real" and different: the run is refused -- the two requests
+  contradict each other and silently picking one would mislabel cells.
+- The resolved layer is what is injected, what the token cost is computed
+  from, and what is recorded on each logged rollout (``Rollout.layer``).
 """
 
 from __future__ import annotations
@@ -43,6 +54,42 @@ from .types import Condition, Rollout, Task
 logger = logging.getLogger(__name__)
 
 LOCK_NAME = ".lock"
+
+
+def condition_layer(condition: Condition) -> str:
+    """Return the condition's own layer (``"real"`` when unset)."""
+    return getattr(condition, "layer", "real") or "real"
+
+
+def resolve_condition_layer(
+    cli_layer: str, cond_layer: str, condition_name: str | None = None
+) -> str:
+    """Resolve the effective layer for one condition.
+
+    - ``cli_layer == "real"``: the condition's own layer wins.
+    - ``cond_layer == "real"`` or equal to ``cli_layer``: ``cli_layer`` wins.
+    - both non-"real" and different: raise ``ValueError`` naming both.
+    """
+    cli_layer = cli_layer or "real"
+    cond_layer = cond_layer or "real"
+    if cli_layer == "real":
+        return cond_layer
+    if cond_layer == "real" or cond_layer == cli_layer:
+        return cli_layer
+    where = f"condition {condition_name!r}" if condition_name else "condition"
+    raise ValueError(
+        f"refusing to run: --layer={cli_layer!r} conflicts with {where}'s per-condition "
+        f"layer {cond_layer!r} (from condition_layers). Use --layer real to honour the "
+        f"per-condition layers, or remove the conflicting condition_layers entry."
+    )
+
+
+def resolve_effective_layers(conditions: list[Condition], cli_layer: str) -> dict[str, str]:
+    """Map each condition name to its effective layer; raises on any conflict."""
+    return {
+        c.name: resolve_condition_layer(cli_layer, condition_layer(c), c.name)
+        for c in conditions
+    }
 
 
 class RunLock:
@@ -195,10 +242,15 @@ class ExperimentRunner:
         workers: int = 4,
         limit: int | None = None,
         progress_every: int = 25,
+        layer_fn: Callable[[Condition], str] | None = None,
     ) -> dict[str, Any]:
         """Execute the grid, skipping completed triples, writing results as they finish.
 
         Returns a summary dict with keys: ran, skipped, errors, successes, wallclock_s.
+
+        `layer` is recorded on every rollout unless `layer_fn` is given, in
+        which case `layer_fn(condition)` (the per-condition effective layer)
+        is recorded instead.
 
         Why results are written as they complete: a crash mid-run loses at
         most the in-flight rollouts. If results were written only at the
@@ -227,7 +279,7 @@ class ExperimentRunner:
             }
         try:
             return self._run_grid_locked(
-                grid, registry, injection_fn, layer, workers, limit, progress_every
+                grid, registry, injection_fn, layer, workers, limit, progress_every, layer_fn
             )
         finally:
             lock.release()
@@ -241,6 +293,7 @@ class ExperimentRunner:
         workers: int,
         limit: int | None,
         progress_every: int,
+        layer_fn: Callable[[Condition], str] | None = None,
     ) -> dict[str, Any]:
         t0 = time.monotonic()
         done = self.done_keys()
@@ -280,6 +333,7 @@ class ExperimentRunner:
         def _run_one(item: tuple[Task, Condition, int]) -> Rollout:
             task, condition, seed = item
             injection = injection_fn(condition)
+            rollout_layer = layer_fn(condition) if layer_fn is not None else layer
             return runner.run(
                 task=task,
                 condition=condition,
@@ -288,7 +342,7 @@ class ExperimentRunner:
                 run_id=self.run_id,
                 injection=injection,
                 trajectory_dir=str(self.paths.trajectories),
-                layer=layer,
+                layer=rollout_layer,
             )
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
@@ -351,7 +405,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="use MockLLM instead of a real model"
     )
-    parser.add_argument("--layer", default="real", help="layer name passed to injection_fn")
+    parser.add_argument(
+        "--layer",
+        default="real",
+        help=(
+            "run-wide layer override. 'real' (default) honours each condition's own "
+            "layer (design condition_layers); any other value applies to every "
+            "condition whose own layer is 'real' or the same value; a condition with "
+            "a different non-real layer makes the run refuse to start"
+        ),
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(
@@ -384,18 +447,36 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 raise ValueError(f"unknown design_type: {design_type}")
 
-        # Report the resolved layer and how many factors have no matching
-        # control document at that layer, so a mis-specified --layer (e.g. a
-        # typo'd control kind, or a layer requested for a corpus that was
-        # never given that control) cannot silently produce a real-skills
-        # run while claiming to be a placebo run.
+        # Resolve each condition's effective layer (CLI --layer vs the
+        # condition's own layer). A contradiction refuses the run here,
+        # before anything is written.
+        effective_layers = resolve_effective_layers(conditions, args.layer)
+
+        def layer_for(condition: Condition) -> str:
+            return effective_layers[condition.name]
+
+        non_real = sorted(
+            (name, layer) for name, layer in effective_layers.items() if layer != "real"
+        )
+        logger.info(
+            "--layer=%s; %d/%d condition(s) run at a non-real layer",
+            args.layer, len(non_real), len(conditions),
+        )
+        for name, layer in non_real:
+            logger.info("condition %s: effective layer=%s", name, layer)
+
+        # Report layers that the corpus does not provide at all, and -- per
+        # condition -- active factors with no control document at that
+        # condition's effective layer, so a mis-specified layer cannot
+        # silently produce real-skill cells while claiming to be controls.
         available = available_layers(control_registry)
-        if args.layer not in available:
-            logger.warning(
-                "layer=%s is not among the available layers %s derived from the corpus; "
-                "every factor will fall back to its real skill text",
-                args.layer, available,
-            )
+        for layer in sorted(set(effective_layers.values())):
+            if layer not in available:
+                logger.warning(
+                    "layer=%s is not among the available layers %s derived from the corpus; "
+                    "every factor at this layer will fall back to its real skill text",
+                    layer, available,
+                )
         fallback_factor_names = sorted(
             {
                 factor.name
@@ -406,21 +487,36 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         logger.info(
-            "layer=%s resolved (available layers: %s); %d/%d factor(s) have no matching "
-            "control document and will fall back to the real skill text: %s",
+            "CLI layer=%s resolved (available layers: %s); %d/%d factor(s) have no matching "
+            "control document at that layer and would fall back to the real skill text: %s",
             args.layer, available, len(fallback_factor_names), len(factors), fallback_factor_names,
         )
+        for condition in sorted(conditions, key=lambda c: c.name):
+            layer = effective_layers[condition.name]
+            missing = sorted(
+                f"{factor.name}({resolve_kind(factor.kind, layer)})"
+                for factor in factors
+                if factor.skill_id in condition.skill_ids
+                and resolve_kind(factor.kind, layer) != "real"
+                and resolve_kind(factor.kind, layer)
+                not in control_registry.get(factor.skill_id, {})
+            )
+            if missing:
+                logger.warning(
+                    "condition %s (effective layer=%s): no control document for active "
+                    "factor(s) %s; these will inject the REAL skill text",
+                    condition.name, layer, missing,
+                )
 
         # `condition.injected_tokens` as produced by full_factorial /
         # single_skill_conditions / load_design is computed from the *real*
-        # skills. For any layer other than "real" that misreports the cost
-        # axis the analysis depends on, so recompute it here from the text
-        # actually injected at the chosen layer -- the cost axis must track
-        # what was actually injected, not what the real skill would have
-        # cost.
+        # skills. Recompute it from the text actually injected at each
+        # condition's effective layer -- the cost axis must track what was
+        # actually injected, not what the real skill would have cost.
         for condition in conditions:
             _, resolved_tokens = build_injection_for_condition(
-                condition, factors, skill_registry, control_registry, layer=args.layer
+                condition, factors, skill_registry, control_registry,
+                layer=layer_for(condition),
             )
             condition.injected_tokens = resolved_tokens
 
@@ -455,16 +551,16 @@ def main(argv: list[str] | None = None) -> int:
             model_name = model
 
         def injection_fn(condition: Condition) -> str:
-            """Inject the variant selected for the run's layer.
+            """Inject the variant selected for the condition's effective layer.
 
             Delegates to `build_injection_for_condition`, which resolves
-            each active factor's control kind against `args.layer` and
-            falls back (with a warning) to the real skill text when the
-            requested control is missing, so the control ladder (H0
-            placebo design) is actually runnable via `--layer`.
+            each active factor's control kind against the condition's
+            effective layer and falls back (with a warning) to the real
+            skill text when the requested control is missing.
             """
             text, _ = build_injection_for_condition(
-                condition, factors, skill_registry, control_registry, layer=args.layer
+                condition, factors, skill_registry, control_registry,
+                layer=layer_for(condition),
             )
             return text
 
@@ -482,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
             layer=args.layer,
             workers=args.workers,
             limit=args.limit,
+            layer_fn=layer_for,
         )
         print(json.dumps(summary, indent=2))
         if summary.get("lock_held"):
