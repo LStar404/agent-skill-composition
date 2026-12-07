@@ -23,7 +23,7 @@ class AgentConfig:
     max_turns: int = 20
     bash_timeout: int = 60
     max_observation_chars: int = 3000
-    max_completion_tokens: int = 1024
+    max_completion_tokens: int = 4096
     temperature: float = 0.7
     token_cap: int = 200000
     verify_timeout: int = 120
