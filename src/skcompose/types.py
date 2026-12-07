@@ -1,0 +1,108 @@
+"""Core record types for the skill-composition experiments.
+
+These are plain dataclasses on purpose. Every attempt is written to JSONL
+and analysed later, possibly with other tools. A flat, explicit schema keeps
+the logs easy to read, easy to diff and stable across harness versions.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass
+class Task:
+    """One exercise the agent must solve.
+
+    `files` holds what the agent sees: the stub and the tests. `gold_files`
+    holds the reference solution. The two are kept apart so the gold code
+    can never leak into an agent's workspace. It is used only to check that
+    the verifier itself works.
+    """
+
+    id: str
+    source: str
+    statement: str
+    files: dict[str, str]
+    test_path: str
+    solution_path: str
+    gold_files: dict[str, str]
+    tokens_estimate: int
+    invalid: bool = False
+
+
+@dataclass
+class Skill:
+    """One injectable skill document.
+
+    `structure` records countable features (headings, code blocks, steps and
+    so on). `kind` labels the document type. Both are recorded so effects can
+    later be tied to document properties, not just to document identity.
+    """
+
+    id: str
+    name: str
+    description: str
+    body: str
+    text: str
+    tokens: int
+    structure: dict[str, int]
+    kind: str
+
+
+@dataclass
+class Condition:
+    """One experimental arm: the set of skills injected together.
+
+    `factors` gives the boolean design matrix row, which supports factorial
+    analysis. `injected_tokens` is kept so a skill's content effect can be
+    separated from the effect of simply adding prompt length.
+    """
+
+    name: str
+    skill_ids: tuple[str, ...]
+    factors: dict[str, bool]
+    injected_tokens: int
+
+
+@dataclass
+class Rollout:
+    """One logged attempt: one task, under one condition, with one seed.
+
+    This is the unit of statistical analysis. It holds everything needed to
+    reproduce or audit the attempt, including the model, seed, cost, the
+    reason it stopped, and a pointer to the full trajectory.
+    """
+
+    run_id: str
+    task_id: str
+    condition: str
+    seed: int
+    model: str
+    success: bool
+    turns: int
+    prompt_tokens: int
+    completion_tokens: int
+    wallclock_s: float
+    probes: dict = field(default_factory=dict)
+    error: str | None = None
+    trajectory_path: str = ""
+    stopped_reason: str = ""
+
+    def to_json(self) -> str:
+        """Serialise to one JSONL line. Key order is fixed so logs are diffable."""
+        return json.dumps(dataclasses.asdict(self), ensure_ascii=False, sort_keys=True)
+
+    @classmethod
+    def from_json(cls, s: str) -> "Rollout":
+        """Parse a JSONL line, ignoring unknown keys.
+
+        Unknown keys are dropped so logs written by newer harness versions
+        can still be loaded for pooled analysis.
+        """
+        data: dict[str, Any] = json.loads(s)
+        known = {f.name for f in dataclasses.fields(cls)}
+        return cls(**{k: v for k, v in data.items() if k in known})

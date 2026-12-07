@@ -1,0 +1,10 @@
+data/external/
+results/run-*
+*.log
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+pstack.tar.gz
+pstack_repo/
+data/models/
