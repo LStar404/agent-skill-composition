@@ -229,3 +229,33 @@ So the pooled estimate is **more precise than independence would predict, becaus
 **What this is not.** It is not a non-zero interaction in the mean: the `subtract` × `tester` interaction contrast is −5.33 pp anchored (se 3.15) and −1.33 pp averaged over contexts (se 4.10, p = 0.75). A *task-specific* opposing pattern can produce a strong negative correlation with no mean-level interaction at all, and that is what the data show. The pair was selected after seeing the correlation matrix, so it is exploratory; and with 25 tasks $r$ is estimated with a null range of roughly ±0.65, so even −0.86 would not have been detectable at half that magnitude.
 
 **Also reported:** the across-task SD of each per-document contrast exceeds its binomial-noise expectation by a factor of 1.30 (`prove`), **1.71** (`root`), 1.34 (`subtract`) and 1.34 (`tester`). The excess suggests real task-to-task variation in at least `root`'s effect, but the expectation uses $ar p(1-ar p)$ which bounds the cell variance from above, so the ratios are conservative and are not evidence on their own.
+
+## 10. Do the documents change behaviour, even when they do not change outcomes? (`EXPLORATORY`)
+
+Every rollout records behavioural probes, so the design can separate "the model ignored the document" from "the model followed it and it did not help". This was the reason the probes existed and it is the analysis that explains the null.
+
+**The behaviours the documents prescribe are largely already at ceiling, or never occur.**
+
+| probe | mean over 1,200 rollouts | factorial contrast | 90 % CI | verdict |
+|---|---|---|---|---|
+| `ran_tests_before_submit` (binary) | **0.954** | +0.17 pp | [−0.63, +0.96] | **no headroom** — 95 % already do it |
+| `edited_test_file` (binary) | 0.003 | +0.17 pp | [−0.03, +0.36] | floor — almost nobody tampers with tests |
+| `made_plan` (binary) | **0.000** | 0.00 | — | **never fires**: in non-thinking mode the model does not plan before acting |
+| `n_actions` (count) | 14.54 | −0.014 actions | [−0.13, +0.10] | no effect |
+| `n_bash_errors` (count) | 7.98 | −0.010 errors | [−0.18, +0.16] | no effect |
+| **`read_files_before_edit`** (count) | **1.775** | **+0.146 reads** | **[+0.039, +0.253], p = 0.0023** | **the documents do change this** |
+
+**One behaviour has headroom and it moves.** The number of read/inspect commands issued *before* the first edit to the solution file rises by **+0.146 reads** under the factorial contrast (90 % CI [+0.039, +0.253]; seed-level p = 0.0023, which survives Bonferroni over the eight probes ≈ 0.018). Per document:
+
+| document | per-document effect on reads-before-edit | 90 % CI |
+|---|---|---|
+| `root` — *fix root causes: reproduce first, ask why, instrument and read the actual state* | **+0.267 reads** | **[+0.064, +0.470]** |
+| `prove` — *verify against the real artifact* | +0.167 | [−0.020, +0.353] |
+| `subtract` — *remove before adding* | +0.163 | [−0.021, +0.347] |
+| `tester` — *test behaviour, not implementation* | −0.013 | [−0.241, +0.215] |
+
+**This is construct validity, not noise.** The document that prescribes *diagnose before you patch* is exactly the one whose presence measurably increases reading before editing, and the one that is about how to *write* tests (`tester`) has no effect on how much the agent reads. The probe detects the right behaviour responding to the right document.
+
+**And it explains the null.** The two behaviours most likely to raise a pass rate — running the tests (95.4 % already) and planning first (never happens) — have no headroom or no traction. The one behaviour the documents can shift does not raise the pass rate, because reading the file more carefully does not make a 14B model able to solve `poker` or `sfg-parsing`. **The binding constraint is capability, not method**: the documents are followed where they can be, and following them is not enough.
+
+**Status.** These probes were pre-registered as part of the design but this analysis was not pre-registered as confirmatory; it is exploratory and multiple probes were examined. Eight probes were tested, the one reported as significant survives Bonferroni over all eight, and the ceiling results are descriptive rather than inferential.
