@@ -10,7 +10,7 @@ Prompt-only "skill" documents, `AGENTS.md`/`CLAUDE.md` context files and system-
 
 Two of the five are **harness-level**: (1) the *completion gate* — runs that never reach a graded answer are scored as failures, so a lift in mean reward can come from finishing more often rather than answering better; and (5) *headroom* — a task that cannot move contributes a contrast of exactly zero, diluting any effect by the responsive fraction. Two are **design-level**: (2) *reference-cell displacement* in task-blocked factorial ablations, where a single displaced all-off cell shifts every effect by $\delta(-1)^{|S|}/2^{k-1}$ and manufactures a coherent pattern of main effects, interactions and dose curvature; and (3) *seed-replay non-independence*, where reusing a seed index reproduces 92.6 % of individual outcomes, so a same-index "replication" is not one. One is **benchmark-level**: (4) *pool defects* — exercises that award a pass to an untouched stub, or whose own reference solution fails its own tests.
 
-We measure prevalence on public data rather than asserting it. Reanalysing the **9,420 released SkillsBench trials**, the completion gate accounts for **0.4 %** of their published **+17.32 pp** lift while answering accounts for **99.3 %**: their result is clean, because their harness completes **83.5 %** of trials. In our own pre-registered factorial the gate is instead dominant — **80.8 %** of 1,200 rollouts never submitted, and all 970 non-submissions are turn-cap kills — and there the estimated per-document effect is **+1.17 pp** (90 % CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5 pp margin. Across **211 verified Exercism exercises**, **7 (3.3 %)** carry a pool defect.
+We measure prevalence on public data rather than asserting it. Reanalysing the **9,420 released SkillsBench trials**, the completion gate accounts for **0.4 %** of their published **+17.32 pp** lift, the interaction for 0.3 %, and answering for **99.3 %**: their result is clean, because their harness completes **83.5 %** of trials. In our own pre-registered factorial the gate is instead dominant — **80.8 %** of 1,200 rollouts never submitted, and all 970 non-submissions are turn-cap kills — and there the estimated per-document effect is **+1.17 pp** (90 % CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5 pp margin. Across **211 verified Exercism exercises**, **7 (3.3 %)** carry a pool defect.
 
 Our own most quotable positive result, an all-four-versus-none contrast of **+8.00 pp** (p = 0.031), **failed its own pre-registered replication** (-5.33 pp on fresh seeds; +1.33 pp on independent data, p = 0.81) — hazard 2 was operating on us. We report that failure as the paper's worked example, and our detector reproduces the mechanism by simulation: with a corner drawn as ours was, the false-positive rate of that contrast is **21.3 %** rather than **7.3 %**.
 
@@ -32,7 +32,7 @@ The paper's structure is deliberately boring: for each hazard, **what it is**, *
 
 $$\mathbb{E}[\text{reward}] = \Pr(\text{complete})\cdot\mathbb{E}[\text{reward}\mid\text{complete}] + \Pr(\text{expire})\cdot\mathbb{E}[\text{reward}\mid\text{expire}],$$
 
-and with expired runs scored 0 the second term vanishes. A difference in mean reward is therefore a sum of a **gate** term (finishing more often) and an **answering** term (better when finished). Published skill lifts are usually read as the second and may be the first.
+and with expired runs scored 0 the second term vanishes — **but only if an expired run cannot pass.** In our own data it can: in the 1,199-rollout hosted factorial, **134 of 831 successes (16 %) never submitted**, and **28.6 % of non-submitting runs passed anyway**, because the verifier grades the workspace after the loop ends whether or not the agent emitted `<action>submit</action>`. The correct identity keeps the third term, and the gate is therefore a wall between a run and *stopping on its own terms*, not between a run and a graded answer. On the local 14B that term was ~1.2 % and the approximation was harmless; on a stronger model it is 28.6 %. Every number in this section that is computed from the submitted indicator alone is unaffected; the *reading* of a lift as gate-plus-answering is only valid when the third term is reported. A difference in mean reward is therefore a sum of a **gate** term (finishing more often) and an **answering** term (better when finished). Published skill lifts are usually read as the second and may be the first.
 
 **The detector** is one extra field and one identity. Log the stop reason per run; report $\Pr(\text{expire})$ per condition; decompose the lift:
 
@@ -118,8 +118,7 @@ model, clustered by task, which is not reported here.
 submission difference by termination reason: of the 35 kills, **34 are HTTP 400 "maximum context
 length" and they fall 26 in the treated arm against 9 in the control.** So at 96 turns the binding
 limit is the **context window**, not the turn budget, and the 96-turn arm partly measures whether
-the documents raise per-turn token use rather than how runs respond to a larger budget. The jump
-from -8.4 to -11.5 pp is exactly what that would produce. We therefore report the three-arm pattern
+the documents raise per-turn token use rather than how runs respond to a larger budget. About 17 extra kills across roughly 210 runs per arm is **about 8 pp of the -11.5 pp**, so a majority of that jump is mechanical rather than behavioural. The jump from -8.4 to -11.5 pp is what that would produce. We therefore report the three-arm pattern
 as **descriptive and monotone**, not as a tested dose–response, and note that the two-segment slope
 in log budget is not constant (-2.0 pp per log unit from 16 to 48 turns, -4.5 from 48 to 96).
 
@@ -331,7 +330,7 @@ Figure 2's right panel carries **two measured points and no curve**: `power_vs_c
 |---|---|---|---|
 | per-document: `prove` | +0.75 pp | [-1.30, +2.80] | 0.537 |
 | per-document: `root` | +1.08 pp | [-0.63, +2.79] | 0.289 |
-| per-document: `subtract` | +2.08 pp | **[+0.24, +3.92]** | 0.065 |
+| per-document: `subtract` | +2.08 pp | [-0.24, +4.40] (95 %) | 0.065 |
 | per-document: `tester` | +0.25 pp | [-2.08, +2.58] | 0.856 |
 | **all-on minus none** | **+6.67 pp**, 95 % CI [-6.51, +19.84] | | **0.307** |
 
