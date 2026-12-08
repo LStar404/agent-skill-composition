@@ -690,3 +690,30 @@ The full 2^4 factorial re-run on the hosted model — **same 25 frozen tasks, sa
 | **all-on minus none** | **+6.67 pp** | 95 % CI [−6.51, +19.84] | 0.307 |
 
 `[OBSERVED]` **`subtract` crosses zero in the right direction and it is not a finding.** p = 0.065 is the smallest of four per-document tests; Bonferroni for four comparisons gives **p ≈ 0.26**, and one nominal 90 % interval excluding zero out of four tests is roughly what chance produces. Recorded here rather than in the paper's positive claims, because "one of the four documents was nearly significant" is precisely the sentence this whole paper is written to make a reader distrust. The bundle estimate moves from +6.94 to **+6.67 pp** and its interval still spans zero.
+
+### Round 52 — a harness fact I had wrong: success does not require submission
+
+`[MEASURED]` Ordering the step-5 factorial's 1,199 rollouts by `(stopped_reason, success)`:
+
+| stop reason | success | n |
+|---|---|---|
+| submit | True | 697 |
+| token_cap | False | 295 |
+| token_cap | **True** | **91** |
+| turn_cap | **True** | **43** |
+| turn_cap | False | 40 |
+| submit | False | 33 |
+
+**134 of 831 successes (16 %) never submitted**, and among the 469 non-submitting rollouts **28.6 % passed anyway**. The verifier runs against the workspace after the loop ends, whether or not the agent emitted `<action>submit</action>`, so a run that writes correct code and then exhausts its budget still passes.
+
+`[OBSERVED]` **So the two-path decomposition used throughout this project is wrong, and the error is mine.** I have been writing
+
+$$\mathbb{E}[\text{reward}] = \Pr(\text{submit})\cdot\mathbb{E}[\text{reward}\mid\text{submit}] + \Pr(\text{no submit})\cdot 0,$$
+
+which is only valid if a non-submitting run cannot pass. It can, at a rate of 28.6 % on this instrument. The correct identity has a live third term:
+
+$$\mathbb{E}[\text{reward}] = \Pr(\text{submit})\cdot\mathbb{E}[\text{reward}\mid\text{submit}] + \Pr(\text{no submit})\cdot\mathbb{E}[\text{reward}\mid\text{no submit}].$$
+
+The "gate" is therefore **not a wall between a run and a graded answer**; it is a wall between a run and the *ability to stop on its own terms*. On the local 14B the second term was ~1.2 % and the approximation was harmless; on a stronger model it is 28.6 % and the approximation is not.
+
+`[OBSERVED]` What survives and what does not. Survives: submission is a real, treatment-sensitive quantity (the −6.2/−8.4/−11.5 pp pattern stands, and it is measured on the submitted indicator directly, not inferred from a decomposition). Does not survive: any claim that the gate is what stands between a run and a score, and the sentence in §2 that reads a lift as "gate term plus answering term" unless the third term is stated. The reanalysis of SkillsBench in §2 is unaffected — that one is computed on their recorded `is_timeout` flag with their own scoring, not on this approximation.
