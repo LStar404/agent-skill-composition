@@ -1037,49 +1037,64 @@ model — same 25 frozen tasks, same four documents, same 16 cells, fresh
 seed indices (200-202), three seeds per cell — on the instrument where
 the calibration showed 36 % of the suite to be informative and 59.3 %
 pooled pass, against 11 % pooled and 13 of 25 tasks dead for the local
-model. <strong>1,157 rollouts, 1 error; 24 of 25 tasks have all 16 cells
-populated; submission 0.606, success 0.683.</strong></p>
+model. <strong>1,199 rollouts, 1 error; all 25 tasks have all 16 cells
+populated; submission 0.609, success 0.692.</strong></p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
 </colgroup>
 <thead>
 <tr>
 <th>quantity</th>
 <th>estimate</th>
+<th>90 % CI</th>
 <th>p</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>per-document: <code>prove</code></td>
-<td>+0.69 pp</td>
-<td>0.583</td>
+<td>+0.75 pp</td>
+<td>[-1.30, +2.80]</td>
+<td>0.537</td>
 </tr>
 <tr>
 <td>per-document: <code>root</code></td>
-<td>+1.22 pp</td>
-<td>0.252</td>
+<td>+1.08 pp</td>
+<td>[-0.63, +2.79]</td>
+<td>0.289</td>
 </tr>
 <tr>
 <td>per-document: <code>subtract</code></td>
 <td>+2.08 pp</td>
-<td>0.076</td>
+<td><strong>[+0.24, +3.92]</strong></td>
+<td>0.065</td>
 </tr>
 <tr>
 <td>per-document: <code>tester</code></td>
-<td>+0.35 pp</td>
-<td>0.809</td>
+<td>+0.25 pp</td>
+<td>[-2.08, +2.58]</td>
+<td>0.856</td>
 </tr>
 <tr>
 <td><strong>all-on minus none</strong></td>
-<td><strong>+6.94 pp, 95 % CI [-6.81, +20.70]</strong></td>
+<td><strong>+6.67 pp</strong>, 95 % CI [-6.51, +19.84]</td>
+<td></td>
 <td><strong>0.307</strong></td>
 </tr>
 </tbody>
 </table>
+<p><strong>One document’s interval excludes zero and it is not a
+finding.</strong> <code>subtract</code> at p = 0.065 is the smallest of
+four per-document tests; a Bonferroni correction for four comparisons
+puts it at <strong>p ≈ 0.26</strong>, and a single nominal 90 % interval
+out of four is close to what chance delivers. We report the numbers and
+the correction rather than the interval alone, because “one of four
+documents was nearly significant” is exactly the sentence this paper
+exists to make a reader distrust.</p>
 <p>The local study gave +8.00 pp on the same tasks (which then failed
 replication) and +1.17 pp per document. <strong>So the null is not an
 artefact of a weak model, a dead task suite, or a starved

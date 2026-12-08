@@ -678,3 +678,15 @@ The full 2^4 factorial re-run on the hosted model — **same 25 frozen tasks, sa
 **So the null is not an artefact of a weak model, a dead task suite, or a starved harness.** The one thing that changed materially between the two studies is that the effect is now measurable at all — and it is still not distinguishable from zero.
 
 `[OBSERVED]` What this does and does not settle. It settles the objection "your null is because your model was too weak and your tasks were too dead", which was the reviewer's main doubt about the whole line. It does not settle whether these four particular documents are inert in general: a curated skill library on realistic multi-file tasks is a different intervention, and SkillsBench's audit says that one is real (+15.3 pp after grader corrections). The honest combined claim is narrow: **four short principle documents, on short verifiable exercises, do nothing measurable — and this replicates on a strong model.**
+
+`[OBSERVED]` **Correction to §21 from the completed run.** The arm finished at **1,199 rollouts, 1 error, all 25 tasks with all 16 cells populated** (the analysis above was taken at 1,157 and 24 tasks). Final numbers:
+
+| quantity | estimate | 90 % CI | p |
+|---|---|---|---|
+| `prove` | +0.75 pp | [−1.30, +2.80] | 0.537 |
+| `root` | +1.08 pp | [−0.63, +2.79] | 0.289 |
+| `subtract` | **+2.08 pp** | **[+0.24, +3.92]** | **0.065** |
+| `tester` | +0.25 pp | [−2.08, +2.58] | 0.856 |
+| **all-on minus none** | **+6.67 pp** | 95 % CI [−6.51, +19.84] | 0.307 |
+
+`[OBSERVED]` **`subtract` crosses zero in the right direction and it is not a finding.** p = 0.065 is the smallest of four per-document tests; Bonferroni for four comparisons gives **p ≈ 0.26**, and one nominal 90 % interval excluding zero out of four tests is roughly what chance produces. Recorded here rather than in the paper's positive claims, because "one of the four documents was nearly significant" is precisely the sentence this whole paper is written to make a reader distrust. The bundle estimate moves from +6.94 to **+6.67 pp** and its interval still spans zero.
