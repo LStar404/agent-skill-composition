@@ -181,3 +181,47 @@ $I=\sum_t k_t(8-k_t)/56$ is the unbiased estimate of $\sum_t p_t(1-p_t)$, i.e. t
 ## 8. Artifact
 
 `analysis/corner.py` (hazard 2 simulation and corner-free estimator), `analysis/sbaudit.py` (hazard 1 decomposition on public data), `analysis/size.py` (non-inferiority plus secondary-outcome designs), `tasks.py` + `langs.py` (hazard 4 gate), the frozen pre-registration, and 2,947 archived rollouts with per-run stop reasons, seeds and pass counts. 243 tests, no GPU required.
+
+---
+
+## 9. References, with the depth each was read to
+
+Cited work is separated by how much of it this project actually verified, because a reference used for one sentence and a reference used for a comparison deserve different confidence.
+
+**Read in full or near-full and used quantitatively**
+
+1. H. Zhang and Z. Long. *What Does Skill Lift Actually Measure? A Source-Code-Level Audit and Noise-Aware Reanalysis of SkillsBench.* arXiv:2611.33943, v2, 28 November 2026. Claims used here: SkillsBench reports **16.6 pp** mean lift from human-curated skills; grader dependencies and an operational-definition gap account for **17 %** of the summed lift (those cells average 68.4 pp), moving the mean from **17.6 to 15.3 pp**; across 83 observable tasks the gains are genuine with **30 significantly positive at 10 % FDR** and no significant loss; *"60 % of cells have zero baseline where loss is impossible"*; at most three trials per condition detect only per-task losses beyond roughly **24–30 pp**; baseline-conditioned gates gain 1.7–2.8 pp in offline replay but still gain 3.5–6.1 pp **after permuting condition labels**. Their released trial table (9,420 rows, 8,769 in the published scope) is the data reanalysed in §2. Repository: `github.com/rrrrr4788/skillsbench-lift-reanalysis` (MIT).
+2. D. McMillan. *Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables.* arXiv:2605.10039, 11 May 2026. Claims used here: a factorial study of four **structural** variables over **1,650 Claude Code CLI sessions / 16,050 function-level observations**, two TypeScript codebases, three frontier models, five tasks; **none of the four variables or three two-way interactions produces a detectable contrast** after multiple-testing correction; size and conflict nulls are affirmative (BF₁₀ 0.05–0.10), position and architecture are failures to reject; the largest effect is **within-session**, about 5.6 % lower odds of compliance per additional generated function (OR = 0.944), non-monotonic, identified during analysis rather than pre-specified. Its use of affirmative-null Bayes factors is **better than this paper's TOST** and should be adopted by work in this area.
+3. SkillsBench, as reported through (1). The benchmark's own paper was **not** read directly by this project; every SkillsBench number here is quoted from (1), and the trial-level reanalysis rests on (1)'s released table.
+4. Aider's polyglot coding benchmark: the task list and its runner script (`benchmark/benchmark.py`, which passes `--include-ignored`) were inspected directly; the task-set defect rate in §5 is measured on its task files.
+
+**Identified by search, not read; cited only as pointers, never as support**
+
+5. *Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents.* arXiv:2612.08318. Abstract not retrieved; listed so a reader can find the neighbouring question.
+6. *Do Context Files Help Coding Agents? A Two-Agent Ablation Study on Real Repositories.* ACL, 2026.realm-1.5. Same status.
+7. Exercism's Python, Go and Rust tracks: the 211 verified exercises come from these repositories; the defect rates in §5 are measured, not quoted from them.
+
+**Data and artifacts released with this paper**
+
+2,947 archived rollouts (with stop reasons, seeds, pass counts, solution source per rollout), the pre-registration, the corner simulation, the SkillsBench reanalysis code, and 243 tests. Everything in §2, §3 and §5 is recomputable without a GPU; only §6's calibration and the budget sweep need the harness.
+
+---
+
+## 10. Reproducing the measurements
+
+**No-GPU, no-network (seconds to minutes).**
+
+```
+python -m pytest -q                              # 243 tests
+python -m skcompose.analysis.sbaudit \
+    --trials data/external/skillsbench/S02/normalized_trials.csv
+                                                 # section 2, all four tables
+```
+
+`sbaudit` refuses rather than guessing: under 3 paired tasks it returns `None` with a note, exit code 2. `corner.py` reproduces §3's simulation (`simulate_corner`, `power_vs_corner`); `size.py` the co-primary design; `tasks.selfcheck` with `langs.py` profiles the §5 gate.
+
+**Needs the harness (a model endpoint).**
+
+The 8-seed calibration in §6 and the budget sweep in §2 are harness runs; their configs, run directories and per-rollout logs are archived. The sweep's pre-registered test is reproducible from the finished arms alone, and the analysis is the `analysis/sweep.py` module shipped for that purpose.
+
+**What is not reproducible here.** The SkillsBench trial table is third-party data (MIT) and is not redistributed; fetch it from (1)'s repository. The Aider task files are third-party. The hosted `step-5` runs cannot be re-executed identically: the provider's models are aliases behind a fixed base URL, so the `model` field echoed by the server on every call is logged per rollout, and the endpoint used was `https://api.stepfun.ai/step_plan/v1`.
