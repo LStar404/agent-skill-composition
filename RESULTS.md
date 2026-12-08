@@ -579,3 +579,26 @@ It converts a null into a **comparative measurement claim with a named mechanism
 > You cannot recover a conditional effect by conditioning on the gate after the fact. To measure what a document does when a run finishes, you need a run that finishes — which means the budget must be varied **before** the experiment, not the analysis **after** it.
 
 `[CONJECTURE]` So the attenuation story remains untested, and the only remaining test is a **within-model budget sweep**: same model, same tasks, same documents, same scoring, varying **only** the turn and token budget, with fresh seeds, pre-registered predictions, and enough tasks that a task-clustered interval can separate ≈5.6 pp from ≈1.2 pp. The StepFun channel cannot substitute: it changes the model and the harness together, so a positive result there would be a model effect by construction.
+
+## 20. The budget sweep's two completed arms: the gate hides a real effect (`MEASURED`)
+
+Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` and the cumulative token budget differ. Both arms below are **complete**.
+
+| arm | rollouts | $\Pr(\text{submit})$ | contrast among **submitters** (90 % lower bound) | contrast over **all** rollouts |
+|---|---|---|---|---|
+| `sweep_b0`, 16 turns / 200 k | 420 (0 errors) | **0.550** | **+5.70 pp** (−2.87) | +4.29 pp [−4.78, +13.36], p = 0.349 |
+| `sweep_bmax`, 96 turns / 800 k | 385 (35 errors excluded of 420) | **0.925** | **+9.80 pp (+0.63)** over 68 tasks | +8.10 pp [−2.49, +18.68], p = 0.132 |
+
+`[MEASURED]` **Three things follow, and they reverse my own earlier reading.**
+
+1. **The gate moves enormously and the documents do not move it much.** Submission goes from 0.550 to 0.925 when only the budget changes. Within each arm the documents lower submission slightly (b0: 0.581 → 0.519; bmax: 0.945 → 0.902). So P1 as pre-registered — "the treatment does not move the gate" — is **not confirmed**; the sign is consistent and negative in both arms, about −4 to −6 pp, not significant. Four documents of injected text cost turns.
+
+2. **Conditioning on submission, the effect is real and its interval excludes zero — but only at the open gate.** At 16 turns the submitters-only contrast is +5.70 pp with a 90 % lower bound of **−2.87** over 38 tasks. At 96 turns it is **+9.80 pp with a 90 % lower bound of +0.63** over 68 tasks. **This is the first estimate in this project, across every analysis run so far, whose interval excludes zero.**
+
+3. **The conditional effect is not constant, it is larger at the open gate (+9.80 vs +5.70, ratio 1.72).** Two readings are possible and this design cannot separate them: newly-finishing runs may respond *more* than runs that always finished, or the 96-turn budget lets the same runs do more of what the documents ask for.
+
+`[MEASURED]` **The pre-registered verdict rule gives `inconclusive`, not `supported`.** Support required all three of: (i) submission rise ≥ 0.30 — met, +0.375; (ii) the smallest arm's conditional contrast with a lower 90 % bound above 0.02 — **not met**, it is −2.87; (iii) the observed lift at the largest arm at least 60 % of the predicted value — met, 154 % (predicted 0.925 × 0.0570 = +5.27 pp, observed +8.10 pp). One of three failed, so the rule as written refuses to certify it. **I am reporting that verdict rather than editing the rule after seeing the data**, which is the whole point of having written it down first.
+
+`[OBSERVED]` What can be said without the verdict: on a pool selected without reference to any pass rate, four prompt documents produce **+9.80 pp among submitters at a 96-turn budget with a 90 % interval excluding zero**, and **+4.29 pp with an interval spanning zero at a 16-turn budget**. The two statements are not in conflict; they measure the same effect at two settings of a dial that decides how many runs are allowed to answer.
+
+`[OBSERVED]` Caveats, all of which belong in the paper: the arms differ in errors (0 vs 35 of 420); the 70-task pool is easier than the frozen 25 (about 51 % against 11 % pooled), so "responsive" here means responsive for a 14B on exercises with larger reference solutions; and $b_1$ (48 turns) is still incomplete and is not used.
