@@ -47,7 +47,7 @@ complete: True; rows 1200; tasks 25; cells 16; seeds 3; missing keys 0; duplicat
 
 The defensible summary is **"a bounded per-document effect, with an unresolved bundle effect"**, not "a null".
 
-**Scope of that sentence, which is narrower than it may look.** The estimand is the effect of adding **one document**. The skill literature's 5–10 pp claims are usually about turning **skills on versus off**. Under additivity the all-four bundle effect is $4\bar\Delta$ = **+4.68 pp, 90 % CI [−0.25, +9.61], 95 % CI [−1.26, +10.62]** — which is **not** ruled out. This study therefore does not, and cannot, claim that the bundle is inert.
+**Scope of that sentence, which is narrower than it may look.** The estimand is the effect of adding **one document**. The skill literature's 5–10 pp claims are usually about turning **skills on versus off**. Under additivity the all-four bundle effect is $4\bar\Delta$ = **+4.68 pp, 90 % CI [−0.25, +9.61]**, and the directly observed all-on-versus-none contrast is **+8.00 pp** (90 % CI [+2.0, +14.0]; 95 % CI [+0.8, +15.2]; unadjusted p = 0.031). Because that observed interval excludes zero, the right label is **not** "not excluded" but **exploratory, nominally significant and unreplicated**, and it must travel with four caveats: (i) it is one of many exploratory contrasts and is uncorrected for multiplicity; (ii) it rests on a single no-document cell with 3 successes in 75 rollouts; (iii) it is consistent with simple additivity (departure +3.33 pp, p = 0.22) and cannot be distinguished from a plain saturation at the first document; and (iv) it is **not attributable to document content** — the only content test, the generic-document arms, was confounded and leaned the other way. The honest reading is "**adding any of these documents to the prompt** lifts the pass rate from about 4 % to about 10−12 %", not "skill content helps".
 
 ## 3. What the floor effect does to the equivalence result
 
@@ -276,7 +276,11 @@ This analysis was not pre-registered. It was prompted by the screening study, wh
 
 **Eighty-one percent of the experiment never reached a submission.** Success is almost entirely determined by whether the agent submitted at all, and the `max_turns = 16` cap is what decides that.
 
-**The two-stage decomposition.** Success factors as $\Pr(\text{success}) = \Pr(\text{submit}) \times \Pr(\text{success}\mid\text{submit})$:
+**The correct decomposition has two terms, not one.** Success does not factor as $\Pr(\text{submit}) \times \Pr(\text{success}\mid\text{submit})$ alone, because turn-cap trials still succeed occasionally (12 of the 132 successes). The identity is
+
+$$\Pr(\text{success}) = \Pr(\text{submit})\, \Pr(\text{success}\mid\text{submit}) + \Pr(\text{cap})\, \Pr(\text{success}\mid\text{cap}).$$
+
+and in the confirmatory run **120 of 132 successes (90.9 %) came through a submission**. An earlier draft wrote the single-term version; it is wrong and is corrected here.
 
 | documents loaded $k$ | $n$ | submits | $\Pr(\text{submit})$ | $\Pr(\text{success}\mid\text{submit})$ |
 |---|---|---|---|---|
@@ -310,7 +314,19 @@ It also retroactively explains the floor: study 1's 13 unsolved tasks had 958 of
 | **16** (main run) | 1,199 | 229 | **19.1 %** | 132 | **11.0 %** | 52.4 % | 14.9 |
 | **48** (this run) | 146 | 76 | **52.1 %** | 14 | **9.6 %** | 18.4 % | 27.8 |
 
-**The cap moved the gate and nothing else.** $\Pr(\text{submit})$ more than doubled, from 19.1 % to 52.1 %. Success did not move: **11.0 % → 9.6 %**. And $\Pr(\text{success}\mid\text{submit})$ **collapsed** from 52.4 % to 18.4 %, because a submission that arrives after ~28 turns of thrashing carries far less information than one that arrives early.
+**The comparison must be restricted to the same cells.** The 48-turn run contains only `c0000` and `c1111`, so comparing it against all sixteen cells of the main run compares different task-condition sets. An earlier draft did exactly that and reported that success *fell* (11.0 % to 9.6 %). That was an error. The matched comparison is:
+
+| | cap 16, all 16 cells | **cap 16, matched (c0000 + c1111)** | **cap 48, matched** |
+|---|---|---|---|
+| rollouts | 1,199 | 149 | 148 |
+| submits | 229 (19.1 %) | 29 (19.5 %) | **76 (51.4 %)** |
+| successes | 132 (11.0 %) | 12 (**8.05 %**) | 14 (**9.46 %**) |
+| success given a submit | 52.4 % | **34.5 %** | **18.4 %** |
+| successes from the cap stage | 12 | 2 | 0 |
+
+Per cell, success **rose slightly** rather than falling: `c0000` 4.05 % to 5.33 %, `c1111` 12.0 % to 13.7 %.
+
+**So submission more than doubled (19.5 % to 51.4 %) while success rose only about 1.4 pp (8.05 % to 9.46 %), and success given a submit collapsed from 34.5 % to 18.4 %.** Tripling the budget converted non-submitting trials into *failed submissions*: the extra submissions arrive after roughly 28 turns of thrashing and are right far less often.
 
 **A new constraint binds instead.** In the 48-turn run the stop reasons are `submit` 76, **`token_cap` 65 (44.5 %)**, `turn_cap` 5. The 200k-token cap that essentially never bound at 16 turns is now the dominant failure mode: **the agent does not run out of turns, it runs out of context while not succeeding.**
 
