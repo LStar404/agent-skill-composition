@@ -62,6 +62,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any, Callable
 
@@ -72,6 +73,14 @@ SUBMIT_ACTION = "<action>submit</action>"
 STEPFUN_BASE_URL = "https://api.stepfun.ai/step_plan/v1"
 STEPFUN_KEY_ENV = "STEPFUN_API_KEY"
 STEPFUN_KEY_FILE = "~/.dsh/secrets/stepfun_b.key"
+
+# OpenCode Go gateway: serves many vendors behind one OpenAI-compatible endpoint.
+# It requires an x-opencode-session header or it answers HTTP 400 MissingSessionID.
+OPENCODE_BASE_URL = "https://opencode.ai/inference/go/v1"
+OPENCODE_KEY_ENV = "OPENCODE_API_KEY"
+OPENCODE_KEY_FILE = "~/.dsh/secrets/opencode.key"
+OPENCODE_SESSION_HEADER = "x-opencode-session"
+PROVIDERS: tuple[str, ...] = ("vllm", "stepfun", "opencode")
 
 # 402 = billing/quota on the wrong channel or exhausted credit: retried, never graded.
 _RETRYABLE_STATUS = frozenset({402, 408, 409, 425, 429})
@@ -143,18 +152,24 @@ def _http_post(url: str, headers: dict[str, str], body: bytes,
         return int(exc.code), data or b""
 
 
-def _resolve_stepfun_key(explicit: str | None) -> str:
-    """Find the StepFun key: explicit arg, then env var, then key file.
+def _resolve_api_key(explicit: str | None, env: str | None = None,
+                     key_file: str | None = None, label: str = "StepFun") -> str:
+    """Find a provider key: explicit arg, then env var, then key file.
+
+    ``env``/``key_file`` default to the module constants **resolved at call
+    time**, not at definition time, so tests that monkeypatch them work.
 
     ``"EMPTY"`` (the vLLM placeholder) counts as not given. The error message
     names the three sources and never contains key material.
     """
+    env = STEPFUN_KEY_ENV if env is None else env
+    key_file = STEPFUN_KEY_FILE if key_file is None else key_file
     if explicit is not None and explicit.strip() and explicit.strip() != "EMPTY":
         return explicit.strip()
-    env_key = os.environ.get(STEPFUN_KEY_ENV, "").strip()
+    env_key = os.environ.get(env, "").strip()
     if env_key:
         return env_key
-    path = Path(os.path.expanduser(str(STEPFUN_KEY_FILE)))
+    path = Path(os.path.expanduser(str(key_file)))
     try:
         file_key = path.read_text(encoding="utf-8").strip()
     except OSError:
@@ -162,10 +177,15 @@ def _resolve_stepfun_key(explicit: str | None) -> str:
     if file_key:
         return file_key
     raise LLMError(
-        "StepFun API key not found. Set one of: (1) the api_key argument of LLMClient, "
-        f"(2) the {STEPFUN_KEY_ENV} environment variable, "
-        f"(3) the key file {STEPFUN_KEY_FILE}."
+        f"{label} API key not found. Set one of: (1) the api_key argument of LLMClient, "
+        f"(2) the {env} environment variable, "
+        f"(3) the key file {key_file}."
     )
+
+
+def _resolve_stepfun_key(explicit: str | None) -> str:
+    """Backward-compatible wrapper: resolve the StepFun key."""
+    return _resolve_api_key(explicit)
 
 
 def _content_text(content: Any) -> str:
@@ -223,6 +243,7 @@ class LLMClient:
         spend_cap_usd_per_rollout: float | None = None,
         answer_token_cap: int = _DEFAULT_ANSWER_TOKEN_CAP,
         agent_config: Any = None,
+        session_id: str | None = None,
     ) -> None:
         cfg = agent_config
         if cfg is not None:
@@ -242,8 +263,9 @@ class LLMClient:
                     answer_token_cap = cfg_cap
 
         provider = str(provider).strip().lower()
-        if provider not in ("vllm", "stepfun"):
-            raise ValueError(f"unknown provider {provider!r}; expected 'vllm' or 'stepfun'")
+        if provider not in PROVIDERS:
+            raise ValueError(f"unknown provider {provider!r}; expected one of "
+                             + ", ".join(repr(p) for p in PROVIDERS))
 
         self.provider = provider
         self.model = model
@@ -272,10 +294,20 @@ class LLMClient:
             )
             return
 
-        self.base_url = (base_url or STEPFUN_BASE_URL).rstrip("/")
+        if self.provider == "opencode":
+            self.base_url = (base_url or OPENCODE_BASE_URL).rstrip("/")
+            self.__api_key = _resolve_api_key(api_key, OPENCODE_KEY_ENV,
+                                             OPENCODE_KEY_FILE, "OpenCode")
+            # The gateway rejects requests without this header. It is a stable id,
+            # not a credential, so it is public and can be logged.
+            sid = session_id or getattr(cfg, "opencode_session", "") or ""
+            self.session_id = (sid.strip() or f"skcompose-{uuid.uuid4().hex[:12]}")
+        else:
+            self.base_url = (base_url or STEPFUN_BASE_URL).rstrip("/")
+            self.__api_key = _resolve_stepfun_key(api_key)
+            self.session_id = None
         self.max_retries = max(
             0, int(_STEPFUN_DEFAULT_MAX_RETRIES if max_retries is None else max_retries))
-        self.__api_key = _resolve_stepfun_key(api_key)
         self._sleep: Callable[[float], None] = time.sleep
         self._warned_dropped = False
 
@@ -421,8 +453,16 @@ class LLMClient:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
+            # Some gateways sit behind Cloudflare, which rejects the default
+            # Python-urllib user agent with error 1010 "access denied based on
+            # your browser's signature". Identify honestly rather than spoofing.
+            "User-Agent": "skcompose/1.0 (+research harness)",
             "Authorization": "Bearer " + self.__api_key,
         }
+        # The OpenCode gateway rejects a request without this header (HTTP 400
+        # MissingSessionID). It is a stable id, not a credential.
+        if getattr(self, "session_id", None):
+            headers[OPENCODE_SESSION_HEADER] = self.session_id
         attempts = self.max_retries + 1
         last = "no attempt made"
         for attempt in range(attempts):
@@ -566,7 +606,7 @@ class LLMClient:
         them is retried once with ``extra_body`` dropped before normal backoff
         begins: losing those extras on one attempt beats losing the attempt.
         """
-        if self.provider == "stepfun":
+        if self.provider in ("stepfun", "opencode"):
             return self._complete_stepfun(
                 messages, temperature, max_tokens, top_p, top_k, min_p, seed, stop,
                 chat_template_kwargs)

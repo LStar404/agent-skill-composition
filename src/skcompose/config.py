@@ -57,7 +57,11 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 #: Allowed values of ``AgentConfig.provider``.
-PROVIDERS: tuple[str, ...] = ("vllm", "stepfun")
+PROVIDERS: tuple[str, ...] = ("vllm", "stepfun", "opencode")
+
+#: Hosted reasoning providers: OpenAI-schema payload only, total budget x8.
+#: Both need the same handling; ``opencode`` additionally sends a session header.
+_REASONING_PROVIDERS: tuple[str, ...] = ("stepfun", "opencode")
 
 #: Multiplier applied to ``max_completion_tokens`` to derive the total
 #: (reasoning + answer) budget for reasoning providers.
@@ -132,6 +136,10 @@ class AgentConfig:
     price_per_mtok: dict[str, float] = field(
         default_factory=lambda: {"input": 1.00, "cache_hit": 0.10, "output": 2.70}
     )
+    #: ``provider: opencode`` only: value of the ``x-opencode-session`` header
+    #: (a stable id, not a credential). Empty = the client derives one per
+    #: instance and exposes it as ``client.session_id``.
+    opencode_session: str = ""
 
     def __post_init__(self) -> None:
         _check_provider(self.provider)
@@ -150,7 +158,7 @@ class AgentConfig:
         """
         d = d or {}
         provider = _check_provider(d.get("provider", "vllm"))
-        if provider == "stepfun":
+        if provider in _REASONING_PROVIDERS:
             for key in VLLM_ONLY_KEYS:
                 if key in d:
                     logger.warning(
@@ -175,7 +183,7 @@ class AgentConfig:
         if self.max_tokens is not None:
             return _check_positive_int("max_tokens", self.max_tokens)
         base = _check_positive_int("max_completion_tokens", self.max_completion_tokens)
-        if self.provider == "stepfun":
+        if self.provider in _REASONING_PROVIDERS:
             return base * STEPFUN_BUDGET_MULTIPLIER
         return base
 
@@ -193,7 +201,7 @@ class AgentConfig:
         ``repetition_penalty``, so sending them would fail the request rather
         than change sampling.
         """
-        if self.provider == "stepfun":
+        if self.provider in _REASONING_PROVIDERS:
             return {
                 "temperature": self.temperature,
                 "top_p": self.top_p,
@@ -217,7 +225,7 @@ class AgentConfig:
         For ``stepfun`` this is ``{}``: ``chat_template_kwargs`` is a vLLM
         extension the OpenAI schema rejects, and reasoning there is always on.
         """
-        if self.provider == "stepfun":
+        if self.provider in _REASONING_PROVIDERS:
             return {}
         return {"chat_template_kwargs": {"enable_thinking": self.enable_thinking}}
 
