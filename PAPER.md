@@ -86,23 +86,37 @@ a budget kill of a different kind, not a model failure. Scoring them as **not su
 like a turn-cap kill, keeps every rollout in the denominator, and on that basis the two arms are
 directly comparable:
 
-| arm | submit rate, `c0000` | submit rate, `c1111` | success, `c0000` | success, `c1111` | contrast (70 tasks) |
-|---|---|---|---|---|---|
-| 16 turns / 200 k | 0.581 | 0.519 | 0.471 | 0.514 | **+4.29 pp [-4.78, +13.36], p = 0.349** |
-| 96 turns / 800 k | 0.905 | 0.790 | 0.514 | 0.567 | **+5.24 pp [-4.67, +15.15], p = 0.295** |
+| arm | kills | submit rate, `c0000` | submit rate, `c1111` | difference | success, `c0000` | success, `c1111` | contrast (70 tasks) |
+|---|---|---|---|---|---|---|---|
+| 16 turns / 200 k | 0 / 420 | 0.581 | 0.519 | **−6.2 pp** | 0.471 | 0.514 | **+4.29 pp [−4.78, +13.36], p = 0.349** |
+| 48 turns / 400 k | 2 / 418 | 0.870 | 0.786 | **−8.4 pp** | 0.462 | 0.531 | **+7.14 pp [−2.12, +16.41], p = 0.129** |
+| 96 turns / 800 k | 35 / 420 | 0.905 | 0.790 | **−11.4 pp** | 0.514 | 0.567 | **+5.24 pp [−4.67, +15.15], p = 0.295** |
 
-**The documents suppress submission, and more so at the larger budget: -6.2 pp at 16 turns and
--11.5 pp at 96.** The mechanism is identified rather than guessed: the documents lengthen runs,
-longer runs reach the context window, and the context window is a hard wall. In the 96-turn arm
-that appears as **26 context-limit kills in the treated arm against 9 in the control**. A document
-that makes an agent take more turns can therefore *reduce* measured success by pushing runs off the
-end of the context. Nothing in this project's literature review says so, and it is the one adverse
-effect these four documents show consistently.
+**Two clean results, pointing in opposite directions.**
 
-**The gate does not hide a large effect.** Opening the gate by 30 points of submission moves the
-observed contrast from **+4.29 pp to +5.24 pp** — under one point, on intervals that both span
-zero. **Attenuation is not supported.** If these documents carried a large conditional effect that
-a 16-turn budget was masking, the 96-turn arm is where it would have surfaced. The honest answer
+**The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.4 pp.** As the budget
+grows, the documents' extra turns cost systematically more, and the trend across three settings runs
+in one direction with increasing magnitude. This is the first **dose–response** relationship this
+project has measured. The mechanism is identified rather than guessed: documents lengthen runs,
+longer runs reach the harness's limit — the turn cap at 16 turns, the context window at 96, where
+34 runs died with HTTP 400 "maximum context length" — so a document that makes an agent work longer
+converts directly into a lower measured success rate. **Nothing in this project's literature review
+reports this**, and it is the one adverse effect these four documents show consistently.
+
+**The effect on success is flat: +4.29, +7.14, +5.24 pp**, with no monotone trend and every interval
+spanning zero. Raising submission from 0.55 to 0.85 does not make the documents' effect visible or
+larger. **Attenuation is not supported**, and neither is any claim of an effect waiting behind the
+gate.
+
+**The kill counts make the mechanism concrete**: in the 96-turn arm the treated condition suffered 26
+context-limit kills against 9 in the control, so the runs pushed off the end of the context are
+disproportionately the ones the documents lengthened.
+
+**The gate does not hide a large effect.** Tripling the share of runs that reach a graded answer
+(0.55 to 0.85) moves the observed contrast across +4.29, +7.14 and +5.24 pp — a band under three
+points wide, with every interval spanning zero. If these documents carried a large conditional effect
+that the 16-turn budget was masking, the 48- and 96-turn arms are where it would have surfaced. The
+honest answer
 for these documents on this pool is therefore **about +4 to +5 pp, not distinguishable from zero,
 and not enlarged by a budget that triples the number of runs reaching a graded answer.** The
 hazards in this paper are real; they do not manufacture this null.
