@@ -46,3 +46,9 @@ The paper's most transferable result is not the null but the diagnosis of it. In
 Quantified by 20,000 simulated true-null replications (`analysis/corner.py`): with the corner drawn from our actual 3/74, the bundle contrast is nominally significant **21.3 %** of the time and reaches +8 pp **24.2 %** of the time; with the corner estimated from the pooled 13/149 those fall to **7.3 %** and **6.4 %**. The corner-free estimator is exactly invariant to the cell, and the simulated propagation slopes reproduce the algebra to three decimals (−0.1239 against −1/8; −0.9943 against −1).
 
 **Two cheap remedies for anyone running this design:** measure the all-off cell on a larger sample than the rest of the grid, or fit the factorial excluding it and report both numbers.
+
+## Upstream contribution
+
+The study's transferable output was returned to the library it measured: **`cursor/plugins#1467`** adds four measurement traps to pstack's `eval` playbook (per-task floor dilution, stop-reason confounding, shared-baseline leverage in factorial designs, seed replay). Seven added lines, no skill text changed, and the repo's own `check-pstack-docs.mjs` reports the same pre-existing problems before and after.
+
+It is deliberately **not** a claim about pstack. The study measured pass rates on short verifiable exercises where 13 of 25 tasks could not respond; pstack claims less but higher-quality code over long real tasks, which this design cannot see. What transfers is how to avoid mis-measuring an agent eval, not a verdict on the library.
