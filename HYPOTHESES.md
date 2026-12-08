@@ -135,3 +135,17 @@ D6 (non-degenerate tasks, pre-specified) gave +2.43 pp on 12 tasks, 90 % CI [−
 ### A tempting narrative that the data refused
 
 The four per-skill estimates span ≈8 pp (`root` +5.67, `subtract` −2.67), which invites "the interesting variance is between documents". A **selection-free** Hotelling $T^2$ test of equality across the four found **no evidence of heterogeneity** ($F(3,22)=2.19$, $p=0.118$). The spread is consistent with noise. This is recorded here rather than in a footnote because it is the second claim in this project that a pre-specified check killed after the analysis looked promising.
+
+### The bundle hypothesis — RESULT: `REFUTED` by its own pre-registered replication
+
+An apparent all-four-versus-none difference of **+8.00 pp** (p = 0.031) appeared in the confirmatory run and was stable across a turn-budget change. It was then tested under a pre-registered one-sided hypothesis with **fresh seeds**:
+
+| analysis | $c0000$ | $c1111$ | difference | one-sided p |
+|---|---|---|---|---|
+| **pre-registered, seeds 3–5 (fresh)** | 13.33 % | 8.00 % | **−5.33 pp** | **0.88** |
+| sensitivity, seeds 0–2 (reused draws) | 6.67 % | 10.67 % | +4.00 pp | 0.20 |
+| all 6 seeds | 10.00 % | 9.33 % | −0.67 pp | 0.57 |
+
+Pooled over every measurement of those two cells (900 rollouts): **+3.68 pp, Fisher p = 0.157** — indistinguishable from zero and exactly consistent with four documents contributing +1.2 pp each. The original +8.00 was a low draw of the no-document baseline, which across five independent measurements took the values **4.05 %, 5.33 %, 6.67 %, 10.00 %, 13.33 %**.
+
+Two lessons recorded here because they generalise: **the no-document cell is the least stable quantity in this design**, so any contrast anchored on it inherits that variance; and **a re-measurement that reuses the same seed indices is not a replication**, even when it reproduces the number to two decimals — which the turn-budget run did (+8.00 against +8.00), and which should have been read as a warning rather than as confirmation.
