@@ -1,0 +1,48 @@
+# TURN-BUDGET run - shard 1 of 2 (12 of the 25 frozen test tasks), replica B (port 8001).
+#
+# This run exists for one comparison: max_turns=48 (here) against max_turns=16
+# (the main confirmatory run), on the cells c0000 and c1111. Analysed by
+# src/skcompose/analysis/turncap.py. This compares two separate runs, not
+# randomised arms: c0000 is the run-level anchor and the difference-in-
+# differences is the primary quantity.
+#
+# Identical to configs/main_factorial_s1.yaml except:
+#   - design_path -> configs/designs/turncap_2cond.yaml (no design_type)
+#   - agent.max_turns 16 -> 48, agent.bash_timeout 60 -> 120
+# The task list is copied verbatim from configs/main_factorial_s1.yaml.
+# Seeds collide with the main run's, so write this to a FRESH run directory.
+#
+# Frozen test split: sha256(e4b3706a475e585b009d5c14b3eacef9d6292699f98a5bcd38062fcd64f9bf19)
+# over the sorted newline-joined task ids (PREREGISTRATION §5).
+corpus_root: data/corpus/pstack
+design_path: configs/designs/turncap_2cond.yaml
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - forth
+  - grade-school
+  - hangman
+  - phone-number
+  - poker
+  - proverb
+  - rest-api
+  - scale-generator
+  - simple-linked-list
+  - tree-building
+  - variable-length-quantity
+  - zebra-puzzle
+seeds: 3
+base_url: http://127.0.0.1:8001/v1
+model: q3-14b-awq
+agent:
+  max_turns: 48
+  bash_timeout: 120
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

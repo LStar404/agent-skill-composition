@@ -1,0 +1,39 @@
+# TURN-BUDGET design: two cells of the main 2^4 factorial, c0000 and c1111.
+#
+# Purpose: in the confirmatory run (max_turns=16), 970/1,200 rollouts stopped at
+# turn_cap. This design tests whether a larger turn budget (48) changes success,
+# and whether the skill effect reappears once the agent can reach a submission.
+#
+# Two conditions only, using the same four factors as main_4factor.yaml:
+#   c0000 = no documents      (the run-level anchor)
+#   c1111 = all four documents
+#
+# The condition NAMES deliberately match the main factorial's, because
+# src/skcompose/analysis/turncap.py keys on (task_id, condition_name) to compare
+# the same cells across turn caps. Renaming them would break that pairing.
+#
+# Side effect: with the same task ids, condition names and seed indices, this
+# run's rollout seeds COLLIDE with the main run's. It MUST be written to a fresh
+# run directory; never resume it into the main run directory.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
+conditions:
+  - name: c0000
+    skill_ids: []
+  - name: c1111
+    skill_ids:
+      - principle-fix-root-causes
+      - principle-prove-it-works
+      - principle-subtract-before-you-add
+      - principle-test-behavior-not-implementation
