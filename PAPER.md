@@ -222,6 +222,6 @@ python -m skcompose.analysis.sbaudit \
 
 **Needs the harness (a model endpoint).**
 
-The 8-seed calibration in §6 and the budget sweep in §2 are harness runs; their configs, run directories and per-rollout logs are archived. The sweep's pre-registered test is reproducible from the finished arms alone, and the analysis is the `analysis/sweep.py` module shipped for that purpose.
+The 8-seed calibration in §6 and the budget sweep in §2 are harness runs; their configs, run directories and per-rollout logs are archived. The sweep's prediction set, falsification rule and verdict criteria are fixed in the pre-registration and in the arm configs (`configs/sweep_b0.yaml`, `sweep_b1.yaml`, `sweep_bmax.yaml`). The analysis module for that test is **not yet released**; until it is, the test is specified but not implemented, and we would rather say so than cite an artifact we have not shipped.
 
 **What is not reproducible here.** The SkillsBench trial table is third-party data (MIT) and is not redistributed; fetch it from (1)'s repository. The Aider task files are third-party. The hosted `step-5` runs cannot be re-executed identically: the provider's models are aliases behind a fixed base URL, so the `model` field echoed by the server on every call is logged per rollout, and the endpoint used was `https://api.stepfun.ai/step_plan/v1`.
