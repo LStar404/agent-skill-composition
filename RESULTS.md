@@ -416,3 +416,20 @@ The confirmatory run's no-document cell (`c0000`) drew **3 successes in 74 rollo
 **+1.33 pp.** Four documents at the corner-free per-document rate would give $4 \times 0.32 = 1.3$ pp. The bundle effect and the per-document effect agree, both are indistinguishable from zero, and the +8.00 pp that appeared twice was the same low corner cell seen through a partially replayed seed set.
 
 **One reading of the whole study.** The pre-registered per-document effect is +1.17 pp and equivalent to zero within ±5 pp. Every exploratory structure that looked interesting — the +8 pp bundle, the saturating dose curve, the concave curvature, the "departure from additivity" — is what a single displaced corner cell produces in a $2^4$ design, and all of it collapses to ≈0 on independent data and on a corner-free estimate. The honest conclusion is the **boring** one, and it is the one the data support: **four prompt-only skill documents worth 0.3–1.2 pp each, on a task suite where more than half the tasks cannot respond.**
+
+## 15. Per-document verdicts, and why the headline is stated per *average document*
+
+The pre-registered estimand is the **average** per-document effect, and that is what the headline number is. A reader is entitled to ask about each document individually, so the same TOST is reported per document (margin ±5 pp, 90 % CI must lie inside):
+
+| document | estimate | 90 % CI | TOST at ±5 pp |
+|---|---|---|---|
+| `prove` | +0.33 pp | [−2.55, +3.21] | **EQUIVALENT** |
+| `root` | +5.67 pp | [+1.90, +9.44] | **NOT equivalent** |
+| `subtract` | −2.67 pp | [−5.63, +0.30] | **NOT equivalent** |
+| `tester` | +1.33 pp | [−1.63, +4.29] | **EQUIVALENT** |
+
+**Two of four documents are individually equivalent to zero within ±5 pp; two are not**, and their point estimates nearly cancel in the average. That is the honest description, and it is why the headline is phrased as *the average effect of adding a document* rather than as a claim about each document.
+
+It also matters for the corner analysis in §14: `root`'s effect is the one that survives the corner-free fit at +2.57 pp (90 % CI [+0.71, +4.42], which *would* be equivalent at ±5 pp), while `subtract` is −1.60 pp there. So the honest statement about `root` is not "no effect" and not "an effect", but **"the largest of four estimates, on 25 tasks, uncorrected for multiplicity, and not stable across corner specifications"** — the omnibus test of equality across the four gives $F(3,22)=2.19$, $p=0.118$, so there is no evidence they differ at all.
+
+**On the phrase "any one of four".** An earlier draft used it. The 2⁴ main effect is the average over documents *and* over the configurations of the other three, so that phrasing overstated the scope; it now reads "the average effect of adding a document".
