@@ -1,0 +1,43 @@
+# REPLICATION of the c0000 vs c1111 contrast - shard 1 of 2, replica port 8001.
+#
+# Purpose: the +8.00 pp all-on-versus-none difference is the most-quoted number in
+# RESULTS.md and it rests on a single no-document cell (3 successes in 75 rollouts).
+# This run re-measures BOTH cells at the SAME configuration as the main run
+# (max_turns 16, bash_timeout 60) with 6 seed indices. Seeds 0-2 duplicate the
+# main run's draws because the derived seed is a function of task|condition|seed
+# only; the FRESH replication is seeds 3-5 and must be analysed alone.
+#
+# Pre-registered before launch: one-sided hypothesis c1111 - c0000 > 0, analysed on
+# seeds 3-5 only, 25 tasks, alpha 0.05. Seeds 0-2 are reported as a sensitivity check.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/turncap_2cond.yaml
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - forth
+  - grade-school
+  - hangman
+  - phone-number
+  - poker
+  - proverb
+  - rest-api
+  - scale-generator
+  - simple-linked-list
+  - tree-building
+  - variable-length-quantity
+  - zebra-puzzle
+seeds: 6
+base_url: http://127.0.0.1:8001/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120
