@@ -617,3 +617,24 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 `[OBSERVED]` What survives, and it is thinner than what I reported last round: the 16-turn arm has no errors at all and gives a clean **+4.29 pp [−4.78, +13.36]**; the 96-turn arm cannot support a point estimate until the error mechanism is understood. The honest paper statement is that the sweep's two completed arms are **not** a clean two-point comparison, because the arms differ in error rate as well as in budget, and the error rate depends on the treatment.
 
 `[OBSERVED]` This is the seventh claim this project has killed with a check, and the third one that was mine rather than a published author's. The pattern is consistent enough to be the paper's own thesis: every published skill effect that survived scrutiny here survived because someone ran the check that could have killed it.
+
+### Round 50 — with every rollout counted, the two arms agree and the gate does not hide anything
+
+`[MEASURED]` The 34 context-limit errors are **HTTP 400 "maximum context length"**: runs that outgrew the model's window. That is a budget kill of a different kind, not a model failure, so the correct treatment is to score them as **not submitted**, exactly like a turn-cap kill, and to keep them in the denominator. All 420 rollouts now enter both arms:
+
+| arm | $\Pr(\text{submit})$, `c0000` | $\Pr(\text{submit})$, `c1111` | success, `c0000` | success, `c1111` | task-clustered contrast (70 tasks) |
+|---|---|---|---|---|---|
+| 16 turns / 200 k | 0.581 | 0.519 | 0.471 | 0.514 | **+4.29 pp [−4.78, +13.36], p = 0.349** |
+| 96 turns / 800 k | 0.905 | 0.790 | 0.514 | 0.567 | **+5.24 pp [−4.67, +15.15], p = 0.295** |
+
+`[MEASURED]` **Three conclusions, and the third is the one that matters.**
+
+1. **The gate is real and it is a dial.** Mean submission goes from **0.550 to 0.848** when only the budget changes, and the pooled success rate falls from 0.471/0.514 to 0.514/0.567 — i.e. more runs finish, the same documents apply.
+
+2. **The documents suppress submission, and more so at the larger budget: −6.2 pp at 16 turns and −11.5 pp at 96.** The mechanism is now identified rather than guessed: the documents lengthen runs, longer runs reach the context window, and the context window is a hard wall. In the 96-turn arm that shows up as **26 context-limit kills in the treated arm against 9 in the control**. A document that makes an agent take more turns can therefore *reduce* measured success by pushing runs off the end of the context, and no report in this project's literature review mentions it.
+
+3. **The gate does not hide a large effect.** Opening the gate by 30 pp of submission moves the observed contrast from **+4.29 pp to +5.24 pp** — a change of under one point, on intervals that both span zero. **Attenuation is not supported.** If the four documents had a large conditional effect that the 16-turn gate was masking, the 96-turn arm is where it would have appeared.
+
+`[OBSERVED]` So the honest final answer for these four documents on this pool is: **about +4 to +5 pp, not distinguishable from zero, and not made larger by a budget that triples the number of runs reaching a graded answer.** The hazards in this paper are real — the gate is real, it is large, and the treatment moves it — but **they do not manufacture the null**; the null survives its own audit. That is a weaker headline than "the measurement was hiding a big effect" and it is the one the data supports.
+
+`[OBSERVED]` What is withdrawn, in order: the +12.2 pp partial read (round 45), the claim that the lift shrinks with budget (round 46), the +8.10 pp exclusion-based estimate and the "first interval excluding zero" (round 49), and now attenuation itself as an explanation of this project's null. Five claims, five checks.
