@@ -453,3 +453,22 @@ A 2-token length match between the real bundle and its control bundle, resolved 
 `[VERIFIED]` **The screening analysis is built to refuse the conclusion it must not draw.** `analysis/screen.py` reports only `(R, C, s)` per task and which band the task falls in; `_assert_no_content_effect` runs on every value it returns and raises if anything resembling a real-vs-control contrast appears (by substring, so renaming a field does not evade it). The reason is in the docstring: selecting tasks on a 2-rollout-per-arm split and then reporting that same split as an effect would be circular. Precision figures exist only behind an explicit `simulate=True`, are labelled `simulated_se`, and carry a note saying they are not an estimate from these data.
 
 `[MEASURED]` **Launched: 546 rollouts** — 3 conditions × (python 33 + go 36 + rust 22) × 2 seeds, sharded as python+rust on replica A and go on replica B, 6 workers each. Selection band `1 <= s <= 3` on `s = R + C` over 4 rollouts per task. First progress check confirmed all three conditions landing in one run per language, with `c_allreal` at the real layer and `c_allctrl` at the generic layer.
+
+### Round 30 — the screening result, stated at the strength the data allows
+
+`[MEASURED]` All 546 screening rollouts completed (3 arms, 2 seeds, 91 verified tasks, one run per language so every arm sits in the same run). Selection band `1 <= s <= 3` on `s = R + C` over 4 rollouts:
+
+| language | tasks | **selected** | empty-arm mean | tasks with any success in the empty arm |
+|---|---|---|---|---|
+| python | 33 | **9** | 12.1 % | 6 |
+| go | 36 | **6** | 8.3 % | 3 |
+| rust | 22 | **0** | 0.0 % | 0 |
+| **total** | **91** | **15** | | |
+
+Screening errors: 0 across all three runs. Selected-set `(R,C)` patterns are mostly at an extreme (python: 0/1×3, 0/2×2, 1/0×2, 1/1×1, 2/0×1) — which at n=2 per arm carries **no directional evidence** and, per the module's guard, must not be read as one.
+
+`[VERIFIED]` **"Rust is inert" would be an overstatement, and I nearly made it.** A task with 0 successes in 4 rollouts has a 95 % upper bound on its success probability of `1 − 0.05^(1/4) ≈ 53 %`. So per task, 0/4 establishes almost nothing; a task with true `p = 0.25` is missed by a 4-trial screen 32 % of the time. What *is* licensed is the **pooled** bound: 0 successes in 132 Rust rollouts gives `p_U ≈ 2.2 %` (rule of three: 3/132). The correct statement is therefore **"the pooled Rust success rate for this instrument is ≤~3 %; Rust is not measurably responsive at this screening budget, and individual-task floor status is unresolved"** — not "Rust is inert".
+
+`[MEASURED]` **The 9/33 python yield is not obviously a harness regression.** The python empty-arm mean is **12.1 %**, which is in the same band as study 1's no-document baselines (4.0 % in the factorial run, 12.0 % in the ablation run) — so this pool is not simply "harder" on baseline competence. Whether the 9-of-33 selection rate against study 1's 12-of-25 reflects difficulty, the two-seed screen, or something else cannot be settled from these data, and the next check is a top-up rather than a conclusion.
+
+`[OBSERVED]` **15 selected tasks is not enough for the follow-up as designed.** A within-task content contrast over 15 tasks with single-cell standard deviations around 0.25 would carry a standard error near 0.065, i.e. an MDE around 14 pp — nearly three times the ±5 pp margin the study would want to claim. Launching the 17-cell or 3-level design on this pool would repeat study 1's dilute-margin problem at twice the cost.
