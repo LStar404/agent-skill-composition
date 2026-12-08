@@ -1,0 +1,65 @@
+# FULL 2^4 FACTORIAL ON step-5 -- the follow-up the calibration demands.
+#
+# Why: the 8-seed calibration measured the 25 frozen test tasks as 59.3% pooled
+# with 10 of 25 informative (1<=k<=8) for step-5, against ~11% pooled and 13 of
+# 25 dead for the local 14B. Same tasks, same four documents, twice the headroom.
+# The confirmatory null is therefore evidence about these documents on a suite
+# that was 52% immovable FOR THAT MODEL, not about the documents.
+#
+# This run repeats the whole 2^4 design on the instrument where 40% of the suite
+# is informative. The 25 tasks were never run on step-5 before, so this is a new
+# study, not a re-use.
+#
+# Factor order matches configs/designs/main_4factor.yaml:
+#   bit0 prove, bit1 root, bit2 subtract, bit3 tester; 16 conditions c0000..c1111.
+# Seed indices 200-202 are FRESH: no earlier run used them (reusing an index
+# reproduces ~92.6% of outcomes, measured).
+corpus_root: data/corpus/pstack
+design_path: configs/designs/main_4factor.yaml
+design_type: factorial
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - dot-dsl
+  - forth
+  - go-counting
+  - grade-school
+  - grep
+  - hangman
+  - list-ops
+  - phone-number
+  - pig-latin
+  - poker
+  - pov
+  - proverb
+  - react
+  - rest-api
+  - robot-name
+  - scale-generator
+  - sgf-parsing
+  - simple-linked-list
+  - transpose
+  - tree-building
+  - two-bucket
+  - variable-length-quantity
+  - wordy
+  - zebra-puzzle
+  - zipper
+seeds: 3
+base_url: https://api.stepfun.ai/step_plan/v1
+model: step-5
+agent:
+  provider: stepfun
+  max_turns: 48
+  bash_timeout: 120
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  max_tokens: 16384
+  answer_token_cap: 2048
+  max_retries: 6
+  retry_base_s: 2.0
+  spend_cap_usd_per_rollout: 0.50
+  temperature: 0.7
+  top_p: 0.8
+  token_cap: 400000
+  verify_timeout: 120

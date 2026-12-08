@@ -683,3 +683,21 @@ Three readings, and one of them reverses an earlier conclusion:
 `[OBSERVED]` It also reframes the confirmatory result correctly. The 14B's null is not evidence about these documents; it is evidence about these documents **on a suite that was 52 % immovable for that model**. The right follow-up is the same factorial on the instrument where 40 % of the suite is informative — which is now measured rather than hoped for, and which the hosted `step-5` channel makes affordable.
 
 `[VERIFIED]` The paper's hazard-5 `[PENDING]` is now filled from this run. One `[PENDING]` remains: the pre-registered P1–P3 test of the budget sweep.
+
+### Round 48 — the completed `b0` arm corrects two of my own partial reads
+
+`[MEASURED]` `sweep_b0` finished: **420/420 rollouts, 0 errors**, mean 12.0 turns, 6 workers over 70 tasks × 2 conditions × 3 seeds.
+
+| condition | n | $\Pr(\text{submit})$ | success |
+|---|---|---|---|
+| `c0000` | 210 | 0.581 | 0.471 |
+| `c1111` | 210 | 0.519 | 0.514 |
+| difference | | **−6.2 pp** | **+4.3 pp** |
+
+Task-clustered all-on-versus-none contrast over all **70** tasks: **+4.29 pp, se 4.55, 95 % CI [−4.78, +13.36], p = 0.349**.
+
+`[OBSERVED]` **Correction 1.** Round 45 read this arm at n = 62 and reported the contrast as "+12.2 pp"; at n = 210 per condition it is **+4.29 pp and not distinguishable from zero**. The earlier figure was a partial-coverage artefact of exactly the kind this project keeps finding, and it was mine. The number to quote is the completed one.
+
+`[OBSERVED]` **Correction 2.** Round 46's headline — "the observed lift shrinks with the budget (+12.2 pp at 16 turns vs +6.4 pp at 96)" — loses its larger term. The completed 16-turn estimate is **+4.3 pp**, so any comparison with `bmax` has to be redone from the finished arms. The narrow claim I defended in the round-46 caveat survives unchanged: on this 70-task pool the documents show a **small positive** difference at the tight budget, which is compatible with the confirmatory run's null being driven by that pool's headroom rather than by its gate.
+
+`[MEASURED]` **P1 now has its first real test, and it leans against the treatment.** At 16 turns the documents lower the submission rate by **6.2 pp** (0.581 → 0.519); with n = 210 per arm the standard error is ≈ 4.8 pp, so this is not significant, but the sign is the one the mechanism predicts — four documents of injected text consume turns. P1 as written ("the treatment does not move $\Pr(\text{submit})$") is therefore **not confirmed at the tight budget**; it must be re-read at `bmax`, where the budget is not scarce.
