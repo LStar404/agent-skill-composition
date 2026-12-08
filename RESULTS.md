@@ -300,3 +300,32 @@ Two facts, and they matter very differently:
 It also retroactively explains the floor: study 1's 13 unsolved tasks had 958 of their 970 turn-cap rollouts fail, and their 12 rare successes came from the 12 turn-cap rollouts that happened to succeed. Those tasks were not demonstrated to be beyond the model; they were demonstrated to be beyond the model **within 16 turns**.
 
 **Consequently the honest summary of study 1 changes**, and it changes in a direction that is *less* favourable to the "skills don't matter" reading than the results section alone suggests. The correct statement is: **under a 16-turn budget, the average per-document effect on task success is bounded below 5 pp, and the turn budget is the dominant determinant of success.** Raising the budget is the obvious next experiment, and it is cheap.
+
+## 12. Does raising the turn budget change anything? **No — and it refutes my own hypothesis** (`QUASI-EXPERIMENT`)
+
+§11 concluded that the turn budget was "the binding constraint on what could be measured". That reading makes a prediction, so it was tested: the same 25 frozen tasks, the same two cells (`c0000` = no documents, `c1111` = all four), `max_turns` raised from **16 to 48** and `bash_timeout` 60 → 120. 150 rollouts across the two replicas. Because the two caps are different runs and this harness has produced 5–8 pp run-level shifts before, the primary quantity is the difference-in-differences with `c0000` as the run-level anchor.
+
+| cap | rollouts | submits | $\Pr(\text{submit})$ | successes | $\Pr(\text{success})$ | $\Pr(\text{success}\mid\text{submit})$ | mean turns |
+|---|---|---|---|---|---|---|---|
+| **16** (main run) | 1,199 | 229 | **19.1 %** | 132 | **11.0 %** | 52.4 % | 14.9 |
+| **48** (this run) | 146 | 76 | **52.1 %** | 14 | **9.6 %** | 18.4 % | 27.8 |
+
+**The cap moved the gate and nothing else.** $\Pr(\text{submit})$ more than doubled, from 19.1 % to 52.1 %. Success did not move: **11.0 % → 9.6 %**. And $\Pr(\text{success}\mid\text{submit})$ **collapsed** from 52.4 % to 18.4 %, because a submission that arrives after ~28 turns of thrashing carries far less information than one that arrives early.
+
+**A new constraint binds instead.** In the 48-turn run the stop reasons are `submit` 76, **`token_cap` 65 (44.5 %)**, `turn_cap` 5. The 200k-token cap that essentially never bound at 16 turns is now the dominant failure mode: **the agent does not run out of turns, it runs out of context while not succeeding.**
+
+**The skill effect is stable.** The four-document bundle contrast is unchanged by tripling the budget:
+
+| | $c1111 - c0000$ | 90 % CI | n |
+|---|---|---|---|
+| cap 16 | **+8.00 pp** | [+2.0, +14.0] | 25 tasks |
+| cap 48 | **+8.00 pp** | [−0.9, +16.9] | 25 tasks |
+| **DiD (primary)** | **+0.00 pp** (se 2.72) | **[−4.7, +4.7]** | 25 tasks |
+
+Raw rates, unpaird: cap 16 gives 4.05 % → 12.0 % (+7.95 pp), cap 48 gives 5.48 % → 13.7 % (+8.22 pp). Whatever the documents do, they do it equally well with 16 turns or 48.
+
+**This refutes the interpretation I offered in §11**, and the correction matters:
+
+> The turn budget was **not** the binding constraint on success. It was a binding constraint on *measurement* — it throttled how often the agent submitted, not how often it was right. When the gate is opened, the agent spends three times the turns and twice the tokens and converts that into **no additional successes**; the binding constraint is the model's ability to solve these tasks, and it is not relieved by budget.
+
+§11's measurement stands and its mechanistic account stands — success *is* gated on submitting, and the documents do not move that gate. What does not stand is the inference that relieving the gate would raise success. It does not.
