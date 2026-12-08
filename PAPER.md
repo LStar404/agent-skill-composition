@@ -92,11 +92,11 @@ directly comparable:
 |---|---|---|---|---|---|---|---|
 | 16 turns / 200 k | 0 / 420 | 0.581 | 0.519 | **−6.2 pp** | 0.471 | 0.514 | **+4.29 pp [−4.78, +13.36], p = 0.349** |
 | 48 turns / 400 k | 2 / 418 | 0.870 | 0.786 | **−8.4 pp** | 0.462 | 0.531 | **+7.14 pp [−2.12, +16.41], p = 0.129** |
-| 96 turns / 800 k | 35 / 420 | 0.905 | 0.790 | **−11.4 pp** | 0.514 | 0.567 | **+5.24 pp [−4.67, +15.15], p = 0.295** |
+| 96 turns / 800 k | 35 / 420 | 0.905 | 0.790 | **−11.5 pp** | 0.514 | 0.567 | **+5.24 pp [−4.67, +15.15], p = 0.295** |
 
 **Two clean results, pointing in opposite directions.**
 
-**The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.4 pp.** As the budget
+**The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.5 pp.** As the budget
 grows, the documents' extra turns cost systematically more, and the trend across three settings runs
 in one direction with increasing magnitude. This is the first **dose–response** relationship this
 project has measured. The mechanism is identified rather than guessed: documents lengthen runs,
