@@ -345,3 +345,35 @@ Raw rates, unpaird: cap 16 gives 4.05 % → 12.0 % (+7.95 pp), cap 48 gives 5.48
 > Raising the turn budget **moved the gate but barely moved the outcome**: submission rose from 19.5 % to 51.4 % while success rose from 8.05 % to 9.46 %, and the binding constraint **moved to the 200k-token cap** (45.3 % of rollouts) rather than disappearing. On this evidence the extra turns are converted into failed submissions, not successes — but because the budget was not fully relaxed, because two settings changed at once, and because the seeds were reused, the honest statement is **"additional turns did not buy success in this run"**, not "the turn budget is not a constraint".
 
 §11's measurement and its mechanistic account stand: success *is* gated on submitting (90.9 % of successes came through a submission) and the documents do not move that gate. What does not stand is the inference that relieving the gate would raise success.
+
+## 13. The +8 pp bundle contrast does not replicate (`PRE-REGISTERED REPLICATION`)
+
+§2 and §12 both feature an all-on-versus-none difference of **+8.00 pp** (p = 0.031). Because that number rests on a single no-document cell with 3 successes in 75 rollouts and is the most quotable result in this document, it was replicated under a pre-registered one-sided hypothesis, committed before any outcome was read.
+
+**Design.** Same configuration as the main run (`max_turns` 16, `bash_timeout` 60, identical preamble and controls), same 25 frozen tasks, the same two cells, **6 seed indices**, 300 rollouts in a fresh run directory. **Analysed on seeds 3–5 only**, because the derived per-cell seed is a function of `task|condition|seed` alone — so seeds 0–2 regenerate the main run's exact draws and cannot be independent. Seeds 0–2 are reported as a sensitivity check, never as the test.
+
+**Result: the pre-registered hypothesis fails, in the wrong direction.**
+
+| analysis | $c0000$ | $c1111$ | difference | one-sided p |
+|---|---|---|---|---|
+| **pre-registered: seeds 3–5 (fresh)** | **13.33 %** | **8.00 %** | **−5.33 pp** (se 4.59) | **0.88** |
+| sensitivity: seeds 0–2 (reused draws) | 6.67 % | 10.67 % | +4.00 pp (se 4.84) | 0.20 |
+| all 6 seeds | 10.00 % | 9.33 % | −0.67 pp (se 4.02) | 0.57 |
+
+**Every measurement of these two cells, pooled:**
+
+| measurement | $c0000$ | $c1111$ | raw difference |
+|---|---|---|---|
+| main run (cap 16, seeds 0–2) | 3/74 = 4.05 % | 9/75 = 12.00 % | +7.95 pp |
+| turn-cap run (cap 48, *same seeds*) | 4/75 = 5.33 % | 10/75 = 13.33 % | +8.00 pp |
+| replication (seeds 0–5) | 15/150 = 10.00 % | 14/149 = 9.40 % | −0.60 pp |
+| **pooled** | **22/299 = 7.36 %** | **33/299 = 11.04 %** | **+3.68 pp, Fisher p = 0.157** |
+
+**Conclusion: there is no reliable bundle effect.** The pooled estimate of +3.68 pp is not distinguishable from zero (p = 0.157) and is entirely consistent with the additive prediction of +4.67 pp — which is what one expects when a per-document effect near +1.2 pp is multiplied by four documents.
+
+**Two lessons, and the second one is about my own analysis.**
+
+1. **The +8 pp was a low-baseline draw.** The no-document cell is the least stable quantity in this experiment: across five independent measurements it took the values **4.05 %, 5.33 %, 6.67 %, 10.00 % and 13.33 %** (n ≈ 74–150 each, Fisher p = 0.13–0.33 between any two). A contrast that depends on that cell inherits its variance, and the main run happened to draw a low one.
+2. **A "replication" that reuses seeds is not a replication.** The turn-cap run reproduced +8.00 pp *exactly* and I had flagged the seed reuse as a caveat in §12 without acting on it. That near-identical value should have been read as a warning rather than as confirmation: two runs that regenerate the same pseudo-random draws for the same cells are, for those cells, not two experiments. The fresh draws give **−5.33 pp**. This is the fifth claim in the project that a check written to test it has altered or killed.
+
+**What this does to the paper's claims.** The headline is unchanged because it never rested on the bundle: the pre-registered per-document effect is **+1.17 pp**, equivalent to zero within ±5 pp. What changes is that the *second* positive-sounding number is now also a null. **The correct summary of this study is a clean null on both the per-document effect and the four-document bundle**, with the submission gate (§11) as the mechanism that makes the measurement uninformative rather than the documents being shown inert.
