@@ -108,11 +108,13 @@ and not enlarged by a budget that triples the number of runs reaching a graded a
 hazards in this paper are real; they do not manufacture this null.
 
 **The pre-registered verdict rule returns `inconclusive`, not `supported`, and that is what we
-report.** Support required all three of: submission rising by at least 0.30 (met, +0.375); the
-smallest arm's conditional contrast with a lower 90 % bound above 0.02 (**not met**, it is
--2.87); and the observed lift at the largest arm at least 60 % of the predicted value (met,
-154 %; predicted 0.925 x 0.0570 = +5.27 pp against +8.10 pp observed). One of three failed.
-Editing the rule after seeing the data would defeat the purpose of writing it first.
+report.** Computed on the all-rollout basis, support required all three of: submission rising by at
+least 0.30 — **not met**, +0.298 once context-limit kills are counted as non-submissions; the
+smallest arm's conditional contrast with a lower 90 % bound above 0.02 — **not met**, it is -2.87;
+and the observed lift at the largest arm at least 60 % of the predicted value — met, 109 %
+(predicted 0.848 x 0.0570 = +4.84 pp against +5.24 pp observed). Two of three failed, and the rule
+was written before any data existed, so it stands and the verdict is negative. Reporting a
+negative verdict on one's own hypothesis is the point of having fixed the rule in advance.
 
 **What can be said without the verdict.** On a pool selected without reference to any pass rate,
 four prompt documents give **+9.80 pp among submitters at a 96-turn budget with a 90 % interval
