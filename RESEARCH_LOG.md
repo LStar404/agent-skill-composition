@@ -496,3 +496,22 @@ Screening errors: 0 across all three runs. Selected-set `(R,C)` patterns are mos
 `[OBSERVED]` Configs were validated against the main run before launch: both shard task lists match `main_factorial_s0/s1.yaml` exactly, their union hashes to the frozen split `e4b3706a…f9bf19`, and the agent block differs from the main configs in **only** `max_turns` and `bash_timeout`.
 
 `[OBSERVED]` `git pull` from the server failed repeatedly with `GnuTLS recv error (-110)` while GitHub was unreachable from that host, so the five new files were transferred over the existing SSH session as a base64 tar instead of through git. The repository remains the source of truth; the server working copy was synchronised by hand for this launch and the discrepancy is confined to those five paths.
+
+### Round 34 — the baseline instability is sampling noise, not a configuration difference
+
+`[MEASURED]` The final review called the unexplained swing in the no-document baseline (4.0 % vs 12.0 % vs 9.3 % across runs) the most likely fatal attack on every positive claim, because the +8 pp bundle contrast depends on that cell. It is testable with existing data, and the test is reassuring:
+
+| run | no-document cell | rate |
+|---|---|---|
+| main factorial (`c0000`) | 3 / 74 | 4.05 % |
+| generic arm (`c_empty`) | 9 / 75 | 12.00 % |
+| inverted arm (`c_empty`) | 7 / 74 | 9.46 % |
+
+- Fisher exact, main vs generic: **p = 0.130**
+- Fisher exact, main vs inverted: **p = 0.327**
+
+**Neither difference is statistically distinguishable from noise**, and the cells are *identical by construction*: in all three runs the empty condition injects **0 tokens** (verified from the rollout records), so the only thing that differs is the derived per-cell seed — which is a function of `task|condition|seed`, and the condition *name* differs (`c0000` vs `c_empty`). Different names, different draws, same treatment.
+
+`[VERIFIED]` So the three-fold swing in point estimate is what three-to-nine successes out of seventy-five look like. That does not make the +8 pp safe — it means the honest caveat is "the no-document cell is estimated from 3 of 75 rollouts, and a rerun of the identical condition returned 9 of 75", which is a precision statement, not a confound. There is no configuration difference to hunt for.
+
+`[OBSERVED]` This also disposes of one of the two fixes I had been considering for the follow-up. Had the swing been a config or version artefact, the content-versus-length study could have proceeded on the old baseline. It is not, so the only way to tighten that cell is more rollouts.
