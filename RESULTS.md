@@ -558,3 +558,24 @@ Conditioning on completion does not shrink their effect, it *grows* it: the pair
 ### Why this is the paper's load-bearing experiment
 
 It converts a null into a **comparative measurement claim with a named mechanism**: skill lift is real where the suite can respond and the harness lets runs finish (SkillsBench, +15–17 pp, 99 % conditional), and it is attenuated toward zero where completion is low (this project, +1.17 pp at 19 %). Neither paper in §7 of [LITERATURE.md](LITERATURE.md) measures the gate, and this reanalysis is the evidence that the distinction bites in published data rather than only in ours.
+
+## 19. Can the completion-rate reconciliation be tested on existing data? (`MEASURED` — no)
+
+§18 concluded that the gate is a property of the instrument and conjectured that our four documents may have a conditional effect of order +6 pp, masked by a 19.1 % submission rate. Two checks run on the archive, both free, one of which was supposed to be decisive.
+
+**First: what non-submission actually is.** All 970 non-submitting rollouts in the confirmatory run hit the **turn cap at exactly 16 turns**; only **3 of them** had any truncated completion. So non-submission here is **budget exhaustion, uniformly** — the same category as a timeout in SkillsBench's table, not a model giving up, not a format failure. That matters because the reconciliation compares the two quantities, and the comparison is now like-for-like.
+
+**Second: the conditional effect among submitters.** Restricting to rollouts that submitted and keeping only tasks where *both* `c0000` and `c1111` produced a submission:
+
+| quantity | estimate | interval | n |
+|---|---|---|---|
+| conditional $c1111-c0000$ (submitters only) | −11.1 pp | 95 % CI **[−137.6, +115.4]** | **3 tasks** |
+| unconditional $c1111-c0000$ (all rollouts) | +8.00 pp | se 3.49 | 25 tasks |
+
+**The conditional contrast is uninformative, and unavoidably so.** `c0000` and `c1111` produce only 14 and 15 submissions out of 75 rollouts each, and the intersection of "task has a submit in both cells" is **3 of 25**. The interval spans 250 pp. No amount of reweighting fixes this: **the gate destroyed the very data needed to measure the effect the gate hid.**
+
+`[OBSERVED]` That is itself the cleanest possible statement of the design problem, and it kills the cheaper version of the test:
+
+> You cannot recover a conditional effect by conditioning on the gate after the fact. To measure what a document does when a run finishes, you need a run that finishes — which means the budget must be varied **before** the experiment, not the analysis **after** it.
+
+`[CONJECTURE]` So the attenuation story remains untested, and the only remaining test is a **within-model budget sweep**: same model, same tasks, same documents, same scoring, varying **only** the turn and token budget, with fresh seeds, pre-registered predictions, and enough tasks that a task-clustered interval can separate ≈5.6 pp from ≈1.2 pp. The StepFun channel cannot substitute: it changes the model and the harness together, so a positive result there would be a model effect by construction.
