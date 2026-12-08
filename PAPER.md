@@ -10,11 +10,11 @@ Prompt-only "skill" documents, `AGENTS.md`/`CLAUDE.md` context files and system-
 
 Two of the five are **harness-level**: (1) the *completion gate* — runs that never reach a graded answer are scored as failures, so a lift in mean reward can come from finishing more often rather than answering better; and (5) *headroom* — a task that cannot move contributes a contrast of exactly zero, diluting any effect by the responsive fraction. Two are **design-level**: (2) *reference-cell displacement* in task-blocked factorial ablations, where a single displaced all-off cell shifts every effect by $\delta(-1)^{|S|}/2^{k-1}$ and manufactures a coherent pattern of main effects, interactions and dose curvature; and (3) *seed-replay non-independence*, where reusing a seed index reproduces 92.6 % of individual outcomes, so a same-index "replication" is not one. One is **benchmark-level**: (4) *pool defects* — exercises that award a pass to an untouched stub, or whose own reference solution fails its own tests.
 
-We measure prevalence on public data rather than asserting it. Reanalysing the **9,420 released SkillsBench trials**, the completion gate accounts for **0.4 %** of their published **+17.32 pp** lift while answering accounts for **99.3 %**: their result is clean, because their harness completes **83.5 %** of trials. In our own pre-registered factorial the gate is instead dominant — **80.8 %** of 1,200 rollouts never submitted, and all 970 non-submissions are turn-cap kills — and there the estimated per-document effect is **+1.17 pp** (90 % CI −0.07 to +2.40), equivalent to zero within a pre-registered ±5 pp margin. Across **211 verified Exercism exercises**, **7 (3.3 %)** carry a pool defect.
+We measure prevalence on public data rather than asserting it. Reanalysing the **9,420 released SkillsBench trials**, the completion gate accounts for **0.4 %** of their published **+17.32 pp** lift while answering accounts for **99.3 %**: their result is clean, because their harness completes **83.5 %** of trials. In our own pre-registered factorial the gate is instead dominant — **80.8 %** of 1,200 rollouts never submitted, and all 970 non-submissions are turn-cap kills — and there the estimated per-document effect is **+1.17 pp** (90 % CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5 pp margin. Across **211 verified Exercism exercises**, **7 (3.3 %)** carry a pool defect.
 
-Our own most quotable positive result, an all-four-versus-none contrast of **+8.00 pp** (p = 0.031), **failed its own pre-registered replication** (−5.33 pp on fresh seeds; +1.33 pp on independent data, p = 0.81) — hazard 2 was operating on us. We report that failure as the paper's worked example, and our detector reproduces the mechanism by simulation: with a corner drawn as ours was, the false-positive rate of that contrast is **21.3 %** rather than **7.3 %**.
+Our own most quotable positive result, an all-four-versus-none contrast of **+8.00 pp** (p = 0.031), **failed its own pre-registered replication** (-5.33 pp on fresh seeds; +1.33 pp on independent data, p = 0.81) — hazard 2 was operating on us. We report that failure as the paper's worked example, and our detector reproduces the mechanism by simulation: with a corner drawn as ours was, the false-positive rate of that contrast is **21.3 %** rather than **7.3 %**.
 
-Auditing our own null rather than protecting it produced the paper's most useful finding, and it is an adverse one. Across a three-arm budget sweep that raises the share of runs reaching a graded answer from 0.55 to 0.85, the treated-minus-control submission gap widens monotonically (−6.2, −8.4, −11.5 pp) while the success contrast shows no detectable change (+4.29, +7.14, +5.24 pp, every interval including zero). The mechanism is concrete: documents lengthen runs, longer runs hit the harness's limit — the turn cap at the smallest budget, the context window at the largest, where 34 runs died with HTTP 400 "maximum context length". Most of the widening at 96 turns coincides with those context terminations, so we report the pattern rather than a tested dose–response. No study in our review reports an adverse turn cost of this kind.
+Auditing our own null rather than protecting it produced the paper's most useful finding, and it is an adverse one. Across a three-arm budget sweep that raises the share of runs reaching a graded answer from 0.55 to 0.85, the treated-minus-control submission gap widens monotonically (-6.2, -8.4, -11.5 pp) while the success contrast shows no detectable change (+4.29, +7.14, +5.24 pp, every interval including zero). The mechanism is concrete: documents lengthen runs, longer runs hit the harness's limit — the turn cap at the smallest budget, the context window at the largest, where 34 runs died with HTTP 400 "maximum context length". Most of the widening at 96 turns coincides with those context terminations, so we report the pattern rather than a tested dose–response. No study in our review reports an adverse turn cost of this kind.
 
 ---
 
@@ -44,7 +44,7 @@ Shipped as `analysis/sbaudit.py::decompose`.
 
 | | with skills | without skills | difference |
 |---|---|---|---|
-| $\Pr(\text{timeout})$ | 16.24 % [15.19, 17.36] | 16.47 % [15.39, 17.60] | **−0.22 pp** (z = −0.28, p = 0.78) |
+| $\Pr(\text{timeout})$ | 16.24 % [15.19, 17.36] | 16.47 % [15.39, 17.60] | **-0.22 pp** (z = -0.28, p = 0.78) |
 
 | term | value | share |
 |---|---|---|
@@ -55,7 +55,7 @@ Shipped as `analysis/sbaudit.py::decompose`.
 
 **Their result is clean.** Conditioning on completion *raises* the effect (paired-cell **+17.43 → +19.70 pp**), and the task-clustered estimate among completed trials is **+17.66 pp** [+12.34, +22.99] over 83 tasks.
 
-**Prevalence in our own data — where the gate dominates.** In the 1,200-rollout factorial, **970 of 1,199 (80.9 %)** runs never submitted, and **all 970 stopped at the turn cap at exactly 16 turns** (only 3 had a truncated completion). Non-submission is budget exhaustion, uniformly. Success was **52.4 %** given a submission and **1.2 %** without, so **90.9 %** of successes came through a submission. And the treatment does not move the gate: the factorial contrast on the submitted indicator is **−0.33 pp** (se 0.98, 90 % CI −2.01 to +1.35), per document −1.6 to +3.1 pp, none significant.
+**Prevalence in our own data — where the gate dominates.** In the 1,200-rollout factorial, **970 of 1,199 (80.9 %)** runs never submitted, and **all 970 stopped at the turn cap at exactly 16 turns** (only 3 had a truncated completion). Non-submission is budget exhaustion, uniformly. Success was **52.4 %** given a submission and **1.2 %** without, so **90.9 %** of successes came through a submission. And the treatment does not move the gate: the factorial contrast on the submitted indicator is **-0.33 pp** (se 0.98, 90 % CI -2.01 to +1.35), per document -1.6 to +3.1 pp, none significant.
 
 **Remedy.** Log the stop reason; report the decomposition; and — because the gate deletes the data needed to measure what it hid — **vary the budget before the experiment, not the analysis after it**. Conditioning on completion afterwards is a post-treatment selection: in our archive only **3 of 25 tasks** have a submission in both extreme cells, giving a 95 % interval that spans 250 pp.
 
@@ -70,7 +70,7 @@ selection cannot select on the outcome. At the 16-turn budget the completed arm
 | `c1111` (all four) | 210 | 0.519 | 0.514 |
 | difference | | -6.2 pp (n.s., se approx 4.8 pp) | **+4.29 pp, 95 % CI [-4.78, +13.36], p = 0.349** |
 
-The task-clustered contrast is over all **70** tasks, and the interval is a $t$ interval on 69 degrees of freedom (a normal approximation would give [−4.63, +13.21]; the $t$ interval is the one used everywhere in this paper). **It is not significant, and it is not
+The task-clustered contrast is over all **70** tasks, and the interval is a $t$ interval on 69 degrees of freedom (a normal approximation would give [-4.63, +13.21]; the $t$ interval is the one used everywhere in this paper). **It is not significant, and it is not
 evidence of absence:** an interval from -5 to +13 pp is consistent with a small harm, no
 effect, or a gain of several points. It is reported because it is the first contrast here
 measured on a pool built by a rule that could not see the outcome, and because it is
@@ -90,13 +90,13 @@ directly comparable:
 
 | arm | kills | submit rate, `c0000` | submit rate, `c1111` | difference | success, `c0000` | success, `c1111` | contrast (70 tasks) |
 |---|---|---|---|---|---|---|---|
-| 16 turns / 200 k | 0 / 420 | 0.581 | 0.519 | **−6.2 pp** | 0.471 | 0.514 | **+4.29 pp [−4.78, +13.36], p = 0.349** |
-| 48 turns / 400 k | 2 / 418 | 0.870 | 0.786 | **−8.4 pp** | 0.462 | 0.531 | **+7.14 pp [−2.12, +16.41], p = 0.129** |
-| 96 turns / 800 k | 35 / 420 | 0.905 | 0.790 | **−11.5 pp** | 0.514 | 0.567 | **+5.24 pp [−4.67, +15.15], p = 0.295** |
+| 16 turns / 200 k | 0 / 420 | 0.581 | 0.519 | **-6.2 pp** | 0.471 | 0.514 | **+4.29 pp [-4.78, +13.36], p = 0.349** |
+| 48 turns / 400 k | 2 / 418 | 0.870 | 0.786 | **-8.4 pp** | 0.462 | 0.531 | **+7.14 pp [-2.12, +16.41], p = 0.129** |
+| 96 turns / 800 k | 35 / 420 | 0.905 | 0.790 | **-11.5 pp** | 0.514 | 0.567 | **+5.24 pp [-4.67, +15.15], p = 0.295** |
 
 **Two clean results, pointing in opposite directions.**
 
-**The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.5 pp.** As the budget
+**The adverse effect on the gate is monotone in the budget: -6.2, -8.4, -11.5 pp.** As the budget
 grows, the documents' extra turns cost systematically more, and the trend across three settings runs
 in one direction with increasing magnitude. This is the first **dose–response** relationship this
 project has measured. The mechanism is identified rather than guessed: documents lengthen runs,
@@ -109,7 +109,7 @@ reports this**, and it is the one adverse effect these four documents show consi
 interval including zero and every point estimate positive. That is "no detectable trend", not "no
 trend": an equivalence claim would need a margin fixed in advance and a TOST, which this design did
 not pre-register. And the comparison that matters is between the two **contrasts**, not between a
-contrast and a level: the submission gap moves across **5.3 pp** (−6.2 to −11.5) while the success
+contrast and a level: the submission gap moves across **5.3 pp** (-6.2 to -11.5) while the success
 contrast moves across 2.85 pp — sizes of the same order, so we do not claim that one moves and the
 other does not. Testing that asymmetry directly needs the difference of the two slopes in one
 model, clustered by task, which is not reported here.
@@ -119,9 +119,9 @@ submission difference by termination reason: of the 35 kills, **34 are HTTP 400 
 length" and they fall 26 in the treated arm against 9 in the control.** So at 96 turns the binding
 limit is the **context window**, not the turn budget, and the 96-turn arm partly measures whether
 the documents raise per-turn token use rather than how runs respond to a larger budget. The jump
-from −8.4 to −11.5 pp is exactly what that would produce. We therefore report the three-arm pattern
+from -8.4 to -11.5 pp is exactly what that would produce. We therefore report the three-arm pattern
 as **descriptive and monotone**, not as a tested dose–response, and note that the two-segment slope
-in log budget is not constant (−2.0 pp per log unit from 16 to 48 turns, −4.5 from 48 to 96).
+in log budget is not constant (-2.0 pp per log unit from 16 to 48 turns, -4.5 from 48 to 96).
 
 **The kill counts make the mechanism concrete**: in the 96-turn arm the treated condition suffered 26
 context-limit kills against 9 in the control, so the runs pushed off the end of the context are
@@ -179,11 +179,11 @@ Results will be reported as an addendum, and no claim in this paper depends on t
 **How big it is.** 20,000 true-null replications of a $2^4$ design with 25 tasks and 3 seeds per cell:
 
 - the estimator is calibrated when the corner is measured like any other cell (90 % coverage 0.899–0.902; false-positive rate 0.047–0.053 at the 95 % level);
-- the simulated propagation slopes reproduce the algebra: **−0.1239** against a theory value of $-1/8$ for the pooled main effect, **−0.9943** against $-1$ for all-on-versus-none, **+0.0003** against 0 for the corner-free estimate;
+- the simulated propagation slopes reproduce the algebra: **-0.1239** against a theory value of $-1/8$ for the pooled main effect, **-0.9943** against $-1$ for all-on-versus-none, **+0.0003** against 0 for the corner-free estimate;
 - shifting a planted-null corner by $\delta$ moves main effects by **$+\delta/8$**, two-way interactions by $-\delta/8$, three-way by $+\delta/8$, all-on-versus-none by **$+\delta$**, the quadratic term by **$-\delta/8$** and the departure from additivity by **$+\delta/2$** — i.e. a displaced corner that lands **low** yields positive main effects, negative interactions, a *saturating* dose curve and a positive "departure from additivity", which is a coherent narrative with nothing behind it;
 - **false-positive rate of the all-on comparison**: **21.3 %** when the corner is drawn as ours was (3/74), against **7.3 %** when it is estimated from 299 later rollouts.
 
-**The worked example is our own headline.** Our all-off cell drew **3/74 (4.05 %)**, the lowest of five independent measurements of that condition (4.05, 5.33, 6.67, 8.72, 13.33 %). The all-four-versus-none contrast came out **+8.00 pp, p = 0.031**, and a pre-registered replication on fresh seeds returned **−5.33 pp**; on independent data only it is **+1.33 pp** (task-clustered sign-flip p = 0.81). The pre-registered per-document estimate **+1.17 pp** becomes **+0.45 pp** with the corner pinned at its pooled rate and **−0.04 pp** with both heaviest cells re-measured, against a corner-free **+0.32 pp**.
+**The worked example is our own headline.** Our all-off cell drew **3/74 (4.05 %)**, the lowest of five independent measurements of that condition (4.05, 5.33, 6.67, 8.72, 13.33 %). The all-four-versus-none contrast came out **+8.00 pp, p = 0.031**, and a pre-registered replication on fresh seeds returned **-5.33 pp**; on independent data only it is **+1.33 pp** (task-clustered sign-flip p = 0.81). The pre-registered per-document estimate **+1.17 pp** becomes **+0.45 pp** with the corner pinned at its pooled rate and **-0.04 pp** with both heaviest cells re-measured, against a corner-free **+0.32 pp**.
 
 **Remedy.** Oversample the shared baseline (4× the per-cell runs halves its standard error) or report the fit without it — and report both.
 
@@ -193,7 +193,7 @@ Results will be reported as an addendum, and no claim in this paper depends on t
 
 **What it is.** Re-running a cell with the same seed index does not draw again; it mostly replays. Measured directly on 149 shared `(task, condition, seed)` keys between two runs: **138 (92.6 %) have identical outcomes**. A "replication" on the same indices therefore re-measures almost nothing.
 
-**How big it is.** In our own study, an apparent confirmation reproduced the spurious **+8.00 pp to two decimals** across two runs that shared seed indices; genuinely fresh indices gave **−5.33 pp**. The near-identical value should have been read as a warning, not as evidence.
+**How big it is.** In our own study, an apparent confirmation reproduced the spurious **+8.00 pp to two decimals** across two runs that shared seed indices; genuinely fresh indices gave **-5.33 pp**. The near-identical value should have been read as a warning, not as evidence.
 
 **Remedy.** Fresh seed indices for every arm, or a fresh task set; and verify replay empirically before calling anything a replication (the check is a two-line join and costs nothing).
 
