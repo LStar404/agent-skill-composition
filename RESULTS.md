@@ -516,3 +516,45 @@ Both cells, not only the low one, because re-measuring only the cell known to ha
 5. **Status.** This is **post hoc** and cannot create a confirmatory result. The pre-registered number remains +1.17 pp, and §2 still governs. What §17 supplies is the sensitivity of that number to its most fragile input, measured rather than modelled.
 
 **What this closes.** The study now has a single coherent reading at three levels of analysis: the confirmatory estimate (+1.17 pp), the same estimate with its heaviest input measured properly (+0.45 pp, or −0.04 pp with both), and a corner-free fit (+0.32 pp). Every route lands within about 1 pp of zero, on a task suite where 13 of 25 tasks could not respond. **Four prompt-only documents, worth somewhere between −0.3 and +0.5 pp each.**
+
+## 18. Auditing a published result with this project's own diagnostic (`REANALYSIS OF PUBLIC DATA`)
+
+Study one's most unusual measurement was the **submission gate**: 80.8 % of its rollouts never reached a graded answer, success was **52.4 %** given a submission against **1.2 %** without, and the prompt documents did not move that rate (−0.33 pp). The obvious question is whether the published skill-lift literature is contaminated the same way. SkillsBench reports **+16.6 pp** from curated skills, and its public trial table records an `is_timeout` flag per trial, so the question is answerable on 9,420 released trials with no new rollouts (`analysis/sbaudit.py`).
+
+**Result: no. The gate does not explain their lift — and the finding is that it cannot, because their harness lets runs finish.**
+
+| scope | $\Pr(\text{timeout})$, with skills | $\Pr(\text{timeout})$, without | difference |
+|---|---|---|---|
+| all parseable rows (n = 9,420) | 15.62 % [14.64, 16.66] | 16.58 % [15.51, 17.70] | −0.95 pp (z = −1.26, p = 0.21) |
+| `included_in_standard` (n = 8,769) | 16.24 % [15.19, 17.36] | 16.47 % [15.39, 17.60] | **−0.22 pp (z = −0.28, p = 0.78)** |
+
+Skills do not change how often a run finishes. Decomposing their mean-reward lift ($\Pr(\text{complete}) \times E[\text{reward}\mid\text{complete}]$, the identity in `decompose`):
+
+| term | value | share of the lift |
+|---|---|---|
+| gate (finishing more often) | +0.07 pp | **0.4 %** |
+| **answering (better when finished)** | **+17.20 pp** | **99.3 %** |
+| interaction | +0.05 pp | 0.3 % |
+| **total** | **+17.32 pp** | (residual 2.8 × 10⁻¹⁷) |
+
+Conditioning on completion does not shrink their effect, it *grows* it: the paired-cell lift is **+17.43 pp** [+15.37, +19.48] over 1,543 cells unconditionally and **+19.70 pp** [+17.43, +21.96] over the 1,339 cells with a completed trial. Clustered by task among completed trials it is **+17.66 pp** [+12.34, +22.99] over 83 tasks. **Their result is robust to the gate.**
+
+### What this establishes, and what it costs this project
+
+`[MEASURED]` **My own hypothesis is refuted on their data.** I expected the gate to inflate published skill lift; it does not. This is the sixth claim this project has killed with a check, and the first one killed by data from another paper.
+
+`[MEASURED]` What survives is a sharper and more useful statement, because the two studies now differ in exactly one measurable quantity:
+
+| | this project | SkillsBench |
+|---|---|---|
+| completion / submission rate | **19.1 %** (submit) | **83.5 %** (complete) |
+| lift where a difference can be seen | +1.17 pp unconditional | +17.20 pp, 99 % of it conditional on answering |
+| tasks that cannot move | **13 of 25** at 0/624 | 60 % of cells have a zero baseline (their own finding) |
+
+**The gate is a property of the instrument, not of skills.** A harness that starves runs converts a genuine conditional improvement into a small unconditional one: at a 19.1 % completion rate, a conditional effect of $x$ is observed as roughly $0.19x$. That is the arithmetic behind this project's null, and it is why the same family of intervention shows +16 pp on a benchmark whose runs finish 84 % of the time.
+
+`[CONJECTURE]` Consequently, the reconciliation — to be tested, not assumed — is that **our four documents do have a conditional effect, of order +6 pp, which our 19 % gate reduced to the +1.17 pp that was measured.** Testing it needs one thing this project never had: a harness in which most runs finish. The StepFun `step-5` channel now provides exactly that (1M-token context, and a completed 4-turn episode in the smoke test), which makes the test cheap rather than speculative.
+
+### Why this is the paper's load-bearing experiment
+
+It converts a null into a **comparative measurement claim with a named mechanism**: skill lift is real where the suite can respond and the harness lets runs finish (SkillsBench, +15–17 pp, 99 % conditional), and it is attenuated toward zero where completion is low (this project, +1.17 pp at 19 %). Neither paper in §7 of [LITERATURE.md](LITERATURE.md) measures the gate, and this reanalysis is the evidence that the distinction bites in published data rather than only in ours.
