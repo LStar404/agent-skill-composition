@@ -606,3 +606,21 @@ Two consequences, both fatal if ignored:
 `[OBSERVED]` **The question therefore moves from "is skill lift real" to "when is it real",** and the three results triangulate cleanly: real lift on SkillsBench's realistic tasks (15.3 pp), null for config-file structure on real repos (McMillan), null on short exercises behind a turn-capped harness (this project). The variable that separates them is **whether the task can respond and whether the harness lets the run finish** — and the second half of that is measurable on SkillsBench's released trials, with **no new rollouts**. That reanalysis, not the size experiment, is now the load-bearing experiment.
 
 `[MEASURED]` Pool verification completed while this was being decided: **138 of 142** Exercism Python exercises pass the gate. Defects found across the whole 211-exercise audit: **5 that award a pass to an untouched stub** (`ledger`, `markdown` in Python; `counter`, `ledger`, `markdown` in Go) and **2 whose own reference solution fails its own tests** (`paasio`, `error-handling`), i.e. **7 of 211 (3.3 %)**. That is a concrete, citable benchmark-audit number.
+
+### Round 44 — the budget sweep is running, and it is the only test of the attenuation story left
+
+`[VERIFIED]` **Design, fixed before the first rollout landed.** Same model (local Qwen3-14B-AWQ), same 70 candidate tasks, same two conditions (`c0000` vs `c1111`), same scoring — **only the budget differs**:
+
+| arm | max_turns | cumulative token budget | replica | rollouts |
+|---|---|---|---|---|
+| `sweep_b0` | 16 | 200 k | A | 70 × 2 × 3 = 420 |
+| `sweep_b1` | 48 | 400 k | B | 420 |
+| `sweep_bmax` | 96 | 800 k | B | 420 |
+
+Prediction set, committed with the configs: **P1** the treatment does not move $P(\text{submit})$; **P2** the conditional contrast among submitters is constant across budgets; **P3** the observed lift at $B_{\max} \approx p_{\max} \times$ the conditional contrast measured at $B_0$. Falsification is explicit: if submission rises to ≥70 % while the observed lift stays near +1 pp, the attenuation story is dead.
+
+`[MEASURED]` **Task pool chosen by a rule that never looked at outcomes.** Candidates were the verified Python exercises **minus** the frozen 25 test tasks and the 8 dev tasks (105 candidates), ranked by gold-solution line count and truncated to the top 70 (gold 10–105 lines). Ranking by code size uses the task text only; no pass rate entered the decision. This matters because choosing tasks on measured pass rates and then measuring on the same draws is selection on the dependent variable.
+
+`[OBSERVED]` Why this replaces the cheaper test. §19 showed that conditioning on submission after the fact leaves **3 of 25 tasks** and a 95 % interval spanning 250 pp — the gate deleted the data needed to measure what the gate hid. And `step-5` cannot substitute, because it changes model and harness together: a positive result there would be a model effect by construction, not evidence about attenuation.
+
+`[OBSERVED]` The 8-seed `step-5` calibration continues in the background but is **demoted**: it now serves the headroom/ceiling hazard and a cross-model generality check, never the reconciliation. Its rule — information $I=\sum_t k_t(8-k_t)/56$ with a pooled-rate guard in [0.15, 0.85] and the share of tasks with $1\le k\le 7$ also reported — stands as written.
