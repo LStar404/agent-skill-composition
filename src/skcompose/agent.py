@@ -166,10 +166,43 @@ def _read_bytes(path: Path) -> bytes | None:
         return None
 
 
-def _with_guard_probe(probe_vals: Any, n_rejected: int) -> dict:
+def _with_guard_probe(probe_vals: Any, n_rejected: int,
+                      n_empty_reasoning: int = 0, n_reasoning_truncated: int = 0) -> dict:
+    """Add the protocol-guard counts to the probe dict.
+
+    ``empty_answer_reasoning_only`` counts turns where a hosted reasoning model
+    returned no answer at all because the trace consumed the completion budget;
+    ``reasoning_truncated`` counts turns that hit ``finish_reason == "length"``.
+    Both are mechanical failures of the harness budget, not wrong answers, so
+    they are recorded per rollout and can be excluded or reported per condition
+    instead of silently depressing the success rate of whatever cell happened to
+    make the model think longest.
+    """
     out = dict(probe_vals or {})
     out["submit_rejected"] = int(n_rejected)
+    out["empty_answer_reasoning_only"] = int(n_empty_reasoning)
+    out["reasoning_truncated"] = int(n_reasoning_truncated)
     return out
+
+
+def _with_cost_probe(probe_vals: dict, client: Any, pt_total: int, ct_total: int) -> dict:
+    """Record what this rollout actually cost, when the client can price it.
+
+    Hosted providers bill per token, so the budget argument in the paper needs
+    a per-rollout dollar figure that came from the run rather than from an
+    estimate made afterwards. The local vLLM client has no ``spent_usd``, in
+    which case the key is simply absent rather than recorded as 0.00 (which
+    would be indistinguishable from a free rollout).
+    """
+    spent = getattr(client, "spent_usd", None)
+    if spent is not None:
+        try:
+            probe_vals["cost_usd"] = float(spent)
+        except (TypeError, ValueError):
+            pass
+    probe_vals["prompt_tokens"] = int(pt_total)
+    probe_vals["completion_tokens"] = int(ct_total)
+    return probe_vals
 
 
 def derive_rollout_seed(task_id: str, condition_name: str, seed: int) -> int:
@@ -305,13 +338,23 @@ class AgentRunner:
         n_turns = 0
         n_truncated = 0
         n_submit_rejected = 0
+        n_empty_reasoning = 0
+        n_reasoning_truncated = 0
 
         rollout_seed = derive_rollout_seed(task.id, condition.name, seed)
         params = cfg.sampling_params()
-        chat_kwargs = cfg.extra_body()["chat_template_kwargs"]
+        chat_kwargs = cfg.extra_body().get("chat_template_kwargs")
+        # Hosted reasoning providers return {} from extra_body(): there is no
+        # chat_template_kwargs to send and no thinking flag to flip.
         sampler_record = dict(params)
-        sampler_record["enable_thinking"] = bool(chat_kwargs.get("enable_thinking", False))
+        sampler_record["enable_thinking"] = bool((chat_kwargs or {}).get("enable_thinking", False))
         sampler_record["seed"] = rollout_seed
+        sampler_record["provider"] = getattr(cfg, "provider", "vllm")
+        # Per-rollout spend accounting starts at zero for every episode, so the
+        # guard bounds one rollout rather than the whole run.
+        reset_spend = getattr(self.client, "reset_spend", None)
+        if callable(reset_spend):
+            reset_spend()
 
         base = dict(run_id=run_id, task_id=task.id, condition=condition.name,
                     condition_name=condition.name, seed=seed, model=self.model_name,
@@ -340,13 +383,22 @@ class AgentRunner:
                 n_turns = turn + 1
                 resp = self.client.complete(
                     list(messages), seed=rollout_seed,
-                    chat_template_kwargs=dict(chat_kwargs),
+                    chat_template_kwargs=(dict(chat_kwargs) if chat_kwargs else None),
                     **params,
                 )
                 text, pt, ct = _unpack(resp)
                 truncated = _is_truncated(resp)
                 if truncated:
                     n_truncated += 1
+                # A hosted reasoning model can spend the whole completion budget
+                # on its trace and return no answer at all. That is a mechanical
+                # failure of the harness budget, not a wrong answer, so it is
+                # counted separately per condition.
+                if isinstance(resp, dict):
+                    if resp.get("empty_answer_reasoning_only"):
+                        n_empty_reasoning += 1
+                    if resp.get("finish_reason") == "length":
+                        n_reasoning_truncated += 1
                 pt_total += pt
                 ct_total += ct
                 messages.append({"role": "assistant", "content": text})
@@ -387,7 +439,9 @@ class AgentRunner:
             _write_files(restore, workspace)
             ok, out = tasks.verify(task, workspace, cfg.verify_timeout)
             probe_vals = _with_guard_probe(
-                probes.compute(task, trajectory, workspace=workspace), n_submit_rejected)
+                probes.compute(task, trajectory, workspace=workspace), n_submit_rejected,
+                n_empty_reasoning, n_reasoning_truncated)
+            probe_vals = _with_cost_probe(probe_vals, self.client, pt_total, ct_total)
             # Capture last, after grading, so it reads exactly what was graded.
             sol_files, sol_trunc = _capture_solution(task, workspace)
             _write_trajectory(traj_path, trajectory)
@@ -411,7 +465,9 @@ class AgentRunner:
             except Exception:
                 logger.exception("%s: probes failed on error path", name)
                 probe_vals = {}
-            probe_vals = _with_guard_probe(probe_vals, n_submit_rejected)
+            probe_vals = _with_guard_probe(probe_vals, n_submit_rejected,
+                                           n_empty_reasoning, n_reasoning_truncated)
+            probe_vals = _with_cost_probe(probe_vals, self.client, pt_total, ct_total)
             sol_files, sol_trunc = _capture_solution(task, workspace)
             return _make_rollout(
                 **base, success=False, stopped_reason="error", turns=n_turns,

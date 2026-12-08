@@ -547,7 +547,9 @@ def main(argv: list[str] | None = None) -> int:
             model = cfg_data.get("model")
             if not base_url or not model:
                 raise ValueError("config must specify 'base_url' and 'model' for real runs")
-            client = LLMClient(base_url=base_url, model=model)
+            client = LLMClient(base_url=base_url, model=model,
+                               provider=getattr(agent_config, "provider", "vllm"),
+                               agent_config=agent_config)
             model_name = model
 
         def injection_fn(condition: Condition) -> str:

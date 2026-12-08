@@ -83,7 +83,7 @@ def test_run_passes_config_sampler(tmp_path: Path) -> None:
     assert rollout.error is None
     assert rollout.sampler == {"temperature": 0.3, "top_p": 0.9, "top_k": 7, "min_p": 0.05,
                                "max_tokens": 123, "enable_thinking": False,
-                               "seed": kw["seed"]}
+                               "seed": kw["seed"], "provider": "vllm"}
     assert rollout.n_truncated == 1
     assert len(rollout.verify_output) == 2000
 

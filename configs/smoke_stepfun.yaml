@@ -1,0 +1,27 @@
+# SMOKE TEST: one easy task, one seed, step-5 over the Step Plan channel.
+# Purpose is not measurement: it verifies the provider wiring end to end and
+# measures real cost per rollout before any funded arm runs.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/easy_baseline.yaml
+tasks_root: /home/jiajian/research/easy
+lang: python
+task_ids:
+  - two-fer
+seeds: 1
+base_url: https://api.stepfun.ai/step_plan/v1
+model: step-5
+agent:
+  provider: stepfun
+  max_turns: 48
+  bash_timeout: 120
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  max_tokens: 16384
+  answer_token_cap: 2048
+  max_retries: 6
+  retry_base_s: 2.0
+  spend_cap_usd_per_rollout: 0.50
+  temperature: 0.7
+  top_p: 0.8
+  token_cap: 200000
+  verify_timeout: 120
