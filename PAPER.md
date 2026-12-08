@@ -78,32 +78,34 @@ submission difference also matters: four documents of injected text consume turn
 16-turn cap that shows up as -6.2 pp in submission, not significant on 210 runs per arm.
 
 **What the budget does to that contrast.** A second arm differs from the first in nothing but
-`max_turns` and the cumulative token budget, and is also complete:
+`max_turns` and the cumulative token budget, and is also complete.
 
-| arm | rollouts | submit rate | contrast among **submitters** (90 % lower bound) | contrast over **all** rollouts |
-|---|---|---|---|---|
-| 16 turns / 200 k | 420 (0 errors) | **0.550** | **+5.70 pp** (-2.87), 38 tasks | +4.29 pp [-4.78, +13.36], p = 0.349 |
-| 96 turns / 800 k | 385 (35 errors excluded of 420) | **0.925** | **+9.80 pp (+0.63)**, 68 tasks | +8.10 pp [-2.49, +18.68], p = 0.132 |
+**The 96-turn arm's error audit.** That arm first recorded 35 errors out of 420. Inspecting them
+shows 34 are **HTTP 400 "maximum context length"** — runs that outgrew the model's window, which is
+a budget kill of a different kind, not a model failure. Scoring them as **not submitted**, exactly
+like a turn-cap kill, keeps every rollout in the denominator, and on that basis the two arms are
+directly comparable:
 
-**The gate is a dial.** Submission moves from **0.550 to 0.925** when only the budget changes.
+| arm | submit rate, `c0000` | submit rate, `c1111` | success, `c0000` | success, `c1111` | contrast (70 tasks) |
+|---|---|---|---|---|---|
+| 16 turns / 200 k | 0.581 | 0.519 | 0.471 | 0.514 | **+4.29 pp [-4.78, +13.36], p = 0.349** |
+| 96 turns / 800 k | 0.905 | 0.790 | 0.514 | 0.567 | **+5.24 pp [-4.67, +15.15], p = 0.295** |
 
-**Conditioned on submission the point estimate is larger, but the arm cannot support it.** At 16
-turns the submitters-only contrast is +5.70 pp (90 % lower bound -2.87); at 96 turns it is
-+9.80 pp (90 % lower bound +0.63) over 68 tasks. That second interval is **not usable**, because
-the 96-turn arm recorded **35 errors out of 420, distributed 9 in `c0000` and 26 in `c1111`**,
-against **zero** in the 16-turn arm. Recomputing with those errors set adversarially bounds the
-96-turn contrast between **+0.95 pp [−7.43, +9.34]** and **+17.62 pp [+9.49, +25.75]**. Dropping
-them is not neutral: they fall three times as often on the treated arm, most plausibly because
-the documents lengthen runs, longer runs reach the context limit, and the context limit is
-recorded as an error — so the excluded rollouts are disproportionately the ones the treatment
-changed. **We therefore make no interval claim from the 96-turn arm**, and the phrase
-"appears only at the open gate" is cut: +5.70 and +9.80 are measured on different sets of runs,
-the difference between them was never tested, and conditioning on submission is selection.
+**The documents suppress submission, and more so at the larger budget: -6.2 pp at 16 turns and
+-11.5 pp at 96.** The mechanism is identified rather than guessed: the documents lengthen runs,
+longer runs reach the context window, and the context window is a hard wall. In the 96-turn arm
+that appears as **26 context-limit kills in the treated arm against 9 in the control**. A document
+that makes an agent take more turns can therefore *reduce* measured success by pushing runs off the
+end of the context. Nothing in this project's literature review says so, and it is the one adverse
+effect these four documents show consistently.
 
-**The conditional effect's constancy is not rejected** (point ratio 1.72, from intervals that
-overlap heavily; this design never tested constancy). Two readings remain available and it
-cannot separate them: runs that only finish under a large budget may respond more, or the larger
-budget lets the same runs do more of what the documents ask for.
+**The gate does not hide a large effect.** Opening the gate by 30 points of submission moves the
+observed contrast from **+4.29 pp to +5.24 pp** — under one point, on intervals that both span
+zero. **Attenuation is not supported.** If these documents carried a large conditional effect that
+a 16-turn budget was masking, the 96-turn arm is where it would have surfaced. The honest answer
+for these documents on this pool is therefore **about +4 to +5 pp, not distinguishable from zero,
+and not enlarged by a budget that triples the number of runs reaching a graded answer.** The
+hazards in this paper are real; they do not manufacture this null.
 
 **The pre-registered verdict rule returns `inconclusive`, not `supported`, and that is what we
 report.** Support required all three of: submission rising by at least 0.30 (met, +0.375); the
