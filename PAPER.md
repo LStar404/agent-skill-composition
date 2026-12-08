@@ -77,7 +77,41 @@ positive point estimate, where a pool 52 % immovable yielded +1.17 pp. The small
 submission difference also matters: four documents of injected text consume turns, and at a
 16-turn cap that shows up as -6.2 pp in submission, not significant on 210 runs per arm.
 
-**[PRE-REGISTERED, NOT EVALUATED IN THIS VERSION] Within-model budget sweep.** Same model,
+**What the budget does to that contrast.** A second arm differs from the first in nothing but
+`max_turns` and the cumulative token budget, and is also complete:
+
+| arm | rollouts | submit rate | contrast among **submitters** (90 % lower bound) | contrast over **all** rollouts |
+|---|---|---|---|---|
+| 16 turns / 200 k | 420 (0 errors) | **0.550** | **+5.70 pp** (-2.87), 38 tasks | +4.29 pp [-4.78, +13.36], p = 0.349 |
+| 96 turns / 800 k | 385 (35 errors excluded of 420) | **0.925** | **+9.80 pp (+0.63)**, 68 tasks | +8.10 pp [-2.49, +18.68], p = 0.132 |
+
+**The gate is a dial.** Submission moves from **0.550 to 0.925** when only the budget changes.
+
+**Conditioned on submission, the effect is real and its interval excludes zero, but only at the
+open gate.** At 16 turns the submitters-only contrast is +5.70 pp with a 90 % lower bound of
+**-2.87**; at 96 turns it is **+9.80 pp with a 90 % lower bound of +0.63** over 68 tasks. This is
+the first estimate in this project, across every analysis run so far, whose interval excludes
+zero, and it appears only when the budget stops starving runs.
+
+**The conditional effect is not constant** (+9.80 against +5.70, ratio 1.72). Two readings are
+possible and this design cannot separate them: runs that only finish under a large budget may
+respond more, or the larger budget lets the same runs do more of what the documents ask for.
+
+**The pre-registered verdict rule returns `inconclusive`, not `supported`, and that is what we
+report.** Support required all three of: submission rising by at least 0.30 (met, +0.375); the
+smallest arm's conditional contrast with a lower 90 % bound above 0.02 (**not met**, it is
+-2.87); and the observed lift at the largest arm at least 60 % of the predicted value (met,
+154 %; predicted 0.925 x 0.0570 = +5.27 pp against +8.10 pp observed). One of three failed.
+Editing the rule after seeing the data would defeat the purpose of writing it first.
+
+**What can be said without the verdict.** On a pool selected without reference to any pass rate,
+four prompt documents give **+9.80 pp among submitters at a 96-turn budget with a 90 % interval
+excluding zero**, and **+4.29 pp with an interval spanning zero at a 16-turn budget**. These do
+not conflict: they measure one effect at two settings of a dial that decides how many runs are
+allowed to answer. Neither figure should be read as a standalone effect size for these
+documents.
+
+**[STILL RUNNING, NOT REPORTED] A third arm.** A 48-turn arm of the same sweep is incomplete and nothing here draws on it; the two arms above are the completed comparison. Same model,
 tasks, documents and scoring; only `max_turns` and the cumulative token budget vary
 (16/200 k, 48/400 k, 96/800 k), 70 tasks x 2 conditions x 3 fresh seeds per arm.
 Pre-registered predictions: **P1** the treatment does not move the submit rate; **P2** the

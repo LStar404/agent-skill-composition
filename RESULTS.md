@@ -602,3 +602,18 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 `[OBSERVED]` What can be said without the verdict: on a pool selected without reference to any pass rate, four prompt documents produce **+9.80 pp among submitters at a 96-turn budget with a 90 % interval excluding zero**, and **+4.29 pp with an interval spanning zero at a 16-turn budget**. The two statements are not in conflict; they measure the same effect at two settings of a dial that decides how many runs are allowed to answer.
 
 `[OBSERVED]` Caveats, all of which belong in the paper: the arms differ in errors (0 vs 35 of 420); the 70-task pool is easier than the frozen 25 (about 51 % against 11 % pooled), so "responsive" here means responsive for a 14B on exercises with larger reference solutions; and $b_1$ (48 turns) is still incomplete and is not used.
+
+### Round 49 — the bmax estimate does not survive its own error audit, and my "first interval excluding zero" claim is withdrawn
+
+`[MEASURED]` The 96-turn arm ended with **35 recorded errors out of 420, heavily imbalanced across conditions: 9 in `c0000` and 26 in `c1111`**. The 16-turn arm had **zero**. Treating those errors adversarially (Manski-style bounds, recomputing the task-clustered contrast with every errored rollout set first to success and then to failure):
+
+| arm | errors | contrast, errors as success | contrast, errors as failure |
+|---|---|---|---|
+| `b0` (16 turns) | 0 | +4.29 pp [−3.29, +11.87] | +4.29 pp [−3.29, +11.87] |
+| `sweep_bmax` (96 turns) | 35 (9 / 26) | **+17.62 pp [+9.49, +25.75]** | **+0.95 pp [−7.43, +9.34]** |
+
+`[OBSERVED]` **So the 96-turn contrast is bounded between +0.95 pp and +17.62 pp, and neither endpoint is defensible on its own.** The claim I recorded one round ago — that +9.80 pp among submitters is "the first estimate in this project whose interval excludes zero" — **is withdrawn**. It rested on dropping the errored rollouts, and dropping them is not neutral: they fall three times as often on the treated arm. The plausible mechanism is that the documents lengthen runs, longer runs hit the context limit, and the context limit is recorded as an error — which means the excluded rollouts are *disproportionately the ones the treatment changed*.
+
+`[OBSERVED]` What survives, and it is thinner than what I reported last round: the 16-turn arm has no errors at all and gives a clean **+4.29 pp [−4.78, +13.36]**; the 96-turn arm cannot support a point estimate until the error mechanism is understood. The honest paper statement is that the sweep's two completed arms are **not** a clean two-point comparison, because the arms differ in error rate as well as in budget, and the error rate depends on the treatment.
+
+`[OBSERVED]` This is the seventh claim this project has killed with a check, and the third one that was mine rather than a published author's. The pattern is consistent enough to be the paper's own thesis: every published skill effect that survived scrutiny here survived because someone ran the check that could have killed it.
