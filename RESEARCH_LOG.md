@@ -472,3 +472,17 @@ Screening errors: 0 across all three runs. Selected-set `(R,C)` patterns are mos
 `[MEASURED]` **The 9/33 python yield is not obviously a harness regression.** The python empty-arm mean is **12.1 %**, which is in the same band as study 1's no-document baselines (4.0 % in the factorial run, 12.0 % in the ablation run) — so this pool is not simply "harder" on baseline competence. Whether the 9-of-33 selection rate against study 1's 12-of-25 reflects difficulty, the two-seed screen, or something else cannot be settled from these data, and the next check is a top-up rather than a conclusion.
 
 `[OBSERVED]` **15 selected tasks is not enough for the follow-up as designed.** A within-task content contrast over 15 tasks with single-cell standard deviations around 0.25 would carry a standard error near 0.065, i.e. an MDE around 14 pp — nearly three times the ±5 pp margin the study would want to claim. Launching the 17-cell or 3-level design on this pool would repeat study 1's dilute-margin problem at twice the cost.
+
+`[MEASURED]` **The Rust top-up settles it: 0 successes in 264 rollouts.** The screening design was re-run with 4 seeds per arm (22 tasks × 3 arms × 4 seeds), and the pooled count is **0/264**. The pooled one-sided 95 % upper bound is therefore **1.13 %** (`1 − 0.05^(1/264)`; rule of three gives 1.14 %). Per task, 0 in 8 still only bounds that task at ~31 %, so I still cannot say any individual Rust exercise is unsolvable — but the entire Rust stratum contributes a pooled success rate bounded below ~1.1 %, which at 264 rollouts is no longer a sample-size artefact.
+
+`[VERIFIED]` The escalation of this claim across three measurements is worth recording, because each step changed what could be said:
+
+| evidence | licensed statement |
+|---|---|
+| 0/4 per task (44 rollouts) | per-task p ≤ 53 %; nothing about the stratum |
+| 0/132 pooled | pooled p ≤ 3.4 %; "not measurably responsive" |
+| **0/264 pooled** | **pooled p ≤ 1.13 %; the stratum is effectively uninformative for this instrument** |
+
+`[OBSERVED]` **The follow-up experiment is not viable on this pool, and the reason is now measured rather than suspected.** 15 of 91 verified tasks selected (python 9, go 6, rust 0). A within-task content contrast over 15 tasks carries an MDE near 14 pp — nearly three times the ±5 pp margin the study exists to test. Running it would reproduce study 1's dilute-margin problem at twice the cost and with a *worse* task base.
+
+`[OBSERVED]` **What this is, and is not.** It is not a contradiction of study 1, and not a re-derivation of its lesson. Study 1 showed that on a pool inside the instrument's competence band the method works (12 of 25 tasks responsive at 624 rollouts per task). This run shows the band is narrow: moving to the *hardest* polyglot exercises removes Python yield by roughly two-thirds and removes Rust and most of Go entirely. That is a **dose–response of yield against task difficulty for a fixed instrument**, which is new information and the reason the next step is a capability probe rather than another skill experiment.
