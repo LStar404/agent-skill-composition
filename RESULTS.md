@@ -377,3 +377,42 @@ Raw rates, unpaird: cap 16 gives 4.05 % → 12.0 % (+7.95 pp), cap 48 gives 5.48
 2. **A "replication" that reuses seeds is not a replication.** The turn-cap run reproduced +8.00 pp *exactly* and I had flagged the seed reuse as a caveat in §12 without acting on it. That near-identical value should have been read as a warning rather than as confirmation: two runs that regenerate the same pseudo-random draws for the same cells are, for those cells, not two experiments. The fresh draws give **−5.33 pp**. This is the fifth claim in the project that a check written to test it has altered or killed.
 
 **What this does to the paper's claims.** The headline is unchanged because it never rested on the bundle: the pre-registered per-document effect is **+1.17 pp**, equivalent to zero within ±5 pp. What changes is that the *second* positive-sounding number is now also a null. **The correct summary of this study is a clean null on both the per-document effect and the four-document bundle**, with the submission gate (§11) as the mechanism that makes the measurement uninformative rather than the documents being shown inert.
+
+## 14. The corner cell was inflating every effect: sensitivity and a corner-free estimate (`POST HOC`)
+
+The confirmatory run's no-document cell (`c0000`) drew **3 successes in 74 rollouts (4.05 %)**, which is the lowest of five independent measurements of the same condition. In a full factorial a single displaced corner cell moves **every** effect by $\delta\,(-1)^{|S|}/8$: main effects *up*, two-way interactions *down*, three-way *up*. That is exactly the pattern the exploratory sections report — positive main effects, a negative quadratic term, a positive "departure from additivity", and a large all-on-versus-none difference. So the sensitivity analysis is not optional.
+
+**Sensitivity of the main effects to the corner value.** Recomputing all 15 factorial effects with the all-off cell set to each independent measurement of that condition:
+
+| corner value | `prove` | `root` | `subtract` | `tester` | **mean** |
+|---|---|---|---|---|---|
+| 4.05 % (as measured) | +0.33 | +5.67 | −2.67 | +1.33 | **+1.17** |
+| 5.33 % (turn-cap run) | +0.17 | +5.50 | −2.83 | +1.17 | +1.00 |
+| 6.67 % (replication, seeds 0–2) | −0.00 | +5.33 | −3.00 | +1.00 | +0.83 |
+| **8.72 % (independent pool)** | −0.26 | +5.08 | −3.26 | +0.74 | **+0.58** |
+| 10.00 % (replication, all seeds) | −0.42 | +4.92 | −3.42 | +0.58 | +0.42 |
+| 13.33 % (replication, seeds 3–5) | −0.83 | +4.50 | −3.83 | +0.17 | **0.00** |
+
+**A corner-free estimate.** Fitting main effects plus all six two-way terms on the **15 non-corner cells only** — an estimate that does not use `c0000` at all — gives, per task, then averaged over 25 tasks ($t_{24}$):
+
+| document | corner-free effect | se | 90 % CI |
+|---|---|---|---|
+| `prove` | −0.10 pp | 0.97 | [−1.76, +1.56] |
+| `root` | **+2.57 pp** | 1.08 | **[+0.71, +4.42]** |
+| `subtract` | **−1.60 pp** | 0.93 | **[−3.19, −0.01]** |
+| `tester` | +0.40 pp | 1.00 | [−1.31, +2.11] |
+| **mean** | **+0.32 pp** | | |
+
+**The pre-registered estimate survives in sign but not in size: +1.17 pp with the measured corner, +0.32 pp without it.** This is post hoc and it does not replace the pre-registered number — the pre-registered analysis is over all 16 cells by design, and choosing a 15-cell subset after seeing the corner would be precisely the kind of selection the pre-registration exists to prevent. It is reported because it shows *how much* of the headline rests on one cell, and because a reader who doubts that cell deserves the number that does not use it.
+
+**The bundle, on independent data only.** The replication reused seed *indices* 0–2, and a direct check shows why that matters: of the 149 `(task, condition, seed)` keys shared between the main run and the replication, **138 (92.6 %) have identical outcomes** — so reusing a seed index mostly replays the same trajectory, and those draws are not independent. Restricting to genuinely independent data (main run seeds 0–2 + replication seeds 3–5):
+
+| | $c0000$ | $c1111$ | difference |
+|---|---|---|---|
+| rollouts | 13/149 = 8.72 % | 15/150 = 10.00 % | |
+| **task-level** $D_t$ | | | **+1.33 pp** (se 2.53), 90 % CI [−3.00, +5.66] |
+| task-clustered sign-flip, two-sided | | | **p = 0.811** |
+
+**+1.33 pp.** Four documents at the corner-free per-document rate would give $4 \times 0.32 = 1.3$ pp. The bundle effect and the per-document effect agree, both are indistinguishable from zero, and the +8.00 pp that appeared twice was the same low corner cell seen through a partially replayed seed set.
+
+**One reading of the whole study.** The pre-registered per-document effect is +1.17 pp and equivalent to zero within ±5 pp. Every exploratory structure that looked interesting — the +8 pp bundle, the saturating dose curve, the concave curvature, the "departure from additivity" — is what a single displaced corner cell produces in a $2^4$ design, and all of it collapses to ≈0 on independent data and on a corner-free estimate. The honest conclusion is the **boring** one, and it is the one the data support: **four prompt-only skill documents worth 0.3–1.2 pp each, on a task suite where more than half the tasks cannot respond.**
