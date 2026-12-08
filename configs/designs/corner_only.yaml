@@ -1,0 +1,28 @@
+# CORNER-ONLY design: measures the all-off cell (c0000) many times.
+#
+# Why: the study's own diagnosis (RESULTS section 14) is that the all-off cell
+# is measured with the same noise as any other cell but enters EVERY contrast,
+# and that a corner drawn at 3/74 raised the bundle contrast's false-positive
+# rate from 7.3 % to 21.3 %. The paper's first recommended remedy is to
+# "measure the all-off cell on a larger sample than the rest of the grid".
+# This run is that remedy, applied.
+#
+# Single condition, so every rollout is an independent measurement of the same
+# quantity. Condition name matches the main run's c0000 so the analyses can
+# pool the two directly.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
+conditions:
+  - name: c0000
+    skill_ids: []

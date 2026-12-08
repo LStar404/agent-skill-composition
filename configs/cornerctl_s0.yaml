@@ -1,0 +1,42 @@
+# CORNER CONTROL (c1111) - shard 0 of 2, replica port 8000.
+#
+# Applies the paper's own first recommendation: measure the all-off cell on a
+# larger sample than the rest of the grid. Single condition (c0000), 12 seed
+# indices, configuration identical to the main run (max_turns 16, bash_timeout
+# 60) so the new draws pool with it directly.
+#
+# seeds 3-11 are fresh (reusing an index replays 92.6 % of outcomes); seeds 0-2
+# overlap the main run and are reported as a sensitivity check only.
+corpus_root: data/corpus/pstack
+design_path: configs/designs/corner_ctl.yaml
+tasks_root: data/external/polyglot-benchmark
+lang: python
+task_ids:
+  - dot-dsl
+  - go-counting
+  - grep
+  - list-ops
+  - pig-latin
+  - pov
+  - react
+  - robot-name
+  - sgf-parsing
+  - transpose
+  - two-bucket
+  - wordy
+  - zipper
+seeds: 12
+base_url: http://127.0.0.1:8000/v1
+model: q3-14b-awq
+agent:
+  max_turns: 16
+  bash_timeout: 60
+  max_observation_chars: 2000
+  max_completion_tokens: 2048
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  enable_thinking: false
+  token_cap: 200000
+  verify_timeout: 120

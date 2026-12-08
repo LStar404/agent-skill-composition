@@ -1,0 +1,36 @@
+# CORNER-CONTROL design: measures the all-on cell (c1111) many times.
+#
+# Symmetric partner of corner_only.yaml: c1111 and c0000 carry the same weight
+# (1/8) in the per-document contrast, so re-measuring only the cell that drew
+# low would be selection on the outcome. See PREREG_POSTHOC.md.
+#
+# Why: the study's own diagnosis (RESULTS section 14) is that the all-off cell
+# is measured with the same noise as any other cell but enters EVERY contrast,
+# and that a corner drawn at 3/74 raised the bundle contrast's false-positive
+# rate from 7.3 % to 21.3 %. The paper's first recommended remedy is to
+# "measure the all-off cell on a larger sample than the rest of the grid".
+# This run is that remedy, applied.
+#
+# Single condition, so every rollout is an independent measurement of the same
+# quantity. Condition name matches the main run's c0000 so the analyses can
+# pool the two directly.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
+conditions:
+  - name: c1111
+    skill_ids:
+      - principle-fix-root-causes
+      - principle-prove-it-works
+      - principle-subtract-before-you-add
+      - principle-test-behavior-not-implementation
