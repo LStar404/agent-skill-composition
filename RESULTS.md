@@ -658,3 +658,23 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 `[OBSERVED]` **So the paper's answer to "do these documents help?" is a qualified no, with a real adverse finding attached.** On a pool chosen without reference to any pass rate, across three budgets that triple the share of runs reaching a graded answer, these four documents show **no detectable improvement** and a **systematically increasing cost in turns that lowers the measured success rate**. That is a more useful result than a null, and it is the one the measurements support.
 
 `[OBSERVED]` The 48-turn arm is at 418 of 420 rollouts (2 still running); its numbers above are final to that coverage. This is the seventh estimate in the project revised by a completed arm, which is why the last four rounds have all been corrections of my own earlier readings.
+
+## 21. The cross-model arm: the null replicates on a responsive instrument (`MEASURED`)
+
+The full 2^4 factorial re-run on the hosted model — **same 25 frozen tasks, same four documents, same 16 cells, fresh seed indices 200–202**, three seeds per cell. This is the arm that the calibration made worth running: on these tasks the hosted model is **59.3 % pooled with 9 of 25 tasks informative**, against 11 % pooled and 13 of 25 dead for the local 14B.
+
+`[MEASURED]` **1,157 rollouts, 1 error.** Submission 0.606, success 0.683, 24 of the 25 tasks have all 16 cells populated.
+
+| quantity | estimate | p |
+|---|---|---|
+| per-document: `prove` | **+0.69 pp** | 0.583 |
+| per-document: `root` | **+1.22 pp** | 0.252 |
+| per-document: `subtract` | **+2.08 pp** | 0.076 |
+| per-document: `tester` | **+0.35 pp** | 0.809 |
+| **all-on minus none** | **+6.94 pp, 95 % CI [−6.81, +20.70]** | **0.307** |
+
+`[OBSERVED]` **This is the cross-model result the paper wanted, and it is a replication of the null rather than of the effect.** On an instrument where 36 % of the suite can respond, at 68 % success rather than 11 %, with a 1M-token context instead of a 16-turn cap, the same four documents produce a bundle contrast of **+6.94 pp with an interval spanning zero** and per-document effects of **+0.4 to +2.1 pp, none significant**. The local study gave +8.00 pp on the same tasks (which then failed replication) and +1.17 pp per document.
+
+**So the null is not an artefact of a weak model, a dead task suite, or a starved harness.** The one thing that changed materially between the two studies is that the effect is now measurable at all — and it is still not distinguishable from zero.
+
+`[OBSERVED]` What this does and does not settle. It settles the objection "your null is because your model was too weak and your tasks were too dead", which was the reviewer's main doubt about the whole line. It does not settle whether these four particular documents are inert in general: a curated skill library on realistic multi-file tasks is a different intervention, and SkillsBench's audit says that one is real (+15.3 pp after grader corrections). The honest combined claim is narrow: **four short principle documents, on short verifiable exercises, do nothing measurable — and this replicates on a strong model.**
