@@ -96,13 +96,19 @@ Shipped as `analysis/sbaudit.py::decompose`.
 
 **The detector.** Run, per exercise, the gold solution **three times** and require the same parsed pass count each time, then require the **pristine stub to fail**. Shipped as `tasks.selfcheck` with `langs.py` profiles.
 
-**Prevalence.** Across **211 verified Exercism exercises** (Python 142, Go 39, Rust 30):
+**Prevalence, in two frames.** The number that matters for a leaderboard is the one measured on the benchmark's **own** task list; the number that matters for a library of exercises is the larger track.
+
+*Aider's polyglot benchmark itself* — 103 exercises across the three languages we could verify end to end (Python 34, Go 39, Rust 30):
 
 | defect | count | exercises |
 |---|---|---|
-| stub awards a pass | **5** | `counter`, `ledger`, `markdown` (Go); `ledger`, `markdown` (Python) |
-| reference solution fails its own tests | **2** | `paasio`, `error-handling` (Python) |
-| **total** | **7 / 211 = 3.3 %** | |
+| stub awards a pass | **3** | `counter`, `ledger`, `markdown` (Go) |
+| reference solution fails its own tests | **1** | `paasio` (Python) |
+| **total** | **4 / 103 = 3.9 %** | |
+
+So **3.9 % of that leaderboard's tasks either cannot be failed by doing nothing or cannot be passed by the correct answer**, in the languages checked. The remaining languages (JavaScript 49, Java 47, C++ 26) were not verified: the toolchains are installed but no verifier drivers exist for them, and we report the gap rather than assume the rate transfers.
+
+*The full Exercism Python track* — 142 exercises, the library these are drawn from: **5 stub-pass** (`ledger`, `markdown` in Python plus the three Go ones) and **2 gold-fail** (`paasio`, `error-handling`), i.e. **7 / 211 = 3.3 %** once the Go and Rust sets are included.
 
 A language-specific trap found by the same gate: in Rust, **620 of 650 tests (95.4 %)** across **30 of 30** exercises carry `#[ignore]`, so a runner without `--include-ignored` runs **one** test per exercise. Aider's runner does pass that flag, so its leaderboard is not affected — which is why the audit reports the check rather than an accusation.
 
