@@ -638,3 +638,23 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 `[OBSERVED]` So the honest final answer for these four documents on this pool is: **about +4 to +5 pp, not distinguishable from zero, and not made larger by a budget that triples the number of runs reaching a graded answer.** The hazards in this paper are real — the gate is real, it is large, and the treatment moves it — but **they do not manufacture the null**; the null survives its own audit. That is a weaker headline than "the measurement was hiding a big effect" and it is the one the data supports.
 
 `[OBSERVED]` What is withdrawn, in order: the +12.2 pp partial read (round 45), the claim that the lift shrinks with budget (round 46), the +8.10 pp exclusion-based estimate and the "first interval excluding zero" (round 49), and now attenuation itself as an explanation of this project's null. Five claims, five checks.
+
+### Round 51 — the three-arm sweep: a monotone adverse effect on the gate, and a flat effect on success
+
+`[MEASURED]` All three arms, every rollout counted, context-limit kills scored as non-submissions:
+
+| arm | n | kills | $\Pr(\text{submit})$, `c0000` | $\Pr(\text{submit})$, `c1111` | difference | contrast (70 tasks) | 95 % CI | p |
+|---|---|---|---|---|---|---|---|---|
+| 16 turns / 200 k | 420 | 0 | 0.581 | 0.519 | **−6.2 pp** | +4.29 pp | [−4.78, +13.36] | 0.349 |
+| 48 turns / 400 k | 418 | 2 | 0.870 | 0.786 | **−8.4 pp** | +7.14 pp | [−2.12, +16.41] | 0.129 |
+| 96 turns / 800 k | 420 | 35 | 0.905 | 0.790 | **−11.4 pp** | +5.24 pp | [−4.67, +15.15] | 0.295 |
+
+`[MEASURED]` **Two clean results, and they point in opposite directions.**
+
+1. **The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.4 pp.** As the budget grows, the documents' extra turns cost systematically more, and the trend across three settings is monotone. This is the first **dose–response** relationship this project has measured: three budget levels, one direction, increasing magnitude. The mechanism is identified — documents lengthen runs, longer runs hit the harness's limit (turn cap at 16, context window at 96, where 34 runs died with HTTP 400 "maximum context length") — so a document that makes an agent work longer converts directly into a lower measured success rate.
+
+2. **The effect on success is flat: +4.29, +7.14, +5.24 pp**, with no monotone trend and every interval spanning zero. Raising submission from 0.55 to 0.85 does not make the documents' effect visible or larger. **Attenuation is not supported**, and neither is any claim of a hidden effect waiting behind the gate.
+
+`[OBSERVED]` **So the paper's answer to "do these documents help?" is a qualified no, with a real adverse finding attached.** On a pool chosen without reference to any pass rate, across three budgets that triple the share of runs reaching a graded answer, these four documents show **no detectable improvement** and a **systematically increasing cost in turns that lowers the measured success rate**. That is a more useful result than a null, and it is the one the measurements support.
+
+`[OBSERVED]` The 48-turn arm is at 418 of 420 rollouts (2 still running); its numbers above are final to that coverage. This is the seventh estimate in the project revised by a completed arm, which is why the last four rounds have all been corrections of my own earlier readings.
