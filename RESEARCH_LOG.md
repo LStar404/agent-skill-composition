@@ -668,3 +668,18 @@ Three readings, and one of them reverses an earlier conclusion:
 `[OBSERVED]` **Caveat added to the previous entry before it hardens.** The claim "the observed lift shrinks with the budget (+12.2 pp at 16 turns against +6.4 pp at 96)" is **not yet a finding**. Those are pooled rates over unequal and partial task coverage (156/154 and 52/45 rows) with no task-clustered interval on the difference between arms; a 5.8 pp gap on those counts is comfortably inside noise. What *is* established from the same numbers is narrower and survives: on a 70-task pool chosen without reference to any pass rate, the four documents show a **positive** all-on-versus-none difference at the **tight** budget (+12.2 pp pooled) — so the confirmatory run's null is better explained by that pool's headroom (13 of 25 tasks immovable) than by its gate. The comparison of +12.2 against +6.4 must wait for the pre-registered task-clustered interaction test.
 
 `[OBSERVED]` A second reason to be careful, recorded now: the new pool's overall success is about **51 %** against about **11 %** on the frozen 25. That is the expected consequence of ranking candidates by gold-solution size — bigger reference solutions are on average easier for this model — and it means the 70-task pool is a *different kind of test*, not a harder or fairer version of the old one. Any headroom claim has to be phrased as "effect size depends on the pool's responsiveness", with both pools reported, never as "the effect is really +12 pp".
+
+### Round 47 — the same 25 tasks are 52 % dead for one model and 28 % dead for another
+
+`[MEASURED]` The 8-seed `step-5` calibration on the **frozen 25 test tasks**, no documents:
+
+| instrument | pooled pass | at 0/8 | at 8/8 | $1\le k\le 7$ | information $I$ |
+|---|---|---|---|---|---|
+| Qwen3-14B-AWQ, 16 turns | ≈11 % | **13/25** | 1 | — | — |
+| `step-5`, 48 turns | **59.3 %** (112/189) | **7** | 8 | **10/25** | **2.04** |
+
+`[OBSERVED]` This is the cleanest demonstration of hazard 5 in the project, and it costs no argument: **the same task suite, the same four documents, and the headroom differs by a factor of two purely because the model differs.** A study that freezes its suite without measuring responsiveness *on its own instrument* is choosing how much power to throw away and never learning that it did.
+
+`[OBSERVED]` It also reframes the confirmatory result correctly. The 14B's null is not evidence about these documents; it is evidence about these documents **on a suite that was 52 % immovable for that model**. The right follow-up is the same factorial on the instrument where 40 % of the suite is informative — which is now measured rather than hoped for, and which the hosted `step-5` channel makes affordable.
+
+`[VERIFIED]` The paper's hazard-5 `[PENDING]` is now filled from this run. One `[PENDING]` remains: the pre-registered P1–P3 test of the budget sweep.

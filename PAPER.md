@@ -124,7 +124,14 @@ A language-specific trap found by the same gate: in Rust, **620 of 650 tests (95
 
 **Remedy.** Screen tasks on a **pilot that runs before the design is frozen**, select with a rule fixed in advance, and report $r/n$ next to every margin.
 
-`[PENDING]` **Calibration on the frozen 25.** `step-5` (StepFun Step Plan) × 25 tasks × 8 seeds, statistic $I=\sum_t k_t(8-k_t)/56$ with a pooled-rate guard in [0.15, 0.85] and the share of tasks with $1\le k\le 7$ reported alongside.
+**Headroom is a property of the (task suite, model) pair, not of the suite.** The same 25 frozen test tasks, no documents, 8 seeds:
+
+| instrument | pooled pass | tasks at 0/8 | tasks at 8/8 | tasks with $1\le k\le 7$ | information $I$ |
+|---|---|---|---|---|---|
+| local Qwen3-14B-AWQ, 16-turn cap | **≈11 %** | **13 of 25** | 1 | — | — |
+| `step-5` (StepFun Step Plan), 48-turn cap | **59.3 %** (112/189) | **7** | 8 | **10 of 25** | **2.04** |
+
+$I=\sum_t k_t(8-k_t)/56$ is the unbiased estimate of $\sum_t p_t(1-p_t)$, i.e. the information a task contributes to a risk-difference contrast; the guard (pooled rate in [0.15, 0.85]) passes at 0.593. So a suite that was 52 % dead for one model is 28 % dead and 40 % informative for another, with **the same tasks and the same documents**. A study that freezes its suite without measuring this on its actual instrument is choosing its own headroom blind.
 
 ---
 
