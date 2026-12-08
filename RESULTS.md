@@ -324,8 +324,8 @@ It also retroactively explains the floor: study 1's 13 unsolved tasks had 958 of
 
 Raw rates, unpaird: cap 16 gives 4.05 % → 12.0 % (+7.95 pp), cap 48 gives 5.48 % → 13.7 % (+8.22 pp). Whatever the documents do, they do it equally well with 16 turns or 48.
 
-**This refutes the interpretation I offered in §11**, and the correction matters:
+**What this does to §11's interpretation.** §11 concluded that the turn budget was "the binding constraint on what could be measured". That was too strong, and this run relocates the claim:
 
-> The turn budget was **not** the binding constraint on success. It was a binding constraint on *measurement* — it throttled how often the agent submitted, not how often it was right. When the gate is opened, the agent spends three times the turns and twice the tokens and converts that into **no additional successes**; the binding constraint is the model's ability to solve these tasks, and it is not relieved by budget.
+> Raising the turn budget **moved the gate but barely moved the outcome**: submission rose from 19.5 % to 51.4 % while success rose from 8.05 % to 9.46 %, and the binding constraint **moved to the 200k-token cap** (45.3 % of rollouts) rather than disappearing. On this evidence the extra turns are converted into failed submissions, not successes — but because the budget was not fully relaxed, because two settings changed at once, and because the seeds were reused, the honest statement is **"additional turns did not buy success in this run"**, not "the turn budget is not a constraint".
 
-§11's measurement stands and its mechanistic account stands — success *is* gated on submitting, and the documents do not move that gate. What does not stand is the inference that relieving the gate would raise success. It does not.
+§11's measurement and its mechanistic account stand: success *is* gated on submitting (90.9 % of successes came through a submission) and the documents do not move that gate. What does not stand is the inference that relieving the gate would raise success.
