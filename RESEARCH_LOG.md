@@ -515,3 +515,35 @@ Screening errors: 0 across all three runs. Selected-set `(R,C)` patterns are mos
 `[VERIFIED]` So the three-fold swing in point estimate is what three-to-nine successes out of seventy-five look like. That does not make the +8 pp safe — it means the honest caveat is "the no-document cell is estimated from 3 of 75 rollouts, and a rerun of the identical condition returned 9 of 75", which is a precision statement, not a confound. There is no configuration difference to hunt for.
 
 `[OBSERVED]` This also disposes of one of the two fixes I had been considering for the follow-up. Had the swing been a config or version artefact, the content-versus-length study could have proceeded on the old baseline. It is not, so the only way to tighten that cell is more rollouts.
+
+### Round 40 — the remedy applied, and the archive built and verified
+
+`[MEASURED]` **The paper's own first recommendation was applied.** §16 recommended "measure the heavy cells on a larger sample than the rest of the grid". Under the rule committed in `PREREG_POSTHOC.md` **before the runs finished** (`51f8326`), both cells that carry weight $1/8$ in the per-document contrast were re-measured with 12 seed indices each:
+
+| cell | pre-registered | re-measured (one obs per key) |
+|---|---|---|
+| `c0000` (all-off) | 4.05 % (3/74) | **9.70 % (29/299)** |
+| `c1111` (all-on) | 12.00 % (9/75) | **8.03 % (24/299)** |
+
+Re-evaluating the pre-registered estimator with those cells:
+
+| estimate | value | 95 % CI |
+|---|---|---|
+| pre-registered, as measured | **+1.17 pp** | [−0.32, +2.66] |
+| `c0000` replaced | **+0.45 pp** | [−1.12, +2.02] |
+| **both heavy cells replaced** | **−0.04 pp** | **[−1.15, +1.07]** |
+| corner-free (independent of `c0000`) | **+0.32 pp** | — |
+
+and the bundle contrast falls from **+8.00 pp to −1.67 pp**. The analysis rule predicted the direction and magnitude in advance: the corner-pinned estimator meets the corner-free +0.32 pp at a corner rate of **10.85 %**, and the measured 9.70 % lands just past it. Two routes with different data and different assumptions — pinning the corner versus ignoring it — now agree on ≈+0.3–0.5 pp.
+
+`[VERIFIED]` **The archive was built and then tested by restoring it**, not by trusting it:
+
+- `~/research/archive/skc-v1.1-20261208/` on the host — **49 MB**, 3,693 rollouts, repo bundle, docs, trajectories, per-rollout workspaces (without build trees), environment capture, and server-side provenance.
+- **Every file checksums**: 1,299 files verified with `sha256sum -c`, zero mismatches.
+- **The bundle restores**: `git clone repo/skc.bundle` gives HEAD `7912f99` with tags `v1.0` and `v1.1`.
+- **The headline reproduces from the archive alone**: +1.17 pp, se 0.72, 90 % CI [−0.07, +2.40], TOST EQUIVALENT.
+- **Copied off the host**: `archive/skc-archive-v1.1.tar.gz` locally, sha256 `b2f9bb45…` identical at both ends — a copy that exists only on the same machine does not count as an archive.
+
+`[OBSERVED]` The secrets scan initially flagged 15 files. All were **CPython 3.9.7 public test fixtures** (`Lib/test/*.pem`) inside one agent workspace that had downloaded and extracted the entire CPython source tree to work around a missing interpreter — 124 MB of the archive, reproducible from the command in that rollout's trajectory. Those downloads are now excluded from the workspace tarballs, which removed 66 MB and the false positives together; the scan is clean and the exclusion is documented in the archive's own README.
+
+`[OBSERVED]` The server working copy had drifted ~20 commits behind (GitHub was unreachable from that host for much of the session, so files were being copied by hand). It was re-synced from a `git bundle`, after snapshotting the pre-sync state into the archive, after verifying that no server-only commits existed and that the 8 files differing from the bundle differed only in line endings, and with the 2 genuinely server-only configs preserved. It now sits at `7912f99` with a clean tree.
