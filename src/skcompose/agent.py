@@ -42,7 +42,7 @@ import json
 import logging
 import time
 import traceback
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import probes, sandbox, tasks
@@ -65,6 +65,97 @@ SUBMIT_REJECTED: str = (
 )
 
 VERIFY_OUTPUT_CAP: int = 2000
+
+# Final-solution capture bounds. The code-size follow-up (analysis/size.py)
+# measures the comment-stripped token count of the agent's final solution
+# against the gold, so the source has to be logged. The caps keep one
+# pathological run from bloating the results file; an over-cap file is stored
+# truncated and COUNTED in Rollout.solution_truncated, never silently cut.
+SOLUTION_CAPTURE_MAX_CHARS: int = 20000
+SOLUTION_CAPTURE_MAX_FILES: int = 20
+
+
+def _read_bytes(path: Path) -> bytes | None:
+    """Return the file's bytes, or None if it is missing or unreadable."""
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def _norm_rel(rel: str) -> str:
+    """Normalise a workspace-relative path to posix form for comparison."""
+    return PurePosixPath(str(rel).replace("\\", "/")).as_posix()
+
+
+def _is_python_test_file(rel: str, test_path: str) -> bool:
+    """True for the graded test file and conventional test modules/conftest."""
+    name = PurePosixPath(rel).name
+    if _norm_rel(rel) == _norm_rel(test_path):
+        return True
+    return (name.startswith("test_") or name.endswith("_test.py")
+            or name == "conftest.py")
+
+
+def _read_capped(path: Path) -> tuple[str, bool] | None:
+    """Read text exactly as stored (utf-8, no newline translation), capped.
+
+    Returns (content, truncated), or None when the file is missing or not
+    valid utf-8. newline="" keeps CRLF byte-identical to what was graded.
+    """
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            data = fh.read(SOLUTION_CAPTURE_MAX_CHARS + 1)
+    except (OSError, UnicodeDecodeError) as exc:
+        logger.debug("solution capture: cannot read %s: %s", path, exc)
+        return None
+    if len(data) > SOLUTION_CAPTURE_MAX_CHARS:
+        return data[:SOLUTION_CAPTURE_MAX_CHARS], True
+    return data, False
+
+
+def _capture_solution(task: Task, workspace: Path) -> tuple[dict[str, str], int]:
+    """Collect the final solution source from the workspace. Never raises.
+
+    Which files: always `task.solution_path`. For a Python task, other
+    non-test `.py` files in the solution's directory are included too, since
+    a Python solution can legitimately be split across modules; the graded
+    test file, `test_*.py`, `*_test.py` and `conftest.py` are excluded so the
+    measurement is of the agent's code and not the harness's.
+    """
+    files: dict[str, str] = {}
+    truncated = 0
+    try:
+        if not workspace.is_dir():
+            return files, truncated
+        sol_rel = _norm_rel(task.solution_path)
+        candidates: list[str] = [sol_rel]
+        if getattr(task, "lang", "python") == "python":
+            sol_dir = (workspace / sol_rel).parent
+            if sol_dir.is_dir():
+                for p in sorted(sol_dir.glob("*.py")):
+                    if not p.is_file():
+                        continue
+                    rel = p.relative_to(workspace).as_posix()
+                    if rel == sol_rel or _is_python_test_file(rel, task.test_path):
+                        continue
+                    candidates.append(rel)
+        for rel in candidates[:SOLUTION_CAPTURE_MAX_FILES]:
+            path = workspace / rel
+            if not path.is_file():
+                logger.debug("solution capture: %s absent", path)
+                continue
+            got = _read_capped(path)
+            if got is None:
+                continue
+            content, cut = got
+            files[rel] = content
+            if cut:
+                truncated += 1
+    except Exception:
+        logger.warning("solution capture failed for task %s",
+                       getattr(task, "id", "?"), exc_info=True)
+    return files, truncated
 
 
 def _read_bytes(path: Path) -> bytes | None:
@@ -297,13 +388,16 @@ class AgentRunner:
             ok, out = tasks.verify(task, workspace, cfg.verify_timeout)
             probe_vals = _with_guard_probe(
                 probes.compute(task, trajectory, workspace=workspace), n_submit_rejected)
+            # Capture last, after grading, so it reads exactly what was graded.
+            sol_files, sol_trunc = _capture_solution(task, workspace)
             _write_trajectory(traj_path, trajectory)
             return _make_rollout(
                 **base, success=bool(ok), stopped_reason=stopped, turns=n_turns,
                 prompt_tokens=pt_total, completion_tokens=ct_total,
                 wallclock_s=time.monotonic() - t0, probes=probe_vals,
                 verify_output=str(out or "")[:VERIFY_OUTPUT_CAP], error=None,
-                n_truncated=n_truncated, sampler=dict(sampler_record))
+                n_truncated=n_truncated, sampler=dict(sampler_record),
+                solution_files=sol_files, solution_truncated=sol_trunc)
         except Exception:
             err = traceback.format_exc()
             logger.error("%s: rollout error\n%s", name, err)
@@ -318,9 +412,11 @@ class AgentRunner:
                 logger.exception("%s: probes failed on error path", name)
                 probe_vals = {}
             probe_vals = _with_guard_probe(probe_vals, n_submit_rejected)
+            sol_files, sol_trunc = _capture_solution(task, workspace)
             return _make_rollout(
                 **base, success=False, stopped_reason="error", turns=n_turns,
                 prompt_tokens=pt_total, completion_tokens=ct_total,
                 wallclock_s=time.monotonic() - t0, probes=probe_vals,
                 verify_output="", error=err,
-                n_truncated=n_truncated, sampler=dict(sampler_record))
+                n_truncated=n_truncated, sampler=dict(sampler_record),
+                solution_files=sol_files, solution_truncated=sol_trunc)

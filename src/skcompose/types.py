@@ -135,6 +135,19 @@ class Rollout:
     n_truncated: int = 0
     verify_output: str = ""
     sampler: dict = field(default_factory=dict)
+    # Final-solution capture for the code-size follow-up.
+    #
+    # analysis/size.py measures the comment-stripped token count of the
+    # agent's final solution against the gold solution, so the final source
+    # has to be logged. `solution_files` maps a workspace-relative path to the
+    # file's final content, read exactly as graded (byte-identical, including
+    # line endings). Capture is bounded (per-file and file-count caps) so one
+    # pathological run cannot bloat the results file; an over-cap file is
+    # stored truncated and counted in `solution_truncated` rather than
+    # silently cut, so the analysis can flag or exclude those rows.
+    # Missing/unreadable files are simply absent from the dict.
+    solution_files: dict[str, str] = field(default_factory=dict)
+    solution_truncated: int = 0
 
     def to_json(self) -> str:
         """Serialise to one JSONL line. Key order is fixed so logs are diffable."""
