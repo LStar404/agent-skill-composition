@@ -78,3 +78,35 @@ Root cause: `max_completion_tokens` was 1024, which is far too small for a think
 **Second, independent bug found in the same run: duplicate rollouts.** The pilot directory ended up with 47 rows where 32 were expected, with some tasks appearing twice per condition. Two runner processes had been started against the same run directory (a watchdog and a manual launch), and the resume logic reads the completed-triple set **once at start**, so both processes concluded the grid was empty and both ran it. `results.jsonl` then contains duplicates, which `to_matrix` correctly refuses ("duplicate rollout for (task_id, condition, seed)") — the guard worked, but only after the compute was wasted. Consequence: a run directory must have **exactly one writer**. A lock file is required before any multi-hour run; until then launches are serialised by hand.
 
 **What survives from this run.** The pipeline itself is validated on a real model: HTTP 200s, multi-turn loop, per-turn observations, trajectory JSONL, token accounting, and a grader that restored the pristine test file. That is the only claim this run supports.
+
+---
+
+## F9 — The pre-registered replication of our own headline failed
+
+`[MEASURED]` The all-four-versus-none bundle contrast of **+8.00 pp (p = 0.031)** was the most quotable number in the study. It did not survive.
+
+| analysis | $c0000$ | $c1111$ | difference |
+|---|---|---|---|
+| pre-registered, fresh seeds 3–5 | 13.33 % | 8.00 % | **−5.33 pp** (one-sided p = 0.88) |
+| seeds 0–2 (replay of the main run's draws) | 6.67 % | 10.67 % | +4.00 pp |
+| independent pool (main + seeds 3–5) | 8.72 % | 10.00 % | **+1.33 pp, p = 0.81** |
+
+**Root cause, quantified afterwards.** In a $2^4$ factorial a single displaced corner cell shifts every effect by $\delta(-1)^{|S|}/8$. Our no-document cell drew **4.05 %**, the lowest of five independent measurements of the same condition (4.05, 5.33, 6.67, 8.72, 13.33 %). Setting the corner to the independent-pool value moves the headline from +1.17 pp to **+0.58 pp**; a corner-free fit that never uses that cell gives **+0.32 pp**. The bundle effect, the saturating dose curve, the negative quadratic term and the "departure from additivity" are **all the same artefact**.
+
+**What was learned that transfers:** the no-document cell is the least stable quantity in this design, so any contrast anchored on it inherits its variance; and a $2^4$ factorial with one displaced corner produces a *coherent-looking* pattern of main effects, interactions and curvature that is entirely spurious. This is a reusable warning for anyone running factorial ablations of agents.
+
+## F10 — A "replication" that reuses seed indices is not a replication
+
+`[MEASURED]` The turn-budget experiment reproduced the bundle contrast at **+8.00 pp against +8.00 pp**, and I read that as confirmation. A direct check afterwards: of the 149 `(task, condition, seed)` keys shared between the main run and the replication, **138 (92.6 %) have identical outcomes**. Reusing a seed index mostly replays the same trajectory, so those draws are not independent — the near-identical value should have been a warning, not evidence. The genuinely fresh seeds gave **−5.33 pp**.
+
+## F11 — Three verifier defects found by building the multi-language pool
+
+`[MEASURED]` Extending the harness to Go and Rust rejected 11 of 114 exercises, and every rejection would have corrupted a success rate:
+
+- **3 Go exercises (`counter`, `ledger`, `markdown`) whose shipped stub already passes its own tests** — an agent could submit the untouched stub and be scored a success. Invisible to any harness that only checks "does the verifier run".
+- **8 Rust exercises whose gold solution cannot build offline**, because `.meta/example.rs` imports crates the exercise's `Cargo.toml` never declares (Exercism supplies them server-side). Tried the rsproxy mirror and a cache warm: `cargo fetch` exits 0 and fetches nothing, because the manifest lists no dependencies.
+- **Rust under-tests silently without `--include-ignored`**: 11 of 12 tests in `accumulate` carry `#[ignore]`, and a plain `cargo test` reports `1 passed; 11 ignored` with **exit 0**. A naive verifier grades a one-in-twelve solution as a pass.
+
+## F12 — The follow-up experiment was not launched, and that is the right outcome
+
+`[MEASURED]` 91 tasks were verified and screened with 546 rollouts: **15 of 91 were responsive** (python 9/33, go 6/36, rust 0/22; Rust had 0 successes in 264 rollouts, pooled 95 % upper bound 1.13 %). A within-task content contrast over 15 tasks carries an MDE near **14 pp** against a ±5 pp margin. Launching it would have reproduced the confirmatory study's dilution problem at twice the cost on a worse task base. Recorded as a success of the pre-launch screening, not as a failure of execution.

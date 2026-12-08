@@ -98,3 +98,47 @@ These are analysed by `single_block_contrasts`, which forms the real-vs-control 
 - `run-id` embeds the model and the design, e.g. `pilot-q3-8b-3f-s1`.
 - Never re-use a run directory across models or designs; resume is by (task, condition, seed) and would silently mix them.
 - Record the git commit of `skcompose` used, in `RESULTS.md`, next to the numbers.
+
+---
+
+## Runs executed after the confirmatory study closed
+
+All four are archived under `results/` and reproducible from the committed configs.
+
+### E6 — Turn-budget quasi-experiment (2026-12-08)
+
+| | |
+|---|---|
+| Question | §11 found 80.8 % of the confirmatory run stopped at `turn_cap`. Does raising the budget raise success? |
+| Design | two cells only (`c0000`, `c1111`) of the main factorial, same 25 frozen tasks, `max_turns` **16 → 48**, `bash_timeout` 60 → 120, 3 seeds |
+| Configs | `configs/turncap_s0.yaml`, `configs/turncap_s1.yaml` → `configs/designs/turncap_2cond.yaml` |
+| Run ids | `tc0` (`runs/turncap_s0`), `tc1` (`runs/turncap_s1`) |
+| Rollouts | 150 planned, **148 recorded** (2 missing, not shown to be balanced) |
+| Result | submission 19.5 % → **51.4 %**; success 8.05 % → **9.46 %**; $\Pr(\text{success}\mid\text{submit})$ 34.5 % → 18.4 %; `token_cap` became the dominant stop (45.3 %); bundle DiD **+0.00 pp** [−4.7, +4.7] |
+| Caveats | **two settings changed at once**; budget not fully relaxed; seed indices reused (which replays 92.6 % of outcomes) |
+| Analysis | `python -m skcompose.analysis.turncap --base ... --raised ...` |
+
+### E7 — Pre-registered replication of the bundle contrast (2026-12-08)
+
+| | |
+|---|---|
+| Hypothesis | committed **before** any outcome was read: one-sided, $c1111-c0000>0$, α = 0.05 |
+| Design | identical configuration to the main run, 6 seed indices, fresh run directory; **analysed on seeds 3–5 only** because seeds 0–2 replay the main run's draws |
+| Configs | `configs/replicate_s0.yaml`, `configs/replicate_s1.yaml` |
+| Run ids | `reps0`, `reps1` |
+| Rollouts | **299** (of 300 planned) |
+| Result | **seeds 3–5: −5.33 pp, one-sided p = 0.88** — the hypothesis fails in the wrong direction. Seeds 0–2: +4.00 pp. All 6: −0.67 pp. **Independent pool (main seeds 0–2 + seeds 3–5): +1.33 pp, task-clustered sign-flip p = 0.81** |
+| Consequence | the +8.00 pp bundle effect is withdrawn; see RESULTS §13–§14 |
+
+### E8 — Pool verification and screening (2026-12-08)
+
+| | |
+|---|---|
+| Purpose | build a task pool large enough for the content-versus-length follow-up |
+| Toolchains | node 20.18.1, go 1.22.10, rust 1.100.1, OpenJDK 21.0.13 installed under `$HOME` without sudo (go.dev and HuggingFace are blocked from this host; China mirrors used) |
+| Verification gate | gold solution must pass **three times with identical parsed counts**, then the pristine stub must **fail** |
+| Outcome | **91 tasks verified** (python 33, go 36, rust 22). Rejected: 3 Go exercises whose **shipped stub already passes its own tests**; 8 Rust exercises whose gold **cannot build offline** (undeclared `itertools`/`permutohedron`) |
+| Screening | 3 arms (`c_empty`, `c_allreal`, `c_allctrl` at layer `generic`) in **one run per language**, 2 seeds, 546 rollouts, 0 errors |
+| Result | **15 of 91 responsive** (python 9/33, go 6/36, rust 0/22). Rust: 0 successes in 264 rollouts, pooled 95 % upper bound 1.13 % |
+| Decision | the follow-up was **not launched**: a within-task contrast over 15 tasks has MDE ≈14 pp against a ±5 pp target |
+| Analysis | `python -m skcompose.analysis.screen --results ... --band 1:3` |
