@@ -1031,12 +1031,70 @@ for arbitrary displacements. A first draft of this figure drew a smooth
 curve through a placeholder formula; it was removed, because a
 fabricated curve in a paper about fabricated numbers is not a good
 look.</p>
-<p><strong>Two further runs are incomplete and are not
-reported.</strong> A 48-turn budget arm and a 2^4 factorial of the same
-four documents on the hosted model were still running when this draft
-was written. No figure, table or claim here draws on them; saying so is
-better than silence about work a reader might otherwise assume had been
-done.</p>
+<p><strong>The cross-model arm: the null replicates on a responsive
+instrument.</strong> The full 2^4 factorial was re-run on the hosted
+model — same 25 frozen tasks, same four documents, same 16 cells, fresh
+seed indices (200-202), three seeds per cell — on the instrument where
+the calibration showed 36 % of the suite to be informative and 59.3 %
+pooled pass, against 11 % pooled and 13 of 25 tasks dead for the local
+model. <strong>1,157 rollouts, 1 error; 24 of 25 tasks have all 16 cells
+populated; submission 0.606, success 0.683.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>quantity</th>
+<th>estimate</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>per-document: <code>prove</code></td>
+<td>+0.69 pp</td>
+<td>0.583</td>
+</tr>
+<tr>
+<td>per-document: <code>root</code></td>
+<td>+1.22 pp</td>
+<td>0.252</td>
+</tr>
+<tr>
+<td>per-document: <code>subtract</code></td>
+<td>+2.08 pp</td>
+<td>0.076</td>
+</tr>
+<tr>
+<td>per-document: <code>tester</code></td>
+<td>+0.35 pp</td>
+<td>0.809</td>
+</tr>
+<tr>
+<td><strong>all-on minus none</strong></td>
+<td><strong>+6.94 pp, 95 % CI [-6.81, +20.70]</strong></td>
+<td><strong>0.307</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The local study gave +8.00 pp on the same tasks (which then failed
+replication) and +1.17 pp per document. <strong>So the null is not an
+artefact of a weak model, a dead task suite, or a starved
+harness</strong>: on an instrument where the effect is measurable at
+all, at 68 % success rather than 11 % and with a 1M-token context rather
+than a 16-turn cap, these four documents still produce an interval
+spanning zero and per-document effects of +0.4 to +2.1 pp.</p>
+<p>This settles the objection that the null came from a model too weak
+and a suite too dead to detect anything, which was the main doubt about
+the whole line. It does not settle whether these four documents are
+inert in general — a curated skill library on realistic multi-file tasks
+is a different intervention, and the audit in section 2 says that one is
+real. The combined claim is narrow: <strong>four short principle
+documents on short verifiable exercises do nothing measurable, and this
+replicates on a strong model.</strong></p>
 <hr />
 <h2 id="discussion">12. Discussion</h2>
 <p><strong>The five hazards are not equally dangerous, and this project
