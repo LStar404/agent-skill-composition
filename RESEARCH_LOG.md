@@ -624,3 +624,20 @@ Prediction set, committed with the configs: **P1** the treatment does not move $
 `[OBSERVED]` Why this replaces the cheaper test. §19 showed that conditioning on submission after the fact leaves **3 of 25 tasks** and a 95 % interval spanning 250 pp — the gate deleted the data needed to measure what the gate hid. And `step-5` cannot substitute, because it changes model and harness together: a positive result there would be a model effect by construction, not evidence about attenuation.
 
 `[OBSERVED]` The 8-seed `step-5` calibration continues in the background but is **demoted**: it now serves the headroom/ceiling hazard and a cross-model generality check, never the reconciliation. Its rule — information $I=\sum_t k_t(8-k_t)/56$ with a pooled-rate guard in [0.15, 0.85] and the share of tasks with $1\le k\le 7$ also reported — stands as written.
+
+### Round 45 — the budget sweep is opening the gate exactly as designed (early read)
+
+`[MEASURED]` Partial results after ~35 minutes, restricted to non-error rollouts. These are **early numbers, not the pre-registered test**; the contrast needs the arms to fill.
+
+| arm | budget | n | successes | $\Pr(\text{submit})$ | stop reasons |
+|---|---|---|---|---|---|
+| `sweep_b0` | 16 turns / 200 k | 62 | 23 (**37.1 %**) | **0.419** | submit 26, turn_cap 36 |
+| `sweep_bmax` | 96 turns / 800 k | 39 | 28 (**71.8 %**) | **0.949** | submit 37, token_cap 2 |
+
+**The manipulation works.** Raising only the budget moves the submission rate from **41.9 % to 94.9 %** and the pooled success rate from **37.1 % to 71.8 %** — a **+34.7 pp** difference in raw success. This is the first time in this project that a harness parameter has moved an outcome by an amount larger than any skill effect ever measured here, and it is measured on the same model, tasks, conditions and scoring.
+
+`[OBSERVED]` The conditional contrast does **not** yet have the data to be read, and that is expected rather than a problem: only 11 tasks (b0) and 7 tasks (bmax) currently have both conditions present, giving 95 % intervals of [−21.9, +34.1] and [−75.4, +56.4] pp. The pre-registered test (P1–P3) runs when all 420 rollouts per arm are in.
+
+`[OBSERVED]` What this already licenses and what it does not:
+- **Licensed:** completion is not a fixed property of a task set; it is a dial, and turning it changes the success rate more than the treatment does. Any cross-study comparison of `P(submit)`-stratified effects (his 83.5 %, ours 19.1 %) is comparing settings of that dial, not a fixed instrumental property.
+- **Not licensed:** any claim that the skill effect *grows* when the gate opens. The lift at the two budgets is still ±30 pp from uninformative, and with two arms at different budgets the estimate of the conditional contrast has a 1/(0.42 vs 0.95) precision mismatch that the pre-registration accounts for but no amount of reading can substitute for data.
