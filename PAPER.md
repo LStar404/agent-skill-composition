@@ -14,6 +14,8 @@ We measure prevalence on public data rather than asserting it. Reanalysing the *
 
 Our own most quotable positive result, an all-four-versus-none contrast of **+8.00 pp** (p = 0.031), **failed its own pre-registered replication** (−5.33 pp on fresh seeds; +1.33 pp on independent data, p = 0.81) — hazard 2 was operating on us. We report that failure as the paper's worked example, and our detector reproduces the mechanism by simulation: with a corner drawn as ours was, the false-positive rate of that contrast is **21.3 %** rather than **7.3 %**.
 
+Auditing our own null rather than protecting it produced the paper's most useful finding, and it is an adverse one. Across a three-arm budget sweep that triples the share of runs reaching a graded answer (0.581 → 0.870 → 0.905), the four documents **suppress that share monotonically** (−6.2, −8.4, −11.4 pp against the no-document control) while leaving success flat (+4.29, +7.14, +5.24 pp, every interval spanning zero). The mechanism is concrete: documents lengthen runs, longer runs hit the harness's limit — the turn cap at the smallest budget, the context window at the largest, where 34 runs died with HTTP 400 "maximum context length" — so **a prompt document that makes an agent work longer converts directly into a lower measured success rate, and the damage grows with the budget.** No study in our review reports this. It also means the completion gate does not hide a large effect: opening it by 30 points of submission moves the contrast by less than three.
+
 ---
 
 ## 1. The problem
