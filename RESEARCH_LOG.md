@@ -561,3 +561,29 @@ and the bundle contrast falls from **+8.00 pp to −1.67 pp**. The analysis rule
 `[OBSERVED]` The review before submission removed five claims from the first draft: the weight is `1/2^(k-1)` not `1/2^k`; "interactions down" holds only for even order; the +8 pp → −1.7 pp swing needs *both* heavy cells re-measured (the all-off cell alone gives ≈+2.35 pp); "twice" mis-describes two runs that share seed indices as one reproduction; and the stop-reason denominator is 1,200, not 1,199. All five corrections are in the committed text.
 
 `[OBSERVED]` **A follow-up is scheduled** for 2026-12-29 10:00 Asia/Shanghai (schedule `schedule-bc7a5b81`): read `cursor/plugins#1467` and its discussion, then act on the outcome — record a merge, implement a small unambiguous change request, escalate a substantive one to the user with the maintainer's exact words, or if the PR has sat open and silent for three weeks, open **one** upstream issue that states the study plainly. The issue is constrained in advance to be an explanation and an offer rather than a re-PR, to lead with the scope caveats (short verifiable exercises; 13 of 25 tasks could not respond; nothing about long-horizon code quality), to quote the numbers including the bundle effect's failed replication, and to be dropped if unwelcome. At most one issue, ever, and no second PR on the same topic.
+
+### Round 42 — StepFun Step Plan: the subscription uses a different base URL, and reasoning must be kept out of action parsing
+
+`[VERIFIED]` **Two days of 402s were the wrong channel, not a missing balance.** The account is a **Step Plan subscription**, whose Credits live on a dedicated channel:
+
+| channel | base URL | what I called |
+|---|---|---|
+| standard API (pay-as-you-go) | `https://api.stepfun.ai/v1` | this one — separate quota, `balance 0.00` → every model 402 |
+| **Step Plan (subscription)** | **`https://api.stepfun.ai/step_plan/v1`** | the one that works |
+
+The docs state it directly: *"The standard API channel has a separate quota… A successful call does not mean Step Plan Credits were consumed."* With the correct channel both `step-5` and `step-3.5-flash` return 200. Recorded because it is a trap any subscription-based provider can set.
+
+`[MEASURED]` **The reasoning-channel hazard is real and quantified.** StepFun reasoning models return the chain of thought in **separate `reasoning` / `reasoning_content` fields**, with `usage.completion_tokens_details.reasoning_tokens` and `usage.prompt_tokens_details.cached_tokens` (so cache hit rate is measurable, not assumed). Probing our actual one-`<action>`-per-turn protocol:
+
+| model | answer chars | reasoning chars | answer `<action>` blocks | `<action>` blocks inside reasoning | finish |
+|---|---|---|---|---|---|
+| `step-5` | 23 | **4,173** | 1 | **17** | stop |
+| `step-3.5-flash` | 69 | 303 | 1 | 0 | stop |
+
+Two consequences, both fatal if ignored:
+1. **Parsing must read `content` only.** Step-5 drafted **17** `<action>` blocks while thinking and emitted **one** in the answer. Joining the fields would execute a discarded draft.
+2. **A small completion cap silently empties the answer.** At `max_tokens=32`, `step-3.5-flash` returned `content: ""` with `finish_reason: length` — the exact failure that destroyed study 1's pilot. The cap has to cover reasoning **plus** the answer, or apply to the answer only.
+
+`[MEASURED]` **Cost, recomputed from the measured reasoning volume rather than assumed.** Step-5 spent **887 reasoning tokens** on a trivial two-sentence prompt, so ~900–1,000 completion tokens per turn is the realistic figure (not the 65/turn of the local 14B). At 16 turns that is ≈16k output tokens per rollout: ≈**$0.074/rollout**, i.e. ≈**$89 for 1,200 rollouts** and ≈$266 for 3,600 — inside one Flash Plus month (1,600M Credits ≈ $228), but only just, and **Step-5 is billed at 2× Credits during 09:00–12:00 and 14:00–18:00 UTC+8 on weekdays**, so the large runs must be scheduled off-peak.
+
+`[OBSERVED]` `step-3.5-flash` also failed protocol compliance: given our instruction it emitted `<action>execute_command>…</action>`, a different action grammar that `parse_action` will not accept, so it would loop on the reminder. `step-5` emitted a clean `<action>submit</action>`. On this evidence **step-5 is the viable API model and step-3.5-flash is not**, pending a prompt that teaches it the grammar.

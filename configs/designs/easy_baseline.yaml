@@ -1,0 +1,23 @@
+# EASY-POOL baseline pilot: measures baseline pass rate on the 62 verified
+# difficulty-1/2 exercises, no documents injected.
+#
+# Why: the code-size follow-up needs tasks the model already solves reliably
+# (target >=80% baseline). Study 1's frozen 25 had only one task at that level,
+# so this pool was drawn from the full Exercism Python track and passed the same
+# gate (gold 3x with identical counts, pristine stub must fail): 62 of 62 valid.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
+conditions:
+  - name: c0000
+    skill_ids: []
