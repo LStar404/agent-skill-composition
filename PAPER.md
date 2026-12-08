@@ -14,7 +14,7 @@ We measure prevalence on public data rather than asserting it. Reanalysing the *
 
 Our own most quotable positive result, an all-four-versus-none contrast of **+8.00 pp** (p = 0.031), **failed its own pre-registered replication** (−5.33 pp on fresh seeds; +1.33 pp on independent data, p = 0.81) — hazard 2 was operating on us. We report that failure as the paper's worked example, and our detector reproduces the mechanism by simulation: with a corner drawn as ours was, the false-positive rate of that contrast is **21.3 %** rather than **7.3 %**.
 
-Auditing our own null rather than protecting it produced the paper's most useful finding, and it is an adverse one. Across a three-arm budget sweep that triples the share of runs reaching a graded answer (0.581 → 0.870 → 0.905), the four documents **suppress that share monotonically** (−6.2, −8.4, −11.4 pp against the no-document control) while leaving success flat (+4.29, +7.14, +5.24 pp, every interval spanning zero). The mechanism is concrete: documents lengthen runs, longer runs hit the harness's limit — the turn cap at the smallest budget, the context window at the largest, where 34 runs died with HTTP 400 "maximum context length" — so **a prompt document that makes an agent work longer converts directly into a lower measured success rate, and the damage grows with the budget.** No study in our review reports this. It also means the completion gate does not hide a large effect: opening it by 30 points of submission moves the contrast by less than three.
+Auditing our own null rather than protecting it produced the paper's most useful finding, and it is an adverse one. Across a three-arm budget sweep that raises the share of runs reaching a graded answer from 0.55 to 0.85, the treated-minus-control submission gap widens monotonically (−6.2, −8.4, −11.5 pp) while the success contrast shows no detectable change (+4.29, +7.14, +5.24 pp, every interval including zero). The mechanism is concrete: documents lengthen runs, longer runs hit the harness's limit — the turn cap at the smallest budget, the context window at the largest, where 34 runs died with HTTP 400 "maximum context length". Most of the widening at 96 turns coincides with those context terminations, so we report the pattern rather than a tested dose–response. No study in our review reports an adverse turn cost of this kind.
 
 ---
 
@@ -105,10 +105,23 @@ longer runs reach the harness's limit — the turn cap at 16 turns, the context 
 converts directly into a lower measured success rate. **Nothing in this project's literature review
 reports this**, and it is the one adverse effect these four documents show consistently.
 
-**The effect on success is flat: +4.29, +7.14, +5.24 pp**, with no monotone trend and every interval
-spanning zero. Raising submission from 0.55 to 0.85 does not make the documents' effect visible or
-larger. **Attenuation is not supported**, and neither is any claim of an effect waiting behind the
-gate.
+**The effect on success shows no detectable change: +4.29, +7.14, +5.24 pp**, none monotone, every
+interval including zero and every point estimate positive. That is "no detectable trend", not "no
+trend": an equivalence claim would need a margin fixed in advance and a TOST, which this design did
+not pre-register. And the comparison that matters is between the two **contrasts**, not between a
+contrast and a level: the submission gap moves across **5.3 pp** (−6.2 to −11.5) while the success
+contrast moves across 2.85 pp — sizes of the same order, so we do not claim that one moves and the
+other does not. Testing that asymmetry directly needs the difference of the two slopes in one
+model, clustered by task, which is not reported here.
+
+**Where the widening comes from, and what it means for the claim.** Splitting the 96-turn
+submission difference by termination reason: of the 35 kills, **34 are HTTP 400 "maximum context
+length" and they fall 26 in the treated arm against 9 in the control.** So at 96 turns the binding
+limit is the **context window**, not the turn budget, and the 96-turn arm partly measures whether
+the documents raise per-turn token use rather than how runs respond to a larger budget. The jump
+from −8.4 to −11.5 pp is exactly what that would produce. We therefore report the three-arm pattern
+as **descriptive and monotone**, not as a tested dose–response, and note that the two-segment slope
+in log budget is not constant (−2.0 pp per log unit from 16 to 48 turns, −4.5 from 48 to 96).
 
 **The kill counts make the mechanism concrete**: in the 96-turn arm the treated condition suffered 26
 context-limit kills against 9 in the control, so the runs pushed off the end of the context are
