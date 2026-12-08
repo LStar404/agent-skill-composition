@@ -261,3 +261,42 @@ Every rollout records behavioural probes, so the design can separate "the model 
 **Status, and a correction.** These probes were pre-registered as part of the *design* but this analysis was not pre-registered as confirmatory: it is exploratory and multiple probes were examined. An earlier draft of this section reported `read_files_before_edit` with p = 0.0023 and claimed it survived Bonferroni over eight probes. **Both parts were wrong.** The 0.0023 was a one-sided TOST component rather than the two-sided p-value for the contrast (correct value: 0.029), and only **six** probes produced a defined test, giving a Bonferroni level of 0.0083. The effect therefore **does not survive correction**, and the ceiling values (95.5 %, 0.0 %) are descriptive rather than inferential. The qualitative reading — the one behaviour with headroom moves, and it moves most for the document that prescribes it — is unchanged, but it is a hypothesis, not a corrected finding.
 
 **Two probes could not be analysed** (`first_test_turn`, `first_source_edit_turn`) because they are null for the rollouts that never edited or never tested, which leaves an incomplete grid; the estimator refuses them rather than silently using a subset. That is reported rather than worked around.
+
+## 11. The gate that explains the null: most rollouts never submit (`MEASURED`, post hoc)
+
+This analysis was not pre-registered. It was prompted by the screening study, where **99 % of Rust rollouts stopped at `turn_cap`** and only 3 of 264 ever submitted. The same field was already in study 1's logs.
+
+**Stopping reason in the confirmatory run (n = 1,200):**
+
+| stopped_reason | rollouts | successes | success rate |
+|---|---|---|---|
+| `submit` | 229 (19.1 %) | 120 | **52.4 %** |
+| `turn_cap` | **970 (80.8 %)** | 12 | **1.2 %** |
+| `error` | 1 | 0 | 0 % |
+
+**Eighty-one percent of the experiment never reached a submission.** Success is almost entirely determined by whether the agent submitted at all, and the `max_turns = 16` cap is what decides that.
+
+**The two-stage decomposition.** Success factors as $\Pr(\text{success}) = \Pr(\text{submit}) \times \Pr(\text{success}\mid\text{submit})$:
+
+| documents loaded $k$ | $n$ | submits | $\Pr(\text{submit})$ | $\Pr(\text{success}\mid\text{submit})$ |
+|---|---|---|---|---|
+| 0 | 74 | 15 | 20.3 % | **20.0 %** |
+| 1 | 300 | 54 | 18.0 % | **48.2 %** |
+| 2 | 450 | 93 | 20.7 % | **58.1 %** |
+| 3 | 300 | 53 | 17.7 % | **56.6 %** |
+| 4 | 75 | 14 | 18.7 % | **50.0 %** |
+
+Two facts, and they matter very differently:
+
+1. **The documents do not move the gate.** `[MEASURED]` The factorial contrast on the *submitted* indicator is **−0.33 pp (se 0.98, 90 % CI [−2.01, +1.35])** — indistinguishable from zero, per document from −1.6 to +3.1 pp, none significant. Whatever the documents do, they do not help the agent reach a submission.
+2. **Conditional on submitting, the documents look large.** `[OBSERVED]` $\Pr(\text{success}\mid\text{submit})$ rises from **20.0 %** with no documents to **48–58 %** with any document present. But the $k=0$ cell has only **15** submitted rollouts, so this comparison rests on 3 successes in 15 — it is far too thin to carry a claim, and it is exactly the kind of cell the gate starves.
+
+**What this does to the interpretation of the headline result.** The pre-registered estimate is +1.17 pp on $\Pr(\text{success})$, and it is correct as an estimate of *that* quantity under *this* harness. But the path it measures is throttled: if 81 % of trials are cut off by the turn budget and the documents do not affect that cut-off, then the measured effect on success is mechanically confined to a ~19 % acceptance window. An effect that exists on $\Pr(\text{success}\mid\text{submit})$ would appear divided by roughly five in the reported number.
+
+**This is a harness finding, not a skills finding**, and it is the single most important thing this project has measured:
+
+> For a 14B model on these tasks, the **turn budget, not the skill documents, was the binding constraint on what could be measured** — and the pre-registered null on the per-document effect is partly an artefact of that budget.
+
+It also retroactively explains the floor: study 1's 13 unsolved tasks had 958 of their 970 turn-cap rollouts fail, and their 12 rare successes came from the 12 turn-cap rollouts that happened to succeed. Those tasks were not demonstrated to be beyond the model; they were demonstrated to be beyond the model **within 16 turns**.
+
+**Consequently the honest summary of study 1 changes**, and it changes in a direction that is *less* favourable to the "skills don't matter" reading than the results section alone suggests. The correct statement is: **under a 16-turn budget, the average per-document effect on task success is bounded below 5 pp, and the turn budget is the dominant determinant of success.** Raising the budget is the obvious next experiment, and it is cheap.
