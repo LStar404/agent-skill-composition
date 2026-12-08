@@ -119,3 +119,11 @@ The driver **refuses to analyse an incomplete grid** (it names the first missing
 4. The ZeroTier link to the host drops for minutes; every long job must be detached with a log file and a PID file.
 5. At 32 k context the 8B model allows only 1.29× concurrency on one 3090, so concurrent long-context rollouts preempt-continuously and throughput collapses; 24 k with the 14B-AWQ gives 2.93×.
 6. vLLM can deadlock with requests "running" and `0.0 tok/s` at low KV usage; only a restart clears it. Check `vllm:num_requests_running` and the throughput line before assuming slowness.
+
+## Status of the local instrument (2026-12-09)
+
+The local Qwen3-14B-AWQ weights and the two vLLM replicas on ports 8000/8001 have been **removed from the server at the operator's request**: the model directories (`q3-14b-awq`, `q3-1.7b`, `q3-30b-gptq`, `q3-8b`, about 45 GB) are deleted and both engines are stopped. The Python environment, the code, all run directories and every archived rollout are kept.
+
+This does not affect any result in the paper: every local number was produced and archived before the removal, and the archived rollouts carry the model name, sampler, seed, stop reason and pass counts. It does affect **re-running** the local arms. To do that, re-download the weights (they came from the `hf-mirror.com` mirror, since `huggingface.co` is not reachable from this host), start vLLM with `--max-model-len 24576 --gpu-memory-utilization 0.92 --enable-prefix-caching` on ports 8000 and 8001, and re-run the configs in `configs/`. The exact serving stack was vLLM 0.10.1 with transformers 4.55.4.
+
+The hosted arms are unaffected and remain re-runnable: StepFun (`step_plan/v1`) and the OpenCode Go gateway.
