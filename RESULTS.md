@@ -470,3 +470,49 @@ A corner that comes out **too low** gives positive main effects, negative two-wa
 **The generalisable statement, which is the paper's methodological contribution:**
 
 > In a task-blocked $2^k$ factorial ablation of an agent, the all-off cell is measured with the same noise as any other cell but enters every contrast. If it happens to be low by $\delta$, the design reports main effects up by $\delta/2^{k-1}$, interactions down, all-on-versus-none up by $\delta$, a saturating dose curve, and a positive "departure from additivity" — **a fully coherent narrative with no true effect behind it.** With 25 tasks and 3 seeds per cell, a corner that lands 3/74 instead of its true 9 % raises the false-positive rate of the headline contrast from 0.07 to 0.21. **Two ways out, both cheap:** estimate the all-off cell from a larger sample than the rest of the grid, or fit the factorial excluding it.
+
+## 17. The remedy applied: re-measuring the two heavy cells (`POST HOC`, pre-specified in PREREG_POSTHOC.md)
+
+§16 concluded with two cheap remedies, the first being *measure the heavy cells on a larger sample than the rest of the grid*. This section applies it, under the analysis rule committed in [PREREG_POSTHOC.md](PREREG_POSTHOC.md) **before the runs finished** (commit `51f8326`).
+
+**Design.** Both cells that carry weight $1/8$ in the per-document contrast were re-measured with 12 seed indices each, configuration identical to the main run:
+
+| run | condition | rollouts |
+|---|---|---|
+| `corner_s0`, `corner_s1` | `c0000` (all-off) | 300 |
+| `cornerctl_s0`, `cornerctl_s1` | `c1111` (all-on) | 298 |
+
+Both cells, not only the low one, because re-measuring only the cell known to have drawn low would be selection on the outcome.
+
+**Pooled rates, one observation per `(task, seed)` key**, with seeds 6–11 fresh and 0–5 falling back to the earlier runs (seed indices replay 92.6 % of outcomes, so each key enters once):
+
+| cell | successes / n | rate | pre-registered value |
+|---|---|---|---|
+| `c0000` | **29 / 299** | **9.70 %** | 4.05 % (3/74) |
+| `c1111` | **24 / 299** | **8.03 %** | 12.00 % (9/75) |
+
+**The pre-registered estimator re-evaluated:**
+
+| estimate | value | 95 % CI ($t_{24}$) |
+|---|---|---|
+| pre-registered, as measured | **+1.17 pp** | [−0.32, +2.66] |
+| `c0000` replaced by its 299-rollout rate | **+0.45 pp** | [−1.12, +2.02] |
+| **both heavy cells replaced** | **−0.04 pp** | **[−1.15, +1.07]** |
+| corner-free (independent of `c0000`) | **+0.32 pp** | — |
+
+**And the bundle contrast:**
+
+| | value |
+|---|---|
+| as measured in the main run | **+8.00 pp** |
+| with both heavy cells at their pooled rates | **−1.67 pp** |
+
+**Interpretation, at the strength the design licenses.**
+
+1. **The pre-registered estimate was mostly one cell.** Replacing only `c0000` with a 299-observation estimate moves the headline from +1.17 pp to **+0.45 pp**, and replacing both heavy cells gives **−0.04 pp**. The analysis rule predicted the direction and the magnitude in advance: the corner-pinned estimate equals the corner-free +0.32 pp at a corner rate of **10.85 %**, and the measured 9.70 % lands just the other side of it, giving +0.45.
+2. **Two independent routes now agree.** The corner-pinned (+0.45 pp) and the corner-free (+0.32 pp) estimates use different data and different assumptions — one pins the corner, the other ignores it — and they converge on ≈+0.3–0.5 pp.
+3. **The bundle effect is gone, not merely attenuated.** With both heavy cells re-measured it is **−1.67 pp**.
+4. **Is the original draw shown to be unlucky?** Only suggestively: 3/74 against the 150 fresh draws of 16/150 gives Fisher **two-sided p = 0.127**. What is established is the *level*, not the anomaly: the best estimate of the all-off rate is **9.70 %**, not 4.05 %.
+5. **Status.** This is **post hoc** and cannot create a confirmatory result. The pre-registered number remains +1.17 pp, and §2 still governs. What §17 supplies is the sensitivity of that number to its most fragile input, measured rather than modelled.
+
+**What this closes.** The study now has a single coherent reading at three levels of analysis: the confirmatory estimate (+1.17 pp), the same estimate with its heaviest input measured properly (+0.45 pp, or −0.04 pp with both), and a corner-free fit (+0.32 pp). Every route lands within about 1 pp of zero, on a task suite where 13 of 25 tasks could not respond. **Four prompt-only documents, worth somewhere between −0.3 and +0.5 pp each.**
