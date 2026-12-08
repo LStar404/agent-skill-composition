@@ -1,6 +1,6 @@
 # Five Ways Prompt-Level Agent Evaluations Lie — With Detectors and a Replication Audit
 
-**Draft.** Everything numeric in this paper is measured and reproducible from the archived rollouts and reanalysis code in this repository. Sections marked `[PENDING]` are the only numbers still missing; each says exactly which run supplies it.
+**Draft.** Everything numeric in this paper is measured and reproducible from the archived rollouts and reanalysis code in this repository. One pre-registered prediction set is marked as not evaluated in this version, with the runs still in progress.
 
 ---
 
@@ -57,7 +57,41 @@ Shipped as `analysis/sbaudit.py::decompose`.
 
 **Remedy.** Log the stop reason; report the decomposition; and — because the gate deletes the data needed to measure what it hid — **vary the budget before the experiment, not the analysis after it**. Conditioning on completion afterwards is a post-treatment selection: in our archive only **3 of 25 tasks** have a submission in both extreme cells, giving a 95 % interval that spans 250 pp.
 
-`[PENDING]` **Within-model budget sweep.** Same model, tasks, documents and scoring; only `max_turns` and the cumulative token budget vary (16/200 k, 48/400 k, 96/800 k), 70 tasks × 2 conditions × 3 fresh seeds per arm. Pre-registered: **P1** the treatment does not move $\Pr(\text{submit})$; **P2** the conditional contrast among submitters is constant across arms; **P3** the observed lift at the largest budget ≈ $p_{\max}\times$ the conditional contrast measured at the smallest. Falsification: submission rises to ≥70 % while the lift stays near +1 pp.
+A responsive-pool contrast, measured. The 70 candidate tasks were selected by ranking on
+gold-solution size and taking the top 70, a rule that never looks at a pass rate, so the
+selection cannot select on the outcome. At the 16-turn budget the completed arm
+(`sweep_b0`, **420/420 rollouts, 0 errors**) gives:
+
+| condition | n | submit rate | success |
+|---|---|---|---|
+| `c0000` (no documents) | 210 | 0.581 | 0.471 |
+| `c1111` (all four) | 210 | 0.519 | 0.514 |
+| difference | | -6.2 pp (n.s., se approx 4.8 pp) | **+4.29 pp, 95 % CI [-4.78, +13.36], p = 0.349** |
+
+The task-clustered contrast is over all **70** tasks. **It is not significant, and it is not
+evidence of absence:** an interval from -5 to +13 pp is consistent with a small harm, no
+effect, or a gain of several points. It is reported because it is the first contrast here
+measured on a pool built by a rule that could not see the outcome, and because it is
+*compatible* with the confirmatory null: a pool whose tasks can respond yields a small
+positive point estimate, where a pool 52 % immovable yielded +1.17 pp. The small negative
+submission difference also matters: four documents of injected text consume turns, and at a
+16-turn cap that shows up as -6.2 pp in submission, not significant on 210 runs per arm.
+
+**[PRE-REGISTERED, NOT EVALUATED IN THIS VERSION] Within-model budget sweep.** Same model,
+tasks, documents and scoring; only `max_turns` and the cumulative token budget vary
+(16/200 k, 48/400 k, 96/800 k), 70 tasks x 2 conditions x 3 fresh seeds per arm.
+Pre-registered predictions: **P1** the treatment does not move the submit rate; **P2** the
+conditional contrast among submitters is constant across arms; **P3** the observed lift at
+the largest budget is approximately the largest arm's submit rate times the conditional
+contrast measured at the smallest. Falsification rule fixed in advance: submission rising to
+>=70 % while the lift stays near +1 pp kills the attenuation reading.
+
+Only the smallest arm is complete at the time of writing; the 48-turn and 96-turn arms are
+**in progress**. We deliberately do **not** report an interim result from them: the rollouts
+that finish first are the shorter, faster tasks, so a partial read is biased toward easy
+tasks in a way that labelling cannot fix, and an unplanned look at a pre-registered test is
+exactly the practice this paper is about. **The prediction set is therefore untested here.**
+Results will be reported as an addendum, and no claim in this paper depends on them.
 
 ---
 
