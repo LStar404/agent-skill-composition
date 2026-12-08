@@ -87,15 +87,23 @@ submission difference also matters: four documents of injected text consume turn
 
 **The gate is a dial.** Submission moves from **0.550 to 0.925** when only the budget changes.
 
-**Conditioned on submission, the effect is real and its interval excludes zero, but only at the
-open gate.** At 16 turns the submitters-only contrast is +5.70 pp with a 90 % lower bound of
-**-2.87**; at 96 turns it is **+9.80 pp with a 90 % lower bound of +0.63** over 68 tasks. This is
-the first estimate in this project, across every analysis run so far, whose interval excludes
-zero, and it appears only when the budget stops starving runs.
+**Conditioned on submission the point estimate is larger, but the arm cannot support it.** At 16
+turns the submitters-only contrast is +5.70 pp (90 % lower bound -2.87); at 96 turns it is
++9.80 pp (90 % lower bound +0.63) over 68 tasks. That second interval is **not usable**, because
+the 96-turn arm recorded **35 errors out of 420, distributed 9 in `c0000` and 26 in `c1111`**,
+against **zero** in the 16-turn arm. Recomputing with those errors set adversarially bounds the
+96-turn contrast between **+0.95 pp [−7.43, +9.34]** and **+17.62 pp [+9.49, +25.75]**. Dropping
+them is not neutral: they fall three times as often on the treated arm, most plausibly because
+the documents lengthen runs, longer runs reach the context limit, and the context limit is
+recorded as an error — so the excluded rollouts are disproportionately the ones the treatment
+changed. **We therefore make no interval claim from the 96-turn arm**, and the phrase
+"appears only at the open gate" is cut: +5.70 and +9.80 are measured on different sets of runs,
+the difference between them was never tested, and conditioning on submission is selection.
 
-**The conditional effect is not constant** (+9.80 against +5.70, ratio 1.72). Two readings are
-possible and this design cannot separate them: runs that only finish under a large budget may
-respond more, or the larger budget lets the same runs do more of what the documents ask for.
+**The conditional effect's constancy is not rejected** (point ratio 1.72, from intervals that
+overlap heavily; this design never tested constancy). Two readings remain available and it
+cannot separate them: runs that only finish under a large budget may respond more, or the larger
+budget lets the same runs do more of what the documents ask for.
 
 **The pre-registered verdict rule returns `inconclusive`, not `supported`, and that is what we
 report.** Support required all three of: submission rising by at least 0.30 (met, +0.375); the
