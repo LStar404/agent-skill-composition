@@ -433,3 +433,40 @@ The pre-registered estimand is the **average** per-document effect, and that is 
 It also matters for the corner analysis in §14: `root`'s effect is the one that survives the corner-free fit at +2.57 pp (90 % CI [+0.71, +4.42], which *would* be equivalent at ±5 pp), while `subtract` is −1.60 pp there. So the honest statement about `root` is not "no effect" and not "an effect", but **"the largest of four estimates, on 25 tasks, uncorrected for multiplicity, and not stable across corner specifications"** — the omnibus test of equality across the four gives $F(3,22)=2.19$, $p=0.118$, so there is no evidence they differ at all.
 
 **On the phrase "any one of four".** An earlier draft used it. The 2⁴ main effect is the average over documents *and* over the configurations of the other three, so that phrasing overstated the scope; it now reads "the average effect of adding a document".
+
+## 16. How much can one corner cell manufacture? A simulation (`SIMULATION`)
+
+§14 showed that in *our* data a single displaced no-document cell produced the +8 pp bundle contrast, the saturating dose curve, the negative quadratic term and the positive departure from additivity. That is one observation. To state the lesson generally — which is the only form in which it transfers to other people's factorial ablations — we simulated it (`analysis/corner.py`, 20,000 replications of a $2^4$ design with 25 tasks and 3 seeds per cell, all true effects exactly zero).
+
+**The estimator itself is sound.** Under a true null every statistic is correctly calibrated: 90 % coverage 0.899–0.902, false-positive rate at the 90 % level 0.098–0.101, at the 95 % level 0.047–0.053, for the pooled main effect, both interaction orders, the quadratic term, the departure and the corner-free estimate.
+
+**The corner cell propagates with exactly the predicted slope.** Across replications, regressing a statistic's error on the corner cell's error reproduces the algebra:
+
+| statistic | simulated slope | theory | simulated correlation | theory |
+|---|---|---|---|---|
+| pooled main effect | **−0.1239** | −0.125 | −0.496 | −0.500 |
+| all-on minus none | **−0.9943** | −1.000 | −0.706 | −0.707 |
+| corner-free estimate | **+0.0003** | 0 | +0.001 | 0 |
+
+**A displaced corner produces the signature.** Shifting a planted-null corner by $\delta$ moves the statistics in precisely the pattern observed in this study ($\delta$ in pp, effects in pp):
+
+| $\delta$ | main | 2-way | 3-way | all-on − none | quadratic | departure | corner-free |
+|---|---|---|---|---|---|---|---|
+| −5.00 | **+0.625** | −0.625 | +0.625 | **+5.000** | −0.625 | **+2.500** | 0.000 |
+| −1.00 | +0.125 | −0.125 | +0.125 | +1.000 | −0.125 | +0.500 | 0.000 |
+| +4.67 | −0.584 | +0.584 | −0.584 | −4.670 | +0.584 | −2.335 | 0.000 |
+
+A corner that comes out **too low** gives positive main effects, negative two-way interactions, a negative quadratic term (a *saturating* dose curve) and a positive departure from additivity — indistinguishable in structure from a real finding. The corner-free estimator is exactly invariant.
+
+**And it explains our p = 0.031.** In each replicate the all-on cell's true rate was set to the pooled value, so the documents do nothing, and the corner's true rate was drawn from a Beta posterior under two scenarios:
+
+| corner information | mean contrast | false positive at 90 % | false positive at 95 % | P(≥ +8 pp by chance) |
+|---|---|---|---|---|
+| **3/74 (our actual draw)** | **+4.07 pp** | **0.324** | **0.213** | **0.242** |
+| 13/149 (pooled) | −0.30 pp | 0.135 | 0.073 | 0.064 |
+
+**With the corner estimated from 3/74 rollouts, a true null produces a nominally significant positive bundle contrast 21 % of the time, and a contrast as large as +8 pp 24 % of the time.** Our p = 0.031 was therefore not a remarkable coincidence; it was close to the expected behaviour of this design given how poorly that one cell was measured. Had the corner been estimated from the pooled 13/149 instead, the false-positive rate would have been 7.3 %.
+
+**The generalisable statement, which is the paper's methodological contribution:**
+
+> In a task-blocked $2^k$ factorial ablation of an agent, the all-off cell is measured with the same noise as any other cell but enters every contrast. If it happens to be low by $\delta$, the design reports main effects up by $\delta/2^{k-1}$, interactions down, all-on-versus-none up by $\delta$, a saturating dose curve, and a positive "departure from additivity" — **a fully coherent narrative with no true effect behind it.** With 25 tasks and 3 seeds per cell, a corner that lands 3/74 instead of its true 9 % raises the false-positive rate of the headline contrast from 0.07 to 0.21. **Two ways out, both cheap:** estimate the all-off cell from a larger sample than the rest of the grid, or fit the factorial excluding it.
