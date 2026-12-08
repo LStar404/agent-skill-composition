@@ -641,3 +641,26 @@ Prediction set, committed with the configs: **P1** the treatment does not move $
 `[OBSERVED]` What this already licenses and what it does not:
 - **Licensed:** completion is not a fixed property of a task set; it is a dial, and turning it changes the success rate more than the treatment does. Any cross-study comparison of `P(submit)`-stratified effects (his 83.5 %, ours 19.1 %) is comparing settings of that dial, not a fixed instrumental property.
 - **Not licensed:** any claim that the skill effect *grows* when the gate opens. The lift at the two budgets is still ±30 pp from uninformative, and with two arms at different budgets the estimate of the conditional contrast has a 1/(0.42 vs 0.95) precision mismatch that the pre-registration accounts for but no amount of reading can substitute for data.
+
+### Round 46 — the sweep's within-arm check points the other way, and reverses which hazard is primary
+
+`[MEASURED]` Recomputed on all non-error rows per arm (not the paired subset), split by condition. b0: 310 rows, 0 errors. bmax: 105 rows, 8 errors (7.6 %).
+
+| arm | condition | n | $\Pr(\text{submit})$ | success |
+|---|---|---|---|---|
+| `b0` (16 turns) | `c0000` | 156 | 0.583 | 0.449 |
+| `b0` | `c1111` | 154 | 0.571 | **0.571** |
+| `bmax` (96 turns) | `c0000` | 52 | 0.962 | 0.558 |
+| `bmax` | `c1111` | 45 | 0.933 | **0.622** |
+
+Three readings, and one of them reverses an earlier conclusion:
+
+1. **P1 holds.** The documents do not move the gate in either arm (−1.2 pp at 16 turns, −2.9 pp at 96). That is the condition under which conditioning on submission is interpretable at all, and it is now confirmed on a second task pool and at two budgets.
+2. **The gate does open.** $\Pr(\text{submit})$ goes 0.58 → 0.95 when the budget rises, on the same model, tasks and scoring. Completion is a dial, not a fixed property of the instrument: cross-study completion-rate comparisons are comparisons of dial settings.
+3. **`[OBSERVED]` And the observed lift does *not* grow with the budget — it shrinks** (+12.2 pp at 16 turns against +6.4 pp at 96). Both are positive, on a 70-task pool chosen by gold-solution size without ever looking at a pass rate. If anything the documents pay off *more* when runs are throttled.
+
+`[OBSERVED]` **This reverses which hazard is primary.** The conjecture in §18–§19 was that the gate hid a real effect in the confirmatory run (+1.17 pp at a 19 % submission rate). On a pool whose tasks can respond, the same documents give **+12 pp at the *tighter* budget**. So the confirmatory run's null is better explained by **hazard 5 — a task pool in which 13 of 25 tasks could not move at all** — than by hazard 1. The gate demonstrably exists and demonstrably moves success by ~35 pp; it is simply not what produced our null.
+
+`[OBSERVED]` Two caveats before this is treated as settled: the arms do not yet cover the same (task, condition) cells (310 vs 105 rows, and 7.6 % errors at bmax, which may concentrate on the long hard tasks), and the per-arm contrasts above are pooled over tasks without the pre-registered task-clustered interaction test. The pre-registered P1–P3 test still runs when the arms fill; this entry records what the raw split already shows and does not pre-empt it.
+
+`[CONJECTURE]` If it holds, the paper's emphasis changes: **headroom is the hazard that produces nulls; the completion gate is the hazard that inflates or deflates them depending on which side the budget sits.** That is a better story than the one I went looking for, and it is what the data is telling me.
