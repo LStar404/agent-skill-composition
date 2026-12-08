@@ -36,3 +36,13 @@ Recorded here because the record of what was *not* claimed is part of the result
 - **A larger responsive task pool.** Everything here is scoped to a suite where 13 of 25 tasks could not move. On 40+ responsive tasks the same design would be far more sensitive.
 - **A stronger instrument.** Untested. A more capable model may raise the ceiling and shrink the effect, so the direction is not obvious.
 - **A different document library.** These are four `principle-*` documents from one corpus; the estimand does not generalise to skills as a class.
+
+## The methodological contribution, stated generally
+
+The paper's most transferable result is not the null but the diagnosis of it. In a task-blocked $2^k$ factorial ablation:
+
+> The all-off cell is measured with the same noise as any other cell but enters **every** contrast. If it lands low by $\delta$, the design reports main effects up by $\delta/2^{k-1}$, two-way interactions down, an all-on-versus-none contrast up by $\delta$, a *saturating* dose curve, and a positive "departure from additivity" — **a fully coherent narrative with no true effect behind it.**
+
+Quantified by 20,000 simulated true-null replications (`analysis/corner.py`): with the corner drawn from our actual 3/74, the bundle contrast is nominally significant **21.3 %** of the time and reaches +8 pp **24.2 %** of the time; with the corner estimated from the pooled 13/149 those fall to **7.3 %** and **6.4 %**. The corner-free estimator is exactly invariant to the cell, and the simulated propagation slopes reproduce the algebra to three decimals (−0.1239 against −1/8; −0.9943 against −1).
+
+**Two cheap remedies for anyone running this design:** measure the all-off cell on a larger sample than the rest of the grid, or fit the factorial excluding it and report both numbers.
