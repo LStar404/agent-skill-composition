@@ -587,3 +587,22 @@ Two consequences, both fatal if ignored:
 `[MEASURED]` **Cost, recomputed from the measured reasoning volume rather than assumed.** Step-5 spent **887 reasoning tokens** on a trivial two-sentence prompt, so ~900–1,000 completion tokens per turn is the realistic figure (not the 65/turn of the local 14B). At 16 turns that is ≈16k output tokens per rollout: ≈**$0.074/rollout**, i.e. ≈**$89 for 1,200 rollouts** and ≈$266 for 3,600 — inside one Flash Plus month (1,600M Credits ≈ $228), but only just, and **Step-5 is billed at 2× Credits during 09:00–12:00 and 14:00–18:00 UTC+8 on weekdays**, so the large runs must be scheduled off-peak.
 
 `[OBSERVED]` `step-3.5-flash` also failed protocol compliance: given our instruction it emitted `<action>execute_command>…</action>`, a different action grammar that `parse_action` will not accept, so it would loop on the reminder. `step-5` emitted a clean `<action>submit</action>`. On this evidence **step-5 is the viable API model and step-3.5-flash is not**, pending a prompt that teaches it the grammar.
+
+
+### Round 43 — the novelty check found two pre-empting papers, so the question changes
+
+`[VERIFIED]` Before spending the API budget I searched the literature. Two papers land on this project's core claims, and one of them reaches the opposite conclusion on a better-suited task suite:
+
+- **Zhang & Long, arXiv:2611.33943** (25 Nov 2026): source-level audit and noise-aware reanalysis of **SkillsBench**, 8,769 trials / 1,531 paired cells. SkillsBench's **16.6 pp** mean lift survives in large part — grader defects explain 17 % of the summed lift, and the mean falls only from **17.6 to 15.3 pp**; **30 of 83 tasks are significantly positive**. They also already make this project's floor point: *"60 % of cells have zero baseline where loss is impossible"*, with ≤3 trials per condition detecting only losses beyond ~24–30 pp.
+- **McMillan, arXiv:2605.10039** (May 2026): a **factorial** study of four config-file structure variables over **1,650 Claude Code sessions**, finding **no detectable contrast**, with affirmative-null Bayes factors (BF₁₀ 0.05–0.10) for two of the four variables.
+
+`[OBSERVED]` So "a factorial design finds nothing, and the benchmarks are measured badly" is no longer an open contribution, and on a realistic agentic suite the opposite has been shown. Recorded in [LITERATURE.md](LITERATURE.md) §7 rather than quietly reworded.
+
+`[VERIFIED]` **Three things in this project are still unclaimed by either paper**, and all three are measurement apparatus rather than task-family results:
+1. the **submission gate** — 80.8 % of rollouts never reach a graded answer; success is **52.4 %** given a submission against **1.2 %** without; the skill documents move that rate by **−0.33 pp**;
+2. the **factorial corner-cell artefact** — one displaced all-off cell shifts every effect by $\delta(-1)^{|S|}/2^{k-1}$; simulated false-positive rate **21.3 % vs 7.3 %**;
+3. **seed-replay non-independence** — 92.6 % of outcomes reproduce when a seed index is reused.
+
+`[OBSERVED]` **The question therefore moves from "is skill lift real" to "when is it real",** and the three results triangulate cleanly: real lift on SkillsBench's realistic tasks (15.3 pp), null for config-file structure on real repos (McMillan), null on short exercises behind a turn-capped harness (this project). The variable that separates them is **whether the task can respond and whether the harness lets the run finish** — and the second half of that is measurable on SkillsBench's released trials, with **no new rollouts**. That reanalysis, not the size experiment, is now the load-bearing experiment.
+
+`[MEASURED]` Pool verification completed while this was being decided: **138 of 142** Exercism Python exercises pass the gate. Defects found across the whole 211-exercise audit: **5 that award a pass to an untouched stub** (`ledger`, `markdown` in Python; `counter`, `ledger`, `markdown` in Go) and **2 whose own reference solution fails its own tests** (`paasio`, `error-handling`), i.e. **7 of 211 (3.3 %)**. That is a concrete, citable benchmark-audit number.
