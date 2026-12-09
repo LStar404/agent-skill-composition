@@ -1,0 +1,26 @@
+# Single-condition design: the treated cell alone.
+#
+# Used to pair against an existing c0000 arm measured with the same seeds, so
+# that each (task, condition, seed) key is measured exactly once. Reusing a key
+# across runs reproduces ~92.6% of outcomes and is NOT a fresh draw; measuring
+# each key once and pairing by (task, seed) avoids that entirely.
+factors:
+  - name: prove
+    skill_id: principle-prove-it-works
+    kind: real
+  - name: root
+    skill_id: principle-fix-root-causes
+    kind: real
+  - name: subtract
+    skill_id: principle-subtract-before-you-add
+    kind: real
+  - name: tester
+    skill_id: principle-test-behavior-not-implementation
+    kind: real
+conditions:
+  - name: c1111
+    skill_ids:
+      - principle-prove-it-works
+      - principle-fix-root-causes
+      - principle-subtract-before-you-add
+      - principle-test-behavior-not-implementation

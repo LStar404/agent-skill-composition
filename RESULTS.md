@@ -717,3 +717,30 @@ $$\mathbb{E}[\text{reward}] = \Pr(\text{submit})\cdot\mathbb{E}[\text{reward}\mi
 The "gate" is therefore **not a wall between a run and a graded answer**; it is a wall between a run and the *ability to stop on its own terms*. On the local 14B the second term was ~1.2 % and the approximation was harmless; on a stronger model it is 28.6 % and the approximation is not.
 
 `[OBSERVED]` What survives and what does not. Survives: submission is a real, treatment-sensitive quantity (the −6.2/−8.4/−11.5 pp pattern stands, and it is measured on the submitted indicator directly, not inferred from a decomposition). Does not survive: any claim that the gate is what stands between a run and a score, and the sentence in §2 that reads a lift as "gate term plus answering term" unless the third term is stated. The reanalysis of SkillsBench in §2 is unaffected — that one is computed on their recorded `is_timeout` flag with their own scoring, not on this approximation.
+
+## 22. Third instrument: the null replicates on `step-3.7-flash` (`MEASURED`)
+
+Same 25 frozen tasks, same four documents, same scoring. Control cell `c0000` was measured first (200 rollouts); the treated cell `c1111` was then run on the same task list with the **same seed indices 0–7**, so each `(task, condition, seed)` key is measured exactly once and the contrast is paired by `(task, seed)`. The two arm configs differ **only** in `design_path`, verified by `diff`.
+
+`[MEASURED]` 184 paired keys over 24 tasks (the treated arm reached 184 of 200):
+
+| quantity | value |
+|---|---|
+| control pooled pass | 0.655 |
+| treated pooled pass | 0.668 |
+| key-level difference | +2.72 pp |
+| **task-clustered contrast** | **−0.67 pp, se 7.67, 95 % CI [−16.53, +15.19], p = 0.931** |
+
+**No detectable effect**, on the instrument that the calibration had shown to be the *most* informative of the three (9 of 13 well-measured tasks in the 1–7 band, 72 % pooled). That is now the fourth independent instrument to show nothing from these four documents: local Qwen3-14B, `step-5`, the responsive 70-task pool, and `step-3.7-flash`.
+
+### 22.1 The drift check failed to test drift, and the reason is a correction to my own design
+
+`[MEASURED]` A pre-fixed random sample of 8 tasks × 8 seeds re-ran `c0000` keys that the control arm had already measured, to test whether the instrument drifted between the morning control and the midday treatment. **Reproduction was 30/44 = 68.2 %**, against the 92.6 % this project measured on the local model.
+
+`[OBSERVED]` **The 92.6 % baseline does not apply here, and using it was a mistake.** That figure came from the local vLLM Qwen, where the same seed under prefix caching reproduces the same rollout. The hosted StepFun channel **ignores the `seed` parameter entirely** — the client logs `stepfun provider ignores unsupported fields: seed` on every run — so `step-3.7-flash` resamples at temperature 0.7 on every call.
+
+For a Bernoulli outcome with $p \approx 0.65$, pure resampling gives test-retest agreement $p^2 + (1-p)^2 = 0.545$. Observed agreement is **0.682**, between that floor and the deterministic ceiling, which is consistent with partial determinism from server-side prompt caching. **So the drift check contains no evidence of drift, and no evidence of its absence either** — it cannot distinguish drift from resampling for a model that ignores the seed.
+
+`[OBSERVED]` What this costs and what it does not. It does not weaken the contrast above: that contrast is paired over the same keys and its interval already includes resampling variability. It *does* mean this project cannot claim that its hosted runs are replayable, and the earlier statement that fresh seed indices guarantee independence is true only for the local instrument.
+
+`[OBSERVED]` A second consequence worth stating plainly: on a model that ignores `seed`, the 92.6 %-replay finding that shaped several design decisions in this paper **does not generalise**. It is a property of seeded local serving, not of agent evaluations in general.
