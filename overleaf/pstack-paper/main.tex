@@ -1,0 +1,1260 @@
+% !TEX program = xelatex
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  american,
+  11pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{TeX Gyre Termes}
+  \setsansfont[]{TeX Gyre Heros}
+  \setmonofont[]{DejaVu Sans Mono}
+  \setmathfont[]{TeX Gyre Termes Math}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifPDFTeX
+\else
+\babelfont{rm}[]{TeX Gyre Termes}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{setspace}
+\setstretch{1.08}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={When Is Skill Lift Identifiable? Measurement Hazards in Prompt-Level Agent Evaluation},
+  pdfauthor={Potato Stack (pstack)},
+  pdflang={en-US},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{When Is Skill Lift Identifiable? Measurement Hazards in
+Prompt-Level Agent Evaluation}
+\author{Potato Stack (pstack)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Abstract}\label{abstract}
+
+Prompt-only skill documents are widely used to steer coding agents, but
+reported gains are difficult to compare across task suites, models, and
+harnesses. This paper identifies five measurement failure modes that can
+change the interpretation of prompt-level interventions: the completion
+gate, reference-cell displacement in factorial ablations, seed-replay
+non-independence, benchmark-pool defects, and insufficient headroom.
+Each failure mode is formalized, paired with a detector, and evaluated
+on public data or controlled experiments. A reanalysis of 9,420 released
+SkillsBench trials shows that the completion gate accounts for 0.4\% of
+the reanalysed +17.32 percentage-point lift; conditional answering
+accounts for 99.3\%, indicating that the published result is not
+explained by runs failing to finish. A pre-registered \(2^4\) factorial
+on four short prompt documents, comprising 1,200 rollouts over 25 frozen
+tasks, estimates an effect of +1.17 percentage points per document (90\%
+CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5-point
+margin. An exploratory all-documents-versus-none contrast of +8.00
+points did not replicate in its pre-registered replication; a
+corner-cell identity and 20,000 null simulations show how one displaced
+all-off cell can raise the false-positive rate of that contrast from
+7.3\% to 21.3\%. A three-arm budget sweep on 70 tasks shows lower
+observed submission at all three budgets, with the deficit increasing at
+larger budgets (-6.2, -7.6, and -11.4 points), while success contrasts
+show no detectable change (+4.29, +7.14, and +5.24 points). Cross-model
+experiments with StepFun, Anthropic, DeepSeek, MiniMax, GLM, and Kimi
+are reported with explicit classifications as non-detection,
+underpowered, confounded, at ceiling, uninformative, protocol-only, or
+unavailable. The results show that skill lift is real on a realistic
+public benchmark, but is not uniformly identifiable across instruments.
+Reliable evaluation requires separate reporting of submission and
+success, adequate task headroom, oversampled reference cells, explicit
+seed semantics, and verified benchmark pools.
+
+\section{1. Introduction}\label{introduction}
+
+Coding agents increasingly load prompt-only documents at session start.
+These documents include skill files, repository instructions, and
+system-prompt fragments that are intended to improve planning, testing,
+debugging, or code quality. Their attraction is practical: they are
+inexpensive to deploy, easy to version, and do not require changes to
+model weights. Reports of benchmark gains therefore directly influence
+which documents are shipped, gated, or retired.
+
+The measurement problem is less settled. A prompt-level intervention can
+change several distinct quantities: whether a run reaches a graded
+answer, whether the answer is correct, how many turns are consumed, and
+whether the benchmark itself distinguishes a solution from a stub. A
+single pass-rate difference conflates these mechanisms. Factorial
+designs add further ambiguity because extreme cells share different
+leverage from interior cells, and repeated runs can be mistaken for
+independent replications when the serving stack replays seeded outcomes.
+
+This paper treats the measurement apparatus as the object of study. It
+formalizes five failure modes and accompanies each with a detector that
+can be applied to existing logs or to a small validation sample. The
+framework is evaluated through a public-data reanalysis, a
+pre-registered factorial experiment, a budget manipulation, a
+benchmark-pool audit, and a multi-model replication campaign.
+
+The central result is conditional rather than universal. On the public
+SkillsBench trials, the reported lift is robust to the completion-gate
+audit: 99.3\% of the +17.32-point lift is associated with better
+performance conditional on completion. On short verifiable coding
+exercises, the local factorial finds no detectable per-document
+improvement, while the hosted factorial is underpowered for small
+effects. Other instruments are at the ceiling, temporally confounded, or
+too impaired by infrastructure errors to support an inference. The
+evidence therefore supports a narrower claim: \textbf{skill lift is not
+a single transferable quantity; it is conditional on the task suite,
+model, harness, and estimator, and it must be reported with the
+quantities that determine identifiability.}
+
+The contributions are as follows:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A three-path decomposition of agentic reward that separates
+  submission, conditional success, and success without submission.
+\item
+  A formal account of reference-cell displacement in task-blocked
+  factorial ablations, including a corner-free estimator and a null
+  simulation.
+\item
+  A public-data audit showing that the completion gate does not explain
+  the published SkillsBench lift.
+\item
+  A pre-registered \(2^4\) factorial, a three-arm budget sweep, and a
+  benchmark-pool audit with reproducible detectors.
+\item
+  A multi-model experiment record covering StepFun, Anthropic, DeepSeek,
+  MiniMax, GLM, and Kimi, with each arm classified by identifiability
+  rather than pooled into a single meta-analytic estimate.
+\end{enumerate}
+
+\section{2. Related Work}\label{related-work}
+
+\subsection{2.1 Auditing skill lift}\label{auditing-skill-lift}
+
+Zhang and Long {[}1{]} reanalyse SkillsBench at source-code level using
+8,769 public trials. Their audit identifies grader dependencies and an
+operational-definition gap that explain part of the summed lift,
+reducing the mean from 17.6 to 15.3 percentage points. Across 83
+observable tasks, 30 show significant positive gains at 10\%
+false-discovery rate, and no task shows a significant loss. They also
+report that 60\% of cells have a zero baseline, making loss impossible
+on those cells, and that baseline-conditioned gates can appear
+beneficial under permuted labels.
+
+This paper complements that audit in two ways. First, it isolates the
+completion gate rather than grader correctness. Second, it tests whether
+the same measurement issues operate in a controlled factorial on a
+different task family. The public-data result is important because it
+prevents the framework from collapsing into a claim that all reported
+skill lift is artefactual: the SkillsBench effect survives the gate
+audit.
+
+\subsection{2.2 Factorial studies of agent configuration
+files}\label{factorial-studies-of-agent-configuration-files}
+
+McMillan {[}2{]} studies four structural variables in agent
+configuration files over 1,650 Claude Code sessions and 16,050
+function-level observations. None of the four variables or three two-way
+interactions produces a detectable contrast after multiple-testing
+correction; size and conflict nulls are supported by Bayes factors
+between 0.05 and 0.10. The largest observed effect is within-session:
+approximately 5.6\% lower odds of compliance per additional generated
+function.
+
+That study varies file structure and measures instruction adherence. The
+present paper varies document presence and measures task success. It
+also adds a pre-registered replication of an apparent bundle effect and
+a budget manipulation, which are necessary to distinguish a null
+intervention from a null created by the instrument.
+
+\subsection{2.3 Skill composition and downstream
+utility}\label{skill-composition-and-downstream-utility}
+
+SkillRSI {[}3{]} moves skill orchestration before test time by compiling
+ordered compositions from successful trajectories. Cheng et al.~{[}4{]}
+study downstream utility across 87 SkillsBench tasks and nine
+model-harness configurations, finding that the same skills help some
+configurations and hurt others on 36.78\% of tasks. Chen et al.~{[}5{]}
+analyse routing and execution over large skill libraries and report
+coupled scaling laws.
+
+These works establish that selection, ordering, and configuration
+matter. They do not directly answer whether forced injection of a fixed
+set of short documents changes success under a pre-registered,
+replicated design. The present paper addresses that narrower question
+and treats composition as a measurement problem rather than proposing a
+new orchestration method.
+
+\section{3. Measurement Framework}\label{measurement-framework}
+
+\subsection{3.1 Outcome decomposition}\label{outcome-decomposition}
+
+Let \(Y \in \{0,1\}\) denote task success and \(S \in \{0,1\}\) denote
+whether the agent emitted a valid submission before termination. The
+unconditional success probability is
+
+\[\mathbb{E}[Y] = \Pr(S=1)\,\mathbb{E}[Y \mid S=1] + \Pr(S=0)\,\mathbb{E}[Y \mid S=0].\]
+
+The third term is essential. In the hosted StepFun factorial, 134 of 831
+successes (16\%) occurred without a submission, and 28.6\% of
+non-submitting rollouts passed because the verifier graded the final
+workspace after the loop ended. A two-path decomposition that assigns
+zero reward to non-submission is therefore invalid on stronger models,
+even when it is a harmless approximation on a weaker local model.
+
+The framework defines five identification assumptions:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A1 --- Completion accounting.} Stop reasons are recorded,
+  non-submission rewards are defined, and conditions are run
+  concurrently or any temporal drift is audited.
+\item
+  \textbf{A2 --- Reference stability.} A shared all-off cell is
+  oversampled, or the reported estimator assigns it zero weight.
+\item
+  \textbf{A3 --- Sampling independence.} The serving stack's seed
+  semantics are known, and repeated runs use fresh draws or an empirical
+  replay audit.
+\item
+  \textbf{A4 --- Pool validity.} Reference solutions pass consistently,
+  pristine stubs fail, and language-specific verifier options are
+  correct.
+\item
+  \textbf{A5 --- Headroom.} A pilot on the actual model-harness pair
+  reports floor, informative, and ceiling counts, and margins are stated
+  in responsive units.
+\end{itemize}
+
+A prompt-level lift is identifiable only to the extent that A1-A5 hold.
+The empirical sections test these assumptions separately rather than
+treating a single pass-rate difference as a universal effect.
+
+\subsection{3.2 Hazard 1: the completion
+gate}\label{hazard-1-the-completion-gate}
+
+The completion gate is the dependence of measured reward on whether a
+run reaches a terminal state in which the harness records a graded
+outcome. A treatment that increases submission can raise mean reward
+without improving the conditional answer, and a treatment that increases
+turn consumption can lower measured reward by pushing runs into a turn
+or context limit.
+
+The detector requires only the stop reason and the three-path
+decomposition above. Reports should include \(\Pr(S=1)\),
+\(\mathbb{E}[Y \mid S=1]\), and \(\mathbb{E}[Y \mid S=0]\) for every
+condition. When non-submitting runs are scored as zero by convention,
+the convention should be stated explicitly.
+
+\subsection{3.3 Hazard 2: reference-cell
+displacement}\label{hazard-2-reference-cell-displacement}
+
+Consider a task-blocked \(2^k\) factorial with factors coded \(\pm1\). A
+perturbation \(\delta\) in a single cell shifts the regression
+coefficient for a contrast of order \(|S|\) by \(\delta(-1)^{|S|}/2^k\),
+and the corresponding difference of means by
+\(\delta(-1)^{|S|}/2^{k-1}\). The all-off cell enters every contrast. A
+low draw in that cell therefore raises all main effects, lowers all
+two-way interactions, raises the all-on-versus-none contrast, and can
+make a dose curve appear saturating.
+
+Two detectors are used. The first oversamples the all-off cell, reducing
+its variance without changing the design. The second fits the model with
+the all-off cell excluded; the resulting corner-free estimator assigns
+that cell zero weight. Both estimators should be reported when the
+baseline is shared by many contrasts.
+
+\subsection{3.4 Hazard 3: seed-replay
+non-independence}\label{hazard-3-seed-replay-non-independence}
+
+A repeated run is independent only if the serving stack draws a new
+sample. On local vLLM with prefix caching, reusing a seed index
+reproduced 92.6\% of individual outcomes across 149 shared keys. On the
+hosted StepFun channel, the seed parameter is ignored and each call
+resamples at temperature 0.7. Seed indices are therefore sampling
+controls only under seeded local serving; on hosted endpoints they are
+labels.
+
+The detector is a test-retest audit on a fixed sample of keys, with the
+expected agreement computed under the serving model. For independent
+resampling with per-task success probability \(p_t\), expected agreement
+is \(1-2\overline{p_t(1-p_t)}\), not the single-probability floor
+\(p^2+(1-p)^2\).
+
+\subsection{3.5 Hazard 4: benchmark-pool
+defects}\label{hazard-4-benchmark-pool-defects}
+
+A task pool can fail in two directions: an untouched stub may pass its
+own tests, or the reference solution may fail. The detector runs the
+reference solution three times, requires identical parsed pass counts,
+and then requires the pristine stub to fail. Language-specific verifier
+options are part of the detector; for example, Rust tests marked
+\texttt{\#{[}ignore{]}} require \texttt{-\/-include-ignored} to avoid
+silently reducing the test count.
+
+\subsection{3.6 Hazard 5: insufficient
+headroom}\label{hazard-5-insufficient-headroom}
+
+A task at the floor under every condition contributes a contrast of
+exactly zero. If \(r\) of \(n\) tasks can move, the pooled effect equals
+the responsive-task effect multiplied by \(r/n\), and a margin stated on
+the pooled scale is \(n/r\) times looser on the responsive subset. The
+ceiling is the symmetric failure: a task passed under every condition
+cannot reveal a benefit.
+
+The detector is a pilot on the actual model-harness pair, reporting
+floor, informative, and ceiling counts. Screening must use a rule fixed
+before the confirmatory analysis and must not select tasks on the same
+outcomes used to estimate the effect.
+
+\section{4. Public Benchmark
+Reanalysis}\label{public-benchmark-reanalysis}
+
+\subsection{4.1 Data and inclusion
+rules}\label{data-and-inclusion-rules}
+
+The public SkillsBench reanalysis repository {[}1{]} releases 9,420
+normalized trial rows, of which 8,769 are included in the standard
+analysis. Each row records the model, harness, configuration, task,
+condition (\texttt{with} or \texttt{without} skills), reward, timeout
+flag, and inclusion status. The audit uses the released flags without
+altering the published scoring convention.
+
+\subsection{4.2 Completion-gate results}\label{completion-gate-results}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llrrl@{}}
+\toprule\noalign{}
+Scope & Condition & Trials & Timeouts & Timeout rate (95\% Wilson CI) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Standard & With skills & 4,433 & 720 & 16.24\% {[}15.19, 17.36{]} \\
+Standard & Without skills & 4,336 & 714 & 16.47\% {[}15.39, 17.60{]} \\
+All parseable & With skills & 4,992 & 780 & 15.62\% {[}14.64,
+16.66{]} \\
+All parseable & Without skills & 4,428 & 734 & 16.58\% {[}15.51,
+17.70{]} \\
+\end{longtable}
+normalsize
+}
+
+The standard-scope difference is -0.22 percentage points (two-proportion
+\(z=-0.28\), \(p=0.78\)). The all-row difference is -0.95 points
+(\(p=0.21\)). Skills do not materially change the probability that a run
+times out.
+
+The mean-reward lift decomposes as follows:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Term & Value & Share of total lift \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Completion gate & +0.07 pp & 0.4\% \\
+Conditional answering & +17.20 pp & 99.3\% \\
+Interaction & +0.05 pp & 0.3\% \\
+Total & +17.32 pp & 100.0\% \\
+\end{longtable}
+normalsize
+}
+
+The identity closes to numerical precision. Restricting to cells with a
+completed trial increases the paired-cell lift from +17.43 pp {[}15.37,
+19.48{]} over 1,543 cells to +19.70 pp {[}17.43, 21.96{]} over 1,339
+cells. This conditioning is descriptive because completion is
+post-treatment, but it confirms that the published effect is not
+produced by differential timeout rates.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 1:
+Completion and timeout counts on the public SkillsBench trials, together
+with the decomposition of the mean-reward lift. The completion-gate term
+accounts for 0.4\% of the total; conditional answering accounts for
+99.3\%.}]{figures/fig1_gate.pdf}}
+\caption{Figure 1: Completion and timeout counts on the public
+SkillsBench trials, together with the decomposition of the mean-reward
+lift. The completion-gate term accounts for 0.4\% of the total;
+conditional answering accounts for 99.3\%.}
+\end{figure}
+
+\subsection{4.3 Interpretation}\label{interpretation}
+
+The public-data audit rejects the hypothesis that the completion gate
+inflates the SkillsBench lift. The benchmark's harness completes
+approximately 83.5\% of trials, and the gate term is negligible. The
+audit does not assess the other four hazards on SkillsBench. This result
+is a necessary counterweight to the non-detection experiments: the
+framework does not imply that skill lift is generally unreal. It implies
+that the instrument must be reported alongside the effect.
+
+\section{5. Pre-Registered Factorial
+Study}\label{pre-registered-factorial-study}
+
+\subsection{5.1 Design}\label{design}
+
+The confirmatory experiment uses four binary prompt documents:
+\texttt{prove}, \texttt{root}, \texttt{subtract}, and \texttt{tester}.
+The full \(2^4\) design contains 16 conditions, crossed with 25 frozen
+tasks and three seeds, for 1,200 rollouts. The model is Qwen3-14B-AWQ
+served locally with thinking disabled, a 16-turn cap, and a
+200,000-token cumulative budget. The task list and primary estimand were
+frozen before data collection.
+
+The primary estimand is the per-document main effect on task success,
+with a pre-registered equivalence margin of ±5 percentage points. For
+task \(i\), condition \(c\), and seed \(s\), let \(Y_{ics}\in\{0,1\}\)
+denote success. Seeds are averaged within task and condition,
+\(\bar Y_{ic}=|S_i|^{-1}\sum_s Y_{ics}\), and a contrast is
+\(\Delta=(1/n)\sum_i\sum_c w_c\bar Y_{ic}\) with \(\sum_c w_c=0\).
+Inference uses a task-clustered \(t\) interval on the \(n\) per-task
+contrasts, so the 1,200 rollouts are not treated as independent
+observations. Equivalence uses the two one-sided tests corresponding to
+the 90\% interval lying inside {[}-5, +5{]} pp.~The design's minimum
+detectable effect is approximately 2.1 pp at the pre-registered
+confidence level. Secondary model tests are reported nominally; the
+Step-5 per-document p-values are additionally interpreted with a
+four-test Bonferroni correction.
+
+\subsection{5.2 Primary result}\label{primary-result}
+
+The estimated per-document effect is \textbf{+1.17 pp} (90\% CI -0.07 to
++2.40). The two one-sided tests required for equivalence within ±5 pp
+both pass. The result therefore supports equivalence for the
+per-document estimand and the stated margin; it is not evidence that the
+documents are inert at arbitrarily small effects. This equivalence does
+not extend to the four-document bundle, whose interval is wider and
+crosses the +5 pp boundary.
+
+Headroom is limited. Thirteen of 25 tasks record zero successes across
+all 624 rollouts. Submission occurs in 229 of 1,199 valid rollouts
+(19.1\%); success is 52.4\% given a submission and 1.2\% without. All
+970 non-submitting rollouts hit the 16-turn cap, and only three contain
+a truncated completion. Conditioning on submission leaves only three
+tasks with submissions in both extreme cells, so the conditional
+contrast cannot be recovered from the archive.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 3: Floor,
+informative, and ceiling task counts for the local Qwen3-14B and hosted
+Step-5 instruments on the same 25-task suite. Headroom is a property of
+the task-suite-by-model pair.}]{figures/fig3_headroom.pdf}}
+\caption{Figure 3: Floor, informative, and ceiling task counts for the
+local Qwen3-14B and hosted Step-5 instruments on the same 25-task suite.
+Headroom is a property of the task-suite-by-model pair.}
+\end{figure}
+
+\subsection{5.3 Bundle effect did not
+replicate}\label{bundle-effect-did-not-replicate}
+
+An exploratory all-documents-versus-none contrast is \textbf{+8.00 pp}
+(\(p=0.031\)). The pre-registered replication on fresh seed indices
+estimates \textbf{-5.33 pp}; on independent data only, the estimate is
+\textbf{+1.33 pp} (task-clustered sign-flip \(p=0.81\)). The replication
+therefore does not support the exploratory bundle effect, although its
+interval remains wide enough that the result is not a precise
+refutation.
+
+The all-off cell drew 3 successes in 74 trials (4.05\%), compared with
+13 in 149 trials (8.72\%) in the pooled remeasurement. The
+pre-registered per-document estimate is +0.45 pp with the corner pinned
+at its pooled rate, -0.04 pp with both heavily sampled cells remeasured,
+and +0.32 pp with the corner excluded.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 4: The
+exploratory all-on-versus-none contrast in the original run, the
+same-index replication, and the fresh-seed replication. The same-index
+run reproduces the original estimate; the fresh-seed run does
+not.}]{figures/fig4_replication.pdf}}
+\caption{Figure 4: The exploratory all-on-versus-none contrast in the
+original run, the same-index replication, and the fresh-seed
+replication. The same-index run reproduces the original estimate; the
+fresh-seed run does not.}
+\end{figure}
+
+A 20,000-replication null simulation reproduces the mechanism. The
+false-positive rate of the all-on contrast is 21.3\% when the corner is
+drawn as the original 3/74 and 7.3\% when it is estimated from the
+pooled 149 trials. The nominal test level is 5\%; the pooled-corner rate
+is slightly higher because the simulation uses a finite number of tasks
+and a task-clustered \(t\) approximation. The simulated propagation
+slopes match the algebraic predictions: -0.1239 against -1/8 for the
+pooled main effect, -0.9943 against -1 for all-on-versus-none, and
++0.0003 against zero for the corner-free estimator.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figure 2:
+Propagation of a displaced all-off cell under a planted null. The pooled
+main effect, all-on-versus-none contrast, and corner-free estimator are
+shown against the theoretical slopes; the right panel reports the two
+measured false-positive rates.}]{figures/fig2_corner.pdf}}
+\caption{Figure 2: Propagation of a displaced all-off cell under a
+planted null. The pooled main effect, all-on-versus-none contrast, and
+corner-free estimator are shown against the theoretical slopes; the
+right panel reports the two measured false-positive rates.}
+\end{figure}
+
+\section{6. Budget Sweep}\label{budget-sweep}
+
+\subsection{6.1 Design}\label{design-1}
+
+The budget sweep holds the model, tasks, documents, and scoring fixed
+while varying only the turn and token budgets. The 70 candidate tasks
+were selected by ranking gold-solution size and taking the top 70, a
+rule that never uses a pass rate. Both conditions are measured at 16
+turns/200k tokens, 48 turns/400k tokens, and 96 turns/800k tokens.
+Context-limit terminations are scored as non-submissions and retained in
+the denominator.
+
+\subsection{6.2 Results}\label{results}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0968}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Budget
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rollouts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Infrastructure errors
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Submit, control
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Submit, treated
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Submit difference (95\% CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Success contrast (95\% CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+16 turns / 200k & 420 & 0 & 0.581 & 0.519 & -6.2 pp {[}-15.7, +3.3{]} &
++4.29 pp {[}-4.78, +13.36{]} & 0.349 \\
+48 turns / 400k & 420 & 2 & 0.862 & 0.786 & -7.6 pp {[}-14.9, -0.4{]} &
++7.14 pp {[}-2.12, +16.41{]} & 0.129 \\
+96 turns / 800k & 420 & 35 & 0.905 & 0.790 & -11.4 pp {[}-18.2, -4.6{]}
+& +5.24 pp {[}-4.67, +15.15{]} & 0.295 \\
+\end{longtable}
+normalsize
+}
+
+The observed submission difference is negative at all three budgets and
+larger in magnitude at larger budgets. The 16-turn interval includes
+zero; the 48- and 96-turn intervals do not, but the latter is sensitive
+to differential infrastructure errors. Setting the 26 treated and nine
+control errors adversarially bounds the 96-turn submission difference
+between \textbf{-15.7 and +1.0 pp}, so the apparent drop is suggestive
+rather than established. At 96 turns, 34 of 35 errors are HTTP 400
+maximum-context-length failures, with 26 in the treated arm and nine in
+the control. The pattern is consistent with documents lengthening runs
+until they reach the harness limit, but differential attrition means the
+success contrasts should be interpreted as
+informative-missingness-sensitive.
+
+The success contrast does not increase with the budget. All three
+intervals include zero, and the point estimates show no directional
+trend. The approximate minimum detectable effect is 9-10 pp at the 95\%
+level. The pre-registered verdict rule returns \texttt{inconclusive}:
+the submission-rise criterion is +0.298 rather than the required +0.30,
+the small-budget conditional contrast has a lower 90\% bound of -2.87
+rather than +0.02, and the large-budget observed lift is 109\% of the
+predicted value. Two of three criteria fail.
+
+\subsection{6.3 Interpretation}\label{interpretation-1}
+
+The sweep does not support attenuation as an explanation for the
+factorial non-detection. Opening the gate from roughly 55\% to 85\%
+submission leaves the success contrast near +4 to +5 pp.~It does,
+however, identify an adverse mechanism: a document that increases turn
+consumption can reduce measured success by causing context-limit
+termination. Because the 96-turn arm is limited by context rather than
+turns, the three-point pattern is reported as descriptive rather than as
+a tested dose-response relationship.
+
+\section{7. Cross-Model Experiment
+Record}\label{cross-model-experiment-record}
+
+\subsection{7.1 StepFun family}\label{stepfun-family}
+
+\textbf{Step-5.} Calibration on the frozen 25 tasks records 59.3\%
+pooled success over 189 valid rollouts, with seven floor tasks, nine
+ceiling tasks, and nine informative tasks; the information statistic is
+\(I=2.04\). The full \(2^4\) factorial uses 1,200 rollouts with one
+recorded error, and all 25 tasks have all 16 cells populated. Submission
+is 0.608 and success is 0.693.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrr@{}}
+\toprule\noalign{}
+Quantity & Estimate & 95\% CI & p \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{prove} & +0.75 pp & {[}-1.72, +3.22{]} & 0.537 \\
+\texttt{root} & +1.08 pp & {[}-0.98, +3.15{]} & 0.289 \\
+\texttt{subtract} & +2.08 pp & {[}-0.14, +4.30{]} & 0.065 \\
+\texttt{tester} & +0.25 pp & {[}-2.56, +3.06{]} & 0.856 \\
+All-on minus none & +6.67 pp & {[}-6.51, +19.84{]} & 0.307 \\
+\end{longtable}
+normalsize
+}
+
+The bundle interval includes zero; its 95\% half-width is 13.2 pp and
+its approximate 80\%-power minimum detectable effect is 18.8 pp.~The
+result is therefore underpowered rather than a precise null. The
+smallest per-document p-value is 0.065 and becomes approximately 0.26
+after Bonferroni correction for four tests. The hosted channel ignores
+the seed parameter, so the nominal seed indices 200-202 are labels
+rather than sampling controls.
+
+\textbf{Step-3.7-flash.} The control cell was measured first (200
+rollouts), followed by the treated cell with the same task and seed
+labels (200 rollouts). The primary analysis drops a pair when either
+member errored, leaving 153 pairs over 23 tasks. The task-clustered
+contrast is \textbf{+3.94 pp} (95\% CI -10.88 to +18.77, \(p=0.587\)).
+Scoring errors as failures gives +3.07 pp {[}-9.86, +16.01{]}.
+
+A pre-fixed sample of 64 control re-runs provides a drift audit. On 57
+matched keys, agreement is 40/57 = 0.702 against 0.763 expected under
+pure resampling, while the marginal success rate rises \textbf{15.8 pp}
+on 13 gained versus four lost discordant keys. Because the two arms were
+run sequentially, this shift is confounded with treatment. The arm is
+therefore classified as \textbf{confounded}, not as a clean replication.
+
+\textbf{Step-3.5-flash.} A calibration was started and stopped at 8/200
+rollouts. No inferential result is reported.
+\texttt{step-3.5-flash-2603} and \texttt{step-5-preview} were available
+but not tested.
+
+\subsection{7.2 Anthropic family}\label{anthropic-family}
+
+\textbf{Claude Opus 5.5.} Both conditions were interleaved in one
+session with one seed per cell. All 50 rollouts completed, all
+submitted, and both arms passed 25/25. The exact one-sided 95\% lower
+bound for each arm's pass rate is 0.887. The observed contrast has zero
+variance, so no interval is reported: the task suite is at the ceiling
+and the effect is not identifiable. A larger three-seed arm was paused
+at 29/150 rows after 19 HTTP 429 errors and is excluded.
+
+\textbf{Claude Haiku 5.5.} The two conditions were interleaved with two
+seeds per task. Of 100 rollouts, 47 were HTTP 429 quota errors, balanced
+almost evenly across conditions (23 control, 24 treated). The primary
+analysis retains 26 pairs over 13 tasks; both arms pass 24/26 = 92.3\%,
+giving a contrast of \textbf{0.0 pp} (95\% CI -21.37 to +21.37). Manski
+bounds are \textbf{{[}-46.0, +48.0{]} pp}. The arm is
+\textbf{uninformative} and is not counted as evidence for or against the
+documents.
+
+\textbf{Claude Sonnet 5.5.} The first 100-rollout attempt produced 100
+infrastructure errors because the provider rejects non-default sampling
+temperature. A corrected configuration using temperature 1.0 and top-p
+1.0 encountered repeated upstream 502 and account-exhaustion errors and
+was stopped before producing a rollout. No Sonnet result is reported.
+
+\subsection{7.3 DeepSeek, MiniMax, GLM, and
+Kimi}\label{deepseek-minimax-glm-and-kimi}
+
+\textbf{DeepSeek-V4-Pro.} A protocol probe produced a well-formed action
+block. A 200-rollout calibration then recorded 160 HTTP 429
+\texttt{GoUsageLimitError} responses from the gateway's five-hour limit,
+leaving 40 valid rows. The valid subset is selected by completion speed
+and is not used for inference.
+
+\textbf{MiniMax-M4.} A protocol probe produced a well-formed action
+block. A 200-rollout calibration recorded 157 quota errors, leaving 43
+valid rows. The arm is unusable for the same reason.
+
+\textbf{DeepSeek-V4.1-Flash.} The protocol probe did not follow the
+required action grammar and the model was not used.
+
+\textbf{GLM-5.4 and Kimi-K3.1-Pro.} Both passed the action-protocol
+probe. No experimental arm was run.
+
+\subsection{7.4 Summary}\label{summary}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Family
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Design
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Usable evidence
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Classification
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Qwen & Qwen3-14B-AWQ & Full \(2^4\), 1,200 rollouts & +1.17 pp per
+document; bundle did not replicate & Per-document equivalence; limited
+headroom \\
+StepFun & step-5 & Full \(2^4\), 1,200 rollouts & Bundle +6.67 pp
+{[}-6.51, +19.84{]}; MDE ≈ 18.8 pp & No detectable effect;
+underpowered \\
+StepFun & step-3.7-flash & Sequential two-arm, 400 rollouts & +3.94 pp
+{[}-10.88, +18.77{]}; drift +15.8 pp & Confounded \\
+StepFun & step-3.5-flash & Calibration stopped at 8/200 & None &
+Unusable \\
+Anthropic & claude-opus-5-5 & Interleaved, 50 rollouts & 25/25 in both
+arms & Ceiling \\
+Anthropic & claude-haiku-5-5 & Interleaved, 100 rollouts & 0 pp
+{[}-21.37, +21.37{]}; Manski {[}-46, +48{]} & Uninformative \\
+Anthropic & claude-sonnet-5-5 & Parameter rejection, then upstream
+failure & None & Unavailable \\
+DeepSeek & deepseek-v4-pro & Calibration, 200 rows & 160 quota errors &
+Unusable \\
+MiniMax & minimax-m4 & Calibration, 200 rows & 157 quota errors &
+Unusable \\
+DeepSeek & deepseek-v4.1-flash & Protocol probe & Grammar failure & Not
+used \\
+GLM & glm-5.4 & Protocol probe & Grammar pass & Not run \\
+Moonshot & kimi-k3.1-pro & Protocol probe & Grammar pass & Not run \\
+\end{longtable}
+normalsize
+}
+
+No cross-model arm supports a pooled effect estimate. The table reports
+each arm's identification status so that infrastructure failures and
+ceilings are not silently converted into non-detections.
+
+\section{8. Benchmark-Pool Audit}\label{benchmark-pool-audit}
+
+The verifier gate was applied to all 211 Exercism exercises in the
+Python, Go, and Rust subsets that could be verified end to end. A task
+is classified as \textbf{stub-pass} if the pristine stub passes the
+configured tests, \textbf{gold-fail} if the reference solution fails or
+produces inconsistent pass counts across three runs, and
+\textbf{defective} if either condition holds. The gate is deterministic;
+no human inter-rater agreement study was conducted. Five exercises are
+stub-pass: \texttt{counter}, \texttt{ledger}, and \texttt{markdown} in
+Go, and \texttt{ledger} and \texttt{markdown} in Python. Two are
+gold-fail: \texttt{paasio} and \texttt{error-handling} in Python. The
+total defect rate is \textbf{7/211 = 3.3\%}.
+
+The same gate was applied to the 103 Aider polyglot tasks in the three
+verified languages. Four tasks are defective (\textbf{3.9\%}): the three
+Go stub-passes and the Python \texttt{paasio} gold failure. JavaScript,
+Java, and C++ were not verified and are not included in that
+denominator. In Rust, 620 of 650 tests across all 30 exercises carry
+\texttt{\#{[}ignore{]}}; Aider's runner passes
+\texttt{-\/-include-ignored}, so this does not contaminate its
+leaderboard, but it illustrates why verifier configuration belongs in
+the audit. No post-hoc exclusion was applied to the confirmatory task
+sets.
+
+\section{9. Discussion}\label{discussion}
+
+\subsection{9.1 What the public and controlled evidence jointly
+imply}\label{what-the-public-and-controlled-evidence-jointly-imply}
+
+The public reanalysis and the controlled experiments do not conflict.
+SkillsBench reports a robust lift on realistic multi-file tasks, and the
+completion-gate audit leaves 99.3\% of that lift intact. The local
+controlled factorial finds no detectable per-document improvement, while
+the hosted factorial is underpowered for small effects. The difference
+is not resolved by a single universal claim about skills; it is resolved
+by reporting the task family, model, harness, and identification status.
+
+The most defensible conclusion is therefore conditional. Prompt
+documents can produce large gains when the benchmark is responsive and
+the harness permits completion. The same documents can show no
+detectable effect, cause harm through turn consumption, or remain
+unidentifiable when the suite is at the floor or ceiling, when the
+reference cell is noisy, or when infrastructure errors select the
+observed sample.
+
+\subsection{9.2 An adverse mechanism: documents can reduce measured
+success}\label{an-adverse-mechanism-documents-can-reduce-measured-success}
+
+The budget sweep identifies a mechanism that is not captured by mean
+pass rate alone. Four documents increase the number of turns required
+before termination. At larger budgets, those additional turns accumulate
+until runs reach the context window, producing 26 treated context-limit
+terminations against nine controls. The submission difference widens
+from -6.2 to -11.4 points while the success contrast remains near +4 to
++5 points.
+
+This mechanism is likely to generalize to any harness with a hard turn
+or context limit, but the present experiment does not establish a causal
+dose-response. The 96-turn arm is context-limited rather than
+turn-limited, and the three-point pattern is descriptive. The practical
+implication is narrower: benchmarks should report the stop-reason
+distribution per condition, because a document that increases
+thoroughness can reduce measured success by increasing truncation.
+
+\subsection{9.3 Reporting requirements}\label{reporting-requirements}
+
+Five quantities are sufficient to prevent or expose the failure modes
+studied here:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Submission rate and the full three-path reward decomposition.
+\item
+  Floor, informative, and ceiling counts on the actual model-harness
+  pair.
+\item
+  The all-off cell's sample size and a corner-free or
+  oversampled-baseline estimate.
+\item
+  The serving stack's seed semantics and an empirical replay audit.
+\item
+  The benchmark-pool rejection rate from gold/stub verification.
+\end{enumerate}
+
+These quantities are inexpensive to compute and can be reported beside
+every headline pass-rate difference.
+
+\section{10. Threats to Validity}\label{threats-to-validity}
+
+\subsection{10.1 Construct validity}\label{construct-validity}
+
+Submission is not synonymous with success. The three-path decomposition
+is necessary because non-submitting runs can pass, and a benchmark that
+scores all non-submissions as zero imposes an additional construct
+choice. The pool audit uses deterministic gold/stub checks; it does not
+measure whether a task is semantically realistic or whether a human
+would accept the solution.
+
+\subsection{10.2 Internal validity}\label{internal-validity}
+
+The Step-3.7-flash arms were run sequentially and exhibit a +15.8 pp
+same-day control shift, so treatment is confounded with time.
+Differential context-limit termination in the budget sweep is
+informative missingness and can bias the success contrasts. Hosted model
+aliases may change behind a fixed endpoint, and prompt caching may
+induce partial determinism even when the seed parameter is ignored.
+
+\subsection{10.3 External validity}\label{external-validity}
+
+The study covers one library of four short prompt documents and one
+family of short verifiable coding exercises. It does not estimate the
+effect of curated skill libraries on long-horizon repository work.
+Cross-model coverage is incomplete: Step-5 provides a complete
+responsive factorial; Step-3.7-flash is temporally confounded; Opus is
+at the ceiling; Haiku is uninformative because of quota errors; Sonnet
+is unavailable; and the DeepSeek and MiniMax calibrations are dominated
+by gateway limits. Consequently, the paper does not claim a clean
+Anthropic or DeepSeek effect estimate.
+
+\subsection{10.4 Statistical validity}\label{statistical-validity}
+
+The local factorial's equivalence margin is pre-registered, but 13 of 25
+tasks are at the floor, so the effective informative sample is smaller
+than the task count. The Step-5 bundle interval has an approximate
+80\%-power MDE of 18.8 pp, and the budget-sweep success intervals have
+MDEs of roughly 9-10 pp.~Secondary p-values are nominal unless a
+correction is stated. The budget sweep changes turn and token limits
+together and therefore does not separately identify their effects.
+
+\section{11. Reproducibility Statement}\label{reproducibility-statement}
+
+The artifact is archived at
+\texttt{https://github.com/LStar404/agent-skill-composition}. It
+includes the pre-registration (frozen at commit \texttt{c5580eb}), all
+rollout logs with stop reasons and seed labels, the four prompt
+documents, the task manifests, the corner simulation, the public-data
+reanalysis, the verifier gate, and the analysis code. The local serving
+stack was vLLM 0.10.1 with transformers 4.55.4; the Qwen weights and
+processes were removed after data collection, and the reproduction guide
+documents how to restore them. Hosted runs log the server-echoed model
+identifier, sampling parameters, token counts, cached tokens, and
+per-rollout cost. Snapshot dates behind hosted aliases were not exposed
+by the providers and are therefore not claimed. Third-party SkillsBench,
+Aider, and Exercism data are not redistributed; their licenses remain
+with the original sources.
+
+\section{12. Conclusion}\label{conclusion}
+
+Prompt-level agent interventions are evaluated with instruments that can
+obscure the quantity they are intended to measure. This paper formalized
+five such failure modes, supplied detectors, and applied them to public
+data, a pre-registered factorial, a budget sweep, a pool audit, and a
+multi-model campaign. The public SkillsBench lift is not explained by
+the completion gate. The local factorial finds no detectable
+per-document improvement, while the hosted factorial is underpowered for
+small effects. An apparent bundle effect did not replicate and is
+consistent with reference-cell displacement. A larger budget increases
+truncation rather than revealing a hidden benefit.
+
+The results support a reporting standard rather than a universal verdict
+on skills: submission and success should be separated, headroom should
+be measured on the actual instrument, shared reference cells should be
+oversampled or excluded, seed semantics should be stated, and benchmark
+pools should be verified. Under that standard, skill lift becomes a
+conditional and auditable quantity rather than a single number
+transferred across incompatible settings.
+
+\section{References}\label{references}
+
+{[}1{]} H. Zhang and Z. Long. \emph{What Does Skill Lift Actually
+Measure? A Source-Code-Level Audit and Noise-Aware Reanalysis of
+SkillsBench.} arXiv:2611.33943, 2026.
+
+{[}2{]} D. McMillan. \emph{Instruction Adherence in Coding Agent
+Configuration Files: A Factorial Study of Four File-Structure
+Variables.} arXiv:2605.10039, 2026.
+
+{[}3{]} Y. Yu, X. Zhong, and J. Zou. \emph{Rethinking Agent Skill
+Orchestration: Do We Need to Compile Skills Before Each Execution?}
+arXiv:2612.07398, 2026.
+
+{[}4{]} C. Cheng et al.~\emph{An Empirical Study of Agent Skills'
+Downstream Utility.} arXiv:2610.08875, 2026.
+
+{[}5{]} C. Chen et al.~\emph{The Scaling Laws of Skills in LLM Agent
+Systems.} arXiv:2605.16508, 2026.
+
+{[}6{]} Aider AI. \emph{Aider Polyglot Benchmark.} Software artifact,
+2026. https://github.com/Aider-AI/aider
+
+{[}7{]} Exercism. \emph{Python, Go, and Rust Language Tracks.} Software
+artifacts, 2026. https://exercism.org
+
+\section{Appendix A. Experimental
+Inventory}\label{appendix-a.-experimental-inventory}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Experiment
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Tasks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Conditions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seeds
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rollouts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Confirmatory factorial & Qwen3-14B-AWQ & 25 & 16 & 3 & 1,200 &
+Complete \\
+Budget sweep & Qwen3-14B-AWQ & 70 & 2 & 3 per arm & 420 / 420 / 420 &
+Complete \\
+Step-5 calibration & step-5 & 25 & 1 & 8 & 200 & Complete, 11 errors \\
+Step-5 factorial & step-5 & 25 & 16 & 3 & 1,200 & Complete, 1 error \\
+Step-3.7-flash control & step-3.7-flash & 25 & 1 & 8 & 200 & Complete \\
+Step-3.7-flash treated & step-3.7-flash & 25 & 1 & 8 & 200 & Complete \\
+Step-3.7-flash drift & step-3.7-flash & 8 & 1 & 8 & 64 & Complete \\
+Step-3.5-flash calibration & step-3.5-flash & 25 & 1 & 8 & 8 of 200 &
+Stopped \\
+Opus 5.5 & claude-opus-5-5 & 25 & 2 & 1 & 50 & Complete, ceiling \\
+Opus 5.5 expanded & claude-opus-5-5 & 25 & 2 & 3 & 29 of 150 & Paused,
+19 errors \\
+Haiku 5.5 & claude-haiku-5-5 & 25 & 2 & 2 & 100 & Complete, 47 errors \\
+Sonnet 5.5 & claude-sonnet-5-5 & 25 & 2 & 2 & 0 usable & Unavailable \\
+DeepSeek-V4-Pro & deepseek-v4-pro & 25 & 1 & 8 & 200 & 160 errors \\
+MiniMax-M4 & minimax-m4 & 25 & 1 & 8 & 200 & 157 errors \\
+\end{longtable}
+normalsize
+}
+
+\subsection{A.1 Model flow}\label{a.1-model-flow}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Probe
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Calibration
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Experimental arm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Usable inference
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Qwen3-14B-AWQ & Passed & Full factorial & Full factorial + budget sweep
+& Yes \\
+step-5 & Passed & 200 rollouts & 1,200-rollout factorial & Yes,
+underpowered bundle \\
+step-3.7-flash & Passed & 200 rollouts & 200 treated + 64 drift &
+Confounded \\
+step-3.5-flash & Passed & 8 of 200 & None & No \\
+claude-opus-5-5 & Passed & 50-rollout arm & Expanded arm paused &
+Ceiling only \\
+claude-haiku-5-5 & Passed & 100-rollout arm & None & Uninformative \\
+claude-sonnet-5-5 & Intermittent & None & None & No \\
+deepseek-v4-pro & Passed & 200 rows, 160 errors & None & No \\
+minimax-m4 & Passed & 200 rows, 157 errors & None & No \\
+deepseek-v4.1-flash & Grammar failure & None & None & No \\
+glm-5.4 & Passed & None & None & No \\
+kimi-k3.1-pro & Passed & None & None & No \\
+\end{longtable}
+normalsize
+}
+
+\subsection{A.2 Deviations and stopping
+rules}\label{a.2-deviations-and-stopping-rules}
+
+The confirmatory Qwen factorial and its primary estimand were
+pre-registered. The budget sweep and cross-model campaign were
+exploratory and are reported as such. The Step-3.5-flash calibration was
+stopped after eight rollouts because Step-3.7-flash showed higher
+information at lower apparent token cost; no Step-3.5-flash outcome is
+used. GLM-5.4 and Kimi-K3.1-Pro passed protocol probes but were not run
+after gateway quota exhaustion made 200-rollout calibrations unusable.
+The Step-3.7-flash arms were run sequentially, introducing temporal
+confounding; a drift audit was added and the arm is classified as
+confounded. The Sonnet temperature was corrected after provider
+rejection, but no rollout was obtained. The expanded Opus arm was paused
+after 19 of 29 rows were quota errors.
+
+\section{Appendix B. Per-Model Record
+Details}\label{appendix-b.-per-model-record-details}
+
+\subsection{B.0 Runtime metadata}\label{b.0-runtime-metadata}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2105}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Provider
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Date
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Temperature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed semantics
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cost evidence
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Qwen3-14B-AWQ & Local vLLM & 2026-12-08 & 0.7 & Seeded & Compute only \\
+step-5 & StepFun & 2026-12-08 & 0.7 & Ignored; labels only & Per-rollout
+cost logged \\
+step-3.7-flash & StepFun & 2026-12-09 & 0.7 & Ignored; labels only &
+Per-rollout cost logged \\
+claude-opus-5-5 & qiyun & 2026-12-09 & 0.7 & Not verified; labels only &
+Mean \$0.0364/rollout over 50 \\
+claude-haiku-5-5 & OpenCode Go & 2026-12-09 & 0.7 & Ignored; labels only
+& Early mean \$0.0534/rollout \\
+claude-sonnet-5-5 & qiyun & 2026-12-09 & 0.7 rejected; 1.0 corrected &
+No rollout & None \\
+deepseek-v4-pro & OpenCode Go & 2026-12-09 & 0.7 & Ignored; labels only
+& Early mean \$0.0276/rollout \\
+minimax-m4 & OpenCode Go & 2026-12-09 & 0.7 & Ignored; labels only &
+Early mean \$0.0645/rollout \\
+glm-5.4, kimi-k3.1-pro & OpenCode Go & 2026-12-09 & Probe default & Not
+applicable & Probe only \\
+\end{longtable}
+normalsize
+}
+
+\subsection{B.1 StepFun}\label{b.1-stepfun}
+
+The StepFun provider returns reasoning in separate \texttt{reasoning}
+and \texttt{reasoning\_content} fields. The harness parses only
+\texttt{content}, because a probe of \texttt{step-5} contained 17 action
+blocks in reasoning and one in the answer. A 32-token completion cap
+produced an empty answer with \texttt{finish\_reason=length}; the final
+configuration uses a 16,384-token total budget. The provider ignores the
+seed parameter.
+
+\subsection{B.2 Anthropic}\label{b.2-anthropic}
+
+The Opus and Haiku arms use the OpenAI-compatible qiyun or OpenCode
+endpoints. Both conditions are interleaved within a run. The Sonnet
+provider rejects non-default temperature; no successful Sonnet rollout
+is available. The expanded Opus arm is excluded because 19 of 29
+recorded rows are quota errors.
+
+\subsection{B.3 DeepSeek and Other Gateway
+Models}\label{b.3-deepseek-and-other-gateway-models}
+
+The OpenCode gateway requires an \texttt{x-opencode-session} header and
+enforces a five-hour usage limit. The DeepSeek-V4-Pro and MiniMax-M4
+calibrations exceeded that limit. GLM-5.4 and Kimi-K3.1-Pro passed
+protocol probes but were not run. DeepSeek-V4.1-Flash failed the action
+grammar.
+
+\section{Appendix C. Corner-Cell
+Simulation}\label{appendix-c.-corner-cell-simulation}
+
+The simulation fixes the true all-on and all-off rates to the pooled
+empirical value and draws the observed corner from either the original
+3/74 measurement or the pooled 13/149 measurement. Each replication
+contains 25 tasks and three seeds per cell. The all-on-versus-none
+false-positive rate is 0.2127 for the original corner and 0.0735 for the
+pooled corner. The corresponding 90\% rates are 0.3243 and 0.1348.
+
+\section{Appendix D. Budget-Sweep stopping
+reasons}\label{appendix-d.-budget-sweep-stopping-reasons}
+
+At 16 turns, all 420 rollouts are retained with no infrastructure
+errors. At 48 turns, two \texttt{NotGiven} harness errors are recorded
+among 420 rollouts. At 96 turns, 35 infrastructure errors are recorded
+among 420 rollouts; 34 are maximum-context-length errors and one is a
+filesystem error. The treated arm accounts for 26 of the 35 errors.
+
+\section{Appendix E. Artifact}\label{appendix-e.-artifact}
+
+The artifact includes the pre-registration, all rollout logs with stop
+reasons and seed labels, the corner simulation, the public-data
+reanalysis, the verifier gate, and the analysis code. The local Qwen
+weights and serving processes were removed after data collection; all
+local results are archived and the reproduction guide documents how to
+restore the instrument.
+
+\end{document}
