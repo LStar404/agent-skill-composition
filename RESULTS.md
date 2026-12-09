@@ -778,3 +778,16 @@ Both variants span zero and neither is close to significance; the choice of conv
 `[MEASURED]` **The drift check on the completed data is worse, not better.** 57 matched keys, agreement **40/57 = 0.702** against a pure-resampling expectation of **0.763**, and a marginal shift of **+15.8 pp** on 13 gained versus 4 lost discordant keys.
 
 `[OBSERVED]` So the final state of this arm is: **a point estimate between +3.1 and +3.9 pp, an interval spanning roughly ±14 pp, and a same-day control-only shift of +15.8 pp that is the same size as the interval.** The arm is pre-registered and reported, and it **cannot support any claim** about these documents other than that nothing above ~+15 pp is present. It is the weakest of the four instruments and should be described that way.
+
+## 23. A frontier model at the ceiling: Opus 5.5 cannot identify a contrast (`MEASURED`)
+
+The cross-vendor `claude-opus-5-5` arm ran both conditions interleaved in one session, one seed per cell, on the same 25 frozen tasks. **50/50 rollouts completed, zero errors, all 50 stopped via `submit`.**
+
+| condition | passed | exact one-sided 95 % lower bound on pass rate |
+|---|---|---|
+| `c0000` (no documents) | **25/25** | 0.887 |
+| `c1111` (all four documents) | **25/25** | 0.887 |
+
+`[OBSERVED]` Both arms are at the ceiling. The observed contrast is exactly 0 with zero variance; a t interval would be the degenerate [0, 0] and would falsely imply precision. **No contrast interval is reported, and Opus is not entered into any pooled estimate.** The data show no observed harm and rule out only large harm; they cannot bound benefit.
+
+`[OBSERVED]` This is the paper's headroom hazard operating on its strongest instrument. A suite that is trivial for a frontier model cannot show a benefit from four short principle documents. The Opus result is therefore **not** a replication of "no effect"; it is evidence that this task family loses identifying power at the frontier. We do not move to harder tasks after seeing the ceiling, because that would be task-shopping. A harder-task extension would require its own pre-specified selection rule, a disjoint evaluation set, and a separate claim.

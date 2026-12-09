@@ -243,23 +243,37 @@ $I=\sum_t k_t(8-k_t)/56$ is the unbiased estimate of $\sum_t p_t(1-p_t)$, i.e. t
 
 ---
 
-## 6a. A third instrument, and a correction to this project's own replay claim
+## 6a. A third instrument: the null replicates, but the arm is temporally confounded
 
-**The null replicates on `step-3.7-flash`.** Same 25 frozen tasks, same four documents, same scoring. The control cell `c0000` was measured first (200 rollouts); the treated cell `c1111` was then run on the same tasks with the **same seed indices 0-7**, so each `(task, condition, seed)` key is measured exactly once and the contrast is paired by `(task, seed)`. The two arm configs differ **only** in `design_path`, checked with `diff` rather than from memory.
+**`step-3.7-flash` on the same 25 frozen tasks.** The control cell `c0000` was measured first (200 rollouts); the treated cell `c1111` was then run on the same tasks with the **same seed indices 0-7**, so each `(task, condition, seed)` key is measured exactly once and the contrast is paired by `(task, seed)`. The two arm configs differ **only** in `design_path`, checked with `diff` rather than from memory.
 
-| quantity | value |
-|---|---|
-| paired keys / tasks (errors excluded, pair dropped) | **153 / 23** |
-| control pooled pass | 0.775 |
-| treated pooled pass | 0.791 |
-| **task-clustered contrast** | **+3.94 pp, se 7.15, t_22 95 % CI [-10.88, +18.77], p = 0.587** |
-| errors scored as failures (pessimistic bound) | 199 keys / 25 tasks, +3.07 pp [-9.86, +16.01] |
+The primary analysis drops a pair when either member errored, because an errored rollout has an unknown outcome. A pessimistic bound instead scores every error as a failure:
 
-This is the **fourth independent instrument** to show nothing from these four documents, and it is the one the calibration had measured as the *most* informative: 9 of 13 well-measured tasks in the 1-7 band, 72 % pooled. Taken together with section 6, the figure is worth stating plainly: a local 14B, a flagship with a 1M-token context, a 70-task responsive pool, and a mid-tier model have now all failed to detect an effect.
+| analysis | paired keys / tasks | control | treated | task-clustered contrast | 95 % CI | p |
+|---|---|---|---|---|---|---|
+| **errors excluded, pair dropped (primary)** | **153 / 23** | 0.775 | 0.791 | **+3.94 pp**, se 7.15 | [-10.88, +18.77], t_22 | 0.587 |
+| errors scored as failures (bound) | 199 / 25 | 0.655 | 0.683 | +3.07 pp, se 6.27 | [-9.86, +16.01], t_24 | 0.628 |
 
-**A correction to this project's replay claim, forced by a failed check.** Before computing the contrast I re-ran a pre-fixed random sample of 8 tasks x 8 seeds of already-measured `c0000` keys, to test whether the instrument drifted between the morning control and the midday treatment. Agreement was 42 of 56 (75 %), against the **92.6 %** this project measured on its local model. **The 92.6 % baseline does not apply here, and using it was a mistake.** That figure came from local vLLM serving, where the same seed under prefix caching reproduces the same rollout. The hosted channel **ignores the `seed` parameter entirely** — the client logs this on every run — so the model resamples at temperature 0.7 each call. For a Bernoulli outcome with $p \approx 0.65$, pure resampling gives agreement $p^2 + (1-p)^2 = 0.545$; observed 0.75 sits between that floor and the deterministic ceiling, consistent with partial determinism from server-side caching.
+Neither analysis detects an effect. This instrument was the *most* informative of the four in calibration (9 of 13 well-measured tasks in the 1-7 band, 72 % pooled), which makes the null harder to dismiss as a weak-model or dead-suite artefact — but the arm has a separate problem that the calibration could not remove.
 
-Computed against the correct null rather than that floor — the expected agreement for pure resampling is 1 - 2*mean(p_t(1-p_t)) over the sampled tasks, which the control arm itself gives as **0.763** — the observed 0.722 (39/54) is what ordinary resampling looks like. **But the marginal rate rose 15.8 pp** between the morning control and the same-day re-run, on 11 gained versus 4 lost discordant keys (13 gained vs 4 lost). That shift is the same order as the contrast the arm is trying to measure, and because the two arms were run sequentially it is confounded with the treatment: pairing over (task, seed) removes task and seed variability, not a temporal shift. **So this arm cannot separate treatment from drift**, and its interval already excludes nothing smaller than about -13 pp. We report the +3.07 pp figure because it was pre-registered and it is honest, not because it is clean. Two consequences follow. The contrast above is unaffected, because it is paired over the same keys and its interval already carries resampling variability. But the claim that fresh seed indices guarantee independence, which shaped several design decisions in this paper, **holds only for seeded local serving** — it is not a property of agent evaluations in general.
+**The arms were run sequentially, and a same-day control-only re-run drifted.** Before computing the contrast I re-ran a pre-fixed random sample of 8 tasks x 8 seeds of already-measured `c0000` keys. On the completed data, 57 keys matched: agreement was **40/57 = 0.702**, against **0.763** expected if the re-run were pure resampling (the expectation is $1-2\cdot\overline{p_t(1-p_t)}$, estimated from the control arm itself). Agreement therefore looks ordinary. The **marginal pass rate did not**: it rose **15.8 pp**, with **13 gained versus 4 lost** discordant keys (McNemar exact two-sided p = 0.049).
+
+That shift is the same order as the entire contrast interval. Because the control ran in the morning and the treatment around midday, time is confounded with treatment: pairing over `(task, seed)` removes task and seed variability, not a temporal shift. **This arm therefore cannot separate treatment from drift.** We report the pre-registered +3.94 pp estimate because it is honest, not because it is clean, and we do not count it as a clean replication. It is the weakest of the four instruments.
+
+**A correction to this project's own replay claim.** The 92.6 % replay figure that shaped several design decisions was measured on local vLLM serving, where the same seed under prefix caching reproduces the same rollout. The hosted channel **ignores the `seed` parameter entirely** — the client logs this on every run — so the model resamples at temperature 0.7 each call. On this instrument, seed indices are labels, not sampling controls. The correction does not change the arithmetic of the paired contrast, but it does mean the project's "fresh seed indices guarantee independence" rule holds only for seeded local serving, not for agent evaluations in general.
+
+## 6b. A frontier model at the ceiling: no contrast is identifiable
+
+**`claude-opus-5-5`, cross-vendor.** The same 25 tasks and two conditions were run interleaved in one session, with one seed per cell: **50/50 rollouts, zero errors, all 50 stopped via `submit`**.
+
+| condition | passed | exact one-sided 95 % lower bound on pass rate |
+|---|---|---|
+| `c0000` (no documents) | **25/25** | 0.887 |
+| `c1111` (all four documents) | **25/25** | 0.887 |
+
+Both arms are at the ceiling. The observed contrast is exactly zero with zero variance, so a t interval would be the degenerate [0, 0] and would falsely imply precision. **We therefore report no contrast interval for Opus and do not enter it into any pooled estimate.** The data show no observed harm and rule out only large harm; they cannot bound benefit, and they are not a replication of "no effect".
+
+This is the paper's headroom hazard operating on its strongest instrument: a suite that is trivial for a frontier model cannot show a benefit from four short principle documents. We do not respond by moving to harder tasks after seeing the ceiling; that would be task-shopping. A harder-task extension would need its own pre-specified selection rule, a disjoint evaluation set, and a separate claim.
 
 ## 7. What this paper does not claim
 

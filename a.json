@@ -1,0 +1,1 @@
+{"id":"msg_8990d4eda3d24c549aa1020a7bb60163","object":"chat.completion","created":1796796973,"model":"claude-haiku-4-5","choices":[{"index":0,"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}],"usage":{"prompt_tokens":2,"completion_tokens":1,"total_tokens":3}}
