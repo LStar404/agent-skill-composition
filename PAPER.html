@@ -910,14 +910,26 @@ pure resampling gives agreement
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>0.545</mn></mrow><annotation encoding="application/x-tex">p^2 + (1-p)^2 = 0.545</annotation></semantics></math>;
 observed 0.75 sits between that floor and the deterministic ceiling,
 consistent with partial determinism from server-side caching.</p>
-<p>So the check contains <strong>no evidence of drift and no evidence of
-its absence</strong>: it cannot distinguish drift from resampling for a
-model that ignores the seed. Two consequences follow. The contrast above
-is unaffected, because it is paired over the same keys and its interval
-already carries resampling variability. But the claim that fresh seed
-indices guarantee independence, which shaped several design decisions in
-this paper, <strong>holds only for seeded local serving</strong> — it is
-not a property of agent evaluations in general.</p>
+<p>Computed against the correct null rather than that floor — the
+expected agreement for pure resampling is 1 - 2*mean(p_t(1-p_t)) over
+the sampled tasks, which the control arm itself gives as
+<strong>0.763</strong> — the observed 0.722 (39/54) is what ordinary
+resampling looks like. <strong>But the marginal rate rose 13.0
+pp</strong> between the morning control and the same-day re-run, on 11
+gained versus 4 lost discordant keys (McNemar exact two-sided p = 0.12).
+That shift is the same order as the contrast the arm is trying to
+measure, and because the two arms were run sequentially it is confounded
+with the treatment: pairing over (task, seed) removes task and seed
+variability, not a temporal shift. <strong>So this arm cannot separate
+treatment from drift</strong>, and its interval already excludes nothing
+smaller than about -13 pp. We report the +3.07 pp figure because it was
+pre-registered and it is honest, not because it is clean. Two
+consequences follow. The contrast above is unaffected, because it is
+paired over the same keys and its interval already carries resampling
+variability. But the claim that fresh seed indices guarantee
+independence, which shaped several design decisions in this paper,
+<strong>holds only for seeded local serving</strong> — it is not a
+property of agent evaluations in general.</p>
 <h2 id="what-this-paper-does-not-claim">7. What this paper does not
 claim</h2>
 <ul>
