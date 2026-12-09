@@ -243,6 +243,23 @@ $I=\sum_t k_t(8-k_t)/56$ is the unbiased estimate of $\sum_t p_t(1-p_t)$, i.e. t
 
 ---
 
+## 6a. A third instrument, and a correction to this project's own replay claim
+
+**The null replicates on `step-3.7-flash`.** Same 25 frozen tasks, same four documents, same scoring. The control cell `c0000` was measured first (200 rollouts); the treated cell `c1111` was then run on the same tasks with the **same seed indices 0-7**, so each `(task, condition, seed)` key is measured exactly once and the contrast is paired by `(task, seed)`. The two arm configs differ **only** in `design_path`, checked with `diff` rather than from memory.
+
+| quantity | value |
+|---|---|
+| paired keys / tasks | 199 / 25 |
+| control pooled pass | 0.655 |
+| treated pooled pass | 0.683 |
+| **task-clustered contrast** | **+3.07 pp, se 6.27, 95 % CI [-9.86, +16.01], p = 0.628** |
+
+This is the **fourth independent instrument** to show nothing from these four documents, and it is the one the calibration had measured as the *most* informative: 9 of 13 well-measured tasks in the 1-7 band, 72 % pooled. Taken together with section 6, the figure is worth stating plainly: a local 14B, a flagship with a 1M-token context, a 70-task responsive pool, and a mid-tier model have now all failed to detect an effect.
+
+**A correction to this project's replay claim, forced by a failed check.** Before computing the contrast I re-ran a pre-fixed random sample of 8 tasks x 8 seeds of already-measured `c0000` keys, to test whether the instrument drifted between the morning control and the midday treatment. Agreement was 42 of 56 (75 %), against the **92.6 %** this project measured on its local model. **The 92.6 % baseline does not apply here, and using it was a mistake.** That figure came from local vLLM serving, where the same seed under prefix caching reproduces the same rollout. The hosted channel **ignores the `seed` parameter entirely** — the client logs this on every run — so the model resamples at temperature 0.7 each call. For a Bernoulli outcome with $p pprox 0.65$, pure resampling gives agreement $p^2 + (1-p)^2 = 0.545$; observed 0.75 sits between that floor and the deterministic ceiling, consistent with partial determinism from server-side caching.
+
+So the check contains **no evidence of drift and no evidence of its absence**: it cannot distinguish drift from resampling for a model that ignores the seed. Two consequences follow. The contrast above is unaffected, because it is paired over the same keys and its interval already carries resampling variability. But the claim that fresh seed indices guarantee independence, which shaped several design decisions in this paper, **holds only for seeded local serving** — it is not a property of agent evaluations in general.
+
 ## 7. What this paper does not claim
 
 - Not that skill lift is unreal. On SkillsBench's realistic suite it is real and we can find no flaw in it (hazard 1 audit, §2).
