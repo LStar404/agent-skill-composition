@@ -275,6 +275,20 @@ Both arms are at the ceiling. The observed contrast is exactly zero with zero va
 
 This is the paper's headroom hazard operating on its strongest instrument: a suite that is trivial for a frontier model cannot show a benefit from four short principle documents. We do not respond by moving to harder tasks after seeing the ceiling; that would be task-shopping. A harder-task extension would need its own pre-specified selection rule, a disjoint evaluation set, and a separate claim.
 
+## 6c. A mid-tier Anthropic model is uninformative, not null
+
+**`claude-haiku-5-5`, cross-vendor.** Both conditions were interleaved in one run, two seeds per task on the 25 frozen tasks. Of **100 rollouts, 47 were infrastructure errors**, all HTTP 429 from the gateway's 5-hour usage limit; 23 errors fell in the control and 24 in the treated arm. That balance shows the errors were not caused by the treatment, but it does not remove selection on task difficulty: the valid subset is whatever finished before the quota was exhausted.
+
+The primary rule drops a pair when either member errored. It retains **26 pairs over 13 of 25 tasks**:
+
+| analysis | pairs / tasks | control | treated | contrast | 95 % CI | p |
+|---|---|---|---|---|---|---|
+| **primary** | **26 / 13** | **24/26 = 92.3 %** | **24/26 = 92.3 %** | **0.0 pp**, se 9.81 | [-21.37, +21.37] | 1.000 |
+| errors as failures (sensitivity only) | 25 tasks | — | — | -2.0 pp | [-13.11, +9.11] | 0.714 |
+| **Manski bounds** (adversarial errors) | 25 tasks | — | — | **[-46.0, +48.0] pp** | — | — |
+
+The primary interval spans roughly +/-21 pp and the worst-case bounds span almost the entire risk-difference range. **This arm is uninformative and is not counted as evidence for or against the documents.** The valid pass rate is near ceiling (92.3 %), but the quota errors prevent even that from being a clean estimate. A `claude-sonnet-5-5` attempt produced no usable data: the first run was rejected because the provider does not accept non-default temperature, and the corrected run was stopped after upstream 502/account-exhaustion errors before its first rollout. There is therefore no clean Anthropic effect estimate in this paper.
+
 ## 7. What this paper does not claim
 
 - Not that skill lift is unreal. On SkillsBench's realistic suite it is real and we can find no flaw in it (hazard 1 audit, §2).

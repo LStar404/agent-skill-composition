@@ -974,6 +974,79 @@ benefit from four short principle documents. We do not respond by moving
 to harder tasks after seeing the ceiling; that would be task-shopping. A
 harder-task extension would need its own pre-specified selection rule, a
 disjoint evaluation set, and a separate claim.</p>
+<h2 id="c.-a-mid-tier-anthropic-model-is-uninformative-not-null">6c. A
+mid-tier Anthropic model is uninformative, not null</h2>
+<p><strong><code>claude-haiku-5-5</code>, cross-vendor.</strong> Both
+conditions were interleaved in one run, two seeds per task on the 25
+frozen tasks. Of <strong>100 rollouts, 47 were infrastructure
+errors</strong>, all HTTP 429 from the gateway’s 5-hour usage limit; 23
+errors fell in the control and 24 in the treated arm. That balance shows
+the errors were not caused by the treatment, but it does not remove
+selection on task difficulty: the valid subset is whatever finished
+before the quota was exhausted.</p>
+<p>The primary rule drops a pair when either member errored. It retains
+<strong>26 pairs over 13 of 25 tasks</strong>:</p>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>analysis</th>
+<th>pairs / tasks</th>
+<th>control</th>
+<th>treated</th>
+<th>contrast</th>
+<th>95 % CI</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>primary</strong></td>
+<td><strong>26 / 13</strong></td>
+<td><strong>24/26 = 92.3 %</strong></td>
+<td><strong>24/26 = 92.3 %</strong></td>
+<td><strong>0.0 pp</strong>, se 9.81</td>
+<td>[-21.37, +21.37]</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>errors as failures (sensitivity only)</td>
+<td>25 tasks</td>
+<td>—</td>
+<td>—</td>
+<td>-2.0 pp</td>
+<td>[-13.11, +9.11]</td>
+<td>0.714</td>
+</tr>
+<tr>
+<td><strong>Manski bounds</strong> (adversarial errors)</td>
+<td>25 tasks</td>
+<td>—</td>
+<td>—</td>
+<td><strong>[-46.0, +48.0] pp</strong></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The primary interval spans roughly +/-21 pp and the worst-case bounds
+span almost the entire risk-difference range. <strong>This arm is
+uninformative and is not counted as evidence for or against the
+documents.</strong> The valid pass rate is near ceiling (92.3 %), but
+the quota errors prevent even that from being a clean estimate. A
+<code>claude-sonnet-5-5</code> attempt produced no usable data: the
+first run was rejected because the provider does not accept non-default
+temperature, and the corrected run was stopped after upstream
+502/account-exhaustion errors before its first rollout. There is
+therefore no clean Anthropic effect estimate in this paper.</p>
 <h2 id="what-this-paper-does-not-claim">7. What this paper does not
 claim</h2>
 <ul>

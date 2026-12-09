@@ -791,3 +791,17 @@ The cross-vendor `claude-opus-5-5` arm ran both conditions interleaved in one se
 `[OBSERVED]` Both arms are at the ceiling. The observed contrast is exactly 0 with zero variance; a t interval would be the degenerate [0, 0] and would falsely imply precision. **No contrast interval is reported, and Opus is not entered into any pooled estimate.** The data show no observed harm and rule out only large harm; they cannot bound benefit.
 
 `[OBSERVED]` This is the paper's headroom hazard operating on its strongest instrument. A suite that is trivial for a frontier model cannot show a benefit from four short principle documents. The Opus result is therefore **not** a replication of "no effect"; it is evidence that this task family loses identifying power at the frontier. We do not move to harder tasks after seeing the ceiling, because that would be task-shopping. A harder-task extension would require its own pre-specified selection rule, a disjoint evaluation set, and a separate claim.
+
+## 24. Haiku 5.5 is uninformative, and Sonnet 5.5 produced no usable data (`MEASURED`)
+
+**Haiku 5.5 (OpenCode Go).** The two conditions were interleaved in one run, two seeds per task on the 25 frozen tasks: **100 rollouts, 47 infrastructure errors**, all HTTP 429 from the gateway's 5-hour usage limit. Errors were almost balanced across conditions (23 control, 24 treated), but balance does not remove selection on task difficulty: the valid subset is whatever finished before the quota was exhausted.
+
+| analysis | pairs / tasks | control | treated | contrast | 95 % CI | p |
+|---|---|---|---|---|---|---|
+| **primary: drop pair if either member errored** | **26 / 13** | **24/26 = 92.3 %** | **24/26 = 92.3 %** | **0.0 pp**, se 9.81 | [-21.37, +21.37] | 1.000 |
+| errors scored as failures (sensitivity only) | 25 tasks | — | — | -2.0 pp | [-13.11, +9.11] | 0.714 |
+| **Manski bounds** (errors set adversarially) | 25 tasks | — | — | **[-46.0, +48.0] pp** | — | — |
+
+`[OBSERVED]` The primary interval spans roughly +/-21 pp and the worst-case bounds span almost the entire risk-difference range. **The arm is uninformative and is not counted as evidence for or against the documents.** The near-ceiling valid pass rate (92.3 %) is consistent with the user's prior intuition that Haiku is not a useful instrument for this task family, but the quota errors prevent even that from being a clean estimate.
+
+**Sonnet 5.5 (qiyun).** The first 100-rollout attempt produced **100/100 infrastructure errors** because the provider rejects non-default sampling temperature (`claude-sonnet-5-5 does not support non-default temperature`). A corrected config using temperature 1.0 and top_p 1.0 was launched, but the upstream then alternated between HTTP 502 and "All available accounts exhausted"; it was stopped at the user's request before producing a single rollout. **There is no Sonnet result to analyse.**
