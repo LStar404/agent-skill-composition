@@ -271,7 +271,7 @@ That shift is the same order as the entire contrast interval. Because the contro
 | `c0000` (no documents) | **25/25** | 0.887 |
 | `c1111` (all four documents) | **25/25** | 0.887 |
 
-Both arms are at the ceiling. The observed contrast is exactly zero with zero variance, so a t interval would be the degenerate [0, 0] and would falsely imply precision. **We therefore report no contrast interval for Opus and do not enter it into any pooled estimate.** The data show no observed harm and rule out only large harm; they cannot bound benefit, and they are not a replication of "no effect".
+Both arms are at the ceiling. A larger three-seed arm was started later but was not complete at the last verified observation and is not used here. The observed contrast is exactly zero with zero variance, so a t interval would be the degenerate [0, 0] and would falsely imply precision. **We therefore report no contrast interval for Opus and do not enter it into any pooled estimate.** The data show no observed harm and rule out only large harm; they cannot bound benefit, and they are not a replication of "no effect".
 
 This is the paper's headroom hazard operating on its strongest instrument: a suite that is trivial for a frontier model cannot show a benefit from four short principle documents. We do not respond by moving to harder tasks after seeing the ceiling; that would be task-shopping. A harder-task extension would need its own pre-specified selection rule, a disjoint evaluation set, and a separate claim.
 
