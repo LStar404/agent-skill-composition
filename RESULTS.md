@@ -763,3 +763,18 @@ For a Bernoulli outcome with $p \approx 0.65$, pure resampling gives test-retest
 > the treated cell scored 3.07 pp above the control cell (95 % CI −9.86 to +16.01), but a same-day re-run of the control alone moved 13 points, so **this arm cannot separate treatment from drift**, and its interval is already too wide to detect anything smaller than about ±13 pp.
 
 `[OBSERVED]` What that does and does not cost. It does not rescue the arm — it weakens it. It does **not** affect the three other instruments whose arms were run under one configuration in one session (the local 2^4, the `step-5` 2^4, the three-arm budget sweep), because those did not compare measurements taken hours apart. But it does mean this project should state that **its hosted cross-model evidence is weaker than its local evidence**, and that a sequentially-run two-arm design on a stochastic hosted endpoint is not a clean instrument for effects of this size.
+
+### 22.3 Final numbers on the completed arm, and a convention error I made in the previous entry
+
+Both runs finished: treated arm 200/200, drift check 64/64. Recomputing on the complete data exposes an inconsistency **in §22 as I first wrote it**: I scored errored rollouts as task failures, which contradicts this paper's own convention (elsewhere, infrastructure errors are excluded, and the budget sweep treated context-limit kills as non-submissions rather than errors). For a paired analysis the principled rule is to **drop the pair when either member errored**, because an errored rollout has an unknown outcome.
+
+| analysis | pairs / tasks | control | treated | contrast | 95 % CI | p |
+|---|---|---|---|---|---|---|
+| **errors excluded, pair dropped (primary)** | **153 / 23** | 0.775 | 0.791 | **+3.94 pp** | [−10.88, +18.77] | 0.587 |
+| errors scored as failures (pessimistic bound) | 199 / 25 | 0.655 | 0.683 | +3.07 pp | [−9.86, +16.01] | 0.628 |
+
+Both variants span zero and neither is close to significance; the choice of convention moves the point estimate by 0.9 pp, which is small next to an se of 7.
+
+`[MEASURED]` **The drift check on the completed data is worse, not better.** 57 matched keys, agreement **40/57 = 0.702** against a pure-resampling expectation of **0.763**, and a marginal shift of **+15.8 pp** on 13 gained versus 4 lost discordant keys.
+
+`[OBSERVED]` So the final state of this arm is: **a point estimate between +3.1 and +3.9 pp, an interval spanning roughly ±14 pp, and a same-day control-only shift of +15.8 pp that is the same size as the interval.** The arm is pre-registered and reported, and it **cannot support any claim** about these documents other than that nothing above ~+15 pp is present. It is the weakest of the four instruments and should be described that way.

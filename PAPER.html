@@ -868,21 +868,25 @@ differ <strong>only</strong> in <code>design_path</code>, checked with
 </thead>
 <tbody>
 <tr>
-<td>paired keys / tasks</td>
-<td>199 / 25</td>
+<td>paired keys / tasks (errors excluded, pair dropped)</td>
+<td><strong>153 / 23</strong></td>
 </tr>
 <tr>
 <td>control pooled pass</td>
-<td>0.655</td>
+<td>0.775</td>
 </tr>
 <tr>
 <td>treated pooled pass</td>
-<td>0.683</td>
+<td>0.791</td>
 </tr>
 <tr>
 <td><strong>task-clustered contrast</strong></td>
-<td><strong>+3.07 pp, se 6.27, 95 % CI [-9.86, +16.01], p =
-0.628</strong></td>
+<td><strong>+3.94 pp, se 7.15, t_22 95 % CI [-10.88, +18.77], p =
+0.587</strong></td>
+</tr>
+<tr>
+<td>errors scored as failures (pessimistic bound)</td>
+<td>199 keys / 25 tasks, +3.07 pp [-9.86, +16.01]</td>
 </tr>
 </tbody>
 </table>
@@ -914,15 +918,15 @@ consistent with partial determinism from server-side caching.</p>
 expected agreement for pure resampling is 1 - 2*mean(p_t(1-p_t)) over
 the sampled tasks, which the control arm itself gives as
 <strong>0.763</strong> — the observed 0.722 (39/54) is what ordinary
-resampling looks like. <strong>But the marginal rate rose 13.0
+resampling looks like. <strong>But the marginal rate rose 15.8
 pp</strong> between the morning control and the same-day re-run, on 11
-gained versus 4 lost discordant keys (McNemar exact two-sided p = 0.12).
-That shift is the same order as the contrast the arm is trying to
-measure, and because the two arms were run sequentially it is confounded
-with the treatment: pairing over (task, seed) removes task and seed
-variability, not a temporal shift. <strong>So this arm cannot separate
-treatment from drift</strong>, and its interval already excludes nothing
-smaller than about -13 pp. We report the +3.07 pp figure because it was
+gained versus 4 lost discordant keys (13 gained vs 4 lost). That shift
+is the same order as the contrast the arm is trying to measure, and
+because the two arms were run sequentially it is confounded with the
+treatment: pairing over (task, seed) removes task and seed variability,
+not a temporal shift. <strong>So this arm cannot separate treatment from
+drift</strong>, and its interval already excludes nothing smaller than
+about -13 pp. We report the +3.07 pp figure because it was
 pre-registered and it is honest, not because it is clean. Two
 consequences follow. The contrast above is unaffected, because it is
 paired over the same keys and its interval already carries resampling
