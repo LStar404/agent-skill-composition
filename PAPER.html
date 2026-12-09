@@ -905,8 +905,8 @@ where the same seed under prefix caching reproduces the same rollout.
 The hosted channel <strong>ignores the <code>seed</code> parameter
 entirely</strong> — the client logs this on every run — so the model
 resamples at temperature 0.7 each call. For a Bernoulli outcome with
-<span class="math inline">$p pprox 0.65$</span>, pure resampling gives
-agreement
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.65</mn></mrow><annotation encoding="application/x-tex">p \approx 0.65</annotation></semantics></math>,
+pure resampling gives agreement
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>0.545</mn></mrow><annotation encoding="application/x-tex">p^2 + (1-p)^2 = 0.545</annotation></semantics></math>;
 observed 0.75 sits between that floor and the deterministic ceiling,
 consistent with partial determinism from server-side caching.</p>

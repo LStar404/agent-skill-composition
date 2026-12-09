@@ -744,3 +744,22 @@ For a Bernoulli outcome with $p \approx 0.65$, pure resampling gives test-retest
 `[OBSERVED]` What this costs and what it does not. It does not weaken the contrast above: that contrast is paired over the same keys and its interval already includes resampling variability. It *does* mean this project cannot claim that its hosted runs are replayable, and the earlier statement that fresh seed indices guarantee independence is true only for the local instrument.
 
 `[OBSERVED]` A second consequence worth stating plainly: on a model that ignores `seed`, the 92.6 %-replay finding that shaped several design decisions in this paper **does not generalise**. It is a property of seeded local serving, not of agent evaluations in general.
+
+### 22.2 The drift check, computed properly, does not rescue the arm — it undermines it
+
+`[MEASURED]` The correct null for a test-retest agreement check is not the Bernoulli floor $p^2+(1-p)^2$; with per-task rates it is $1-2\cdot\overline{p_t(1-p_t)}$, estimated from the control arm itself. Computed that way on the 8 sampled tasks:
+
+| quantity | value |
+|---|---|
+| expected agreement if the re-run is pure resampling | **0.763** |
+| observed agreement | **0.722** (39/54 matched keys) |
+| marginal shift (original → re-run) | **+13.0 pp** (0.630 → 0.759) |
+| discordant pairs | **11 gained vs 4 lost** (McNemar exact two-sided p ≈ 0.12) |
+
+`[OBSERVED]` **Agreement looks exactly like ordinary resampling** (0.722 against a predicted 0.763) — so there is no evidence that the instrument changed its *behaviour*. But the **marginal rate rose 13 points** between the morning control and the same-day re-run, on 11 vs 4 discordant keys.
+
+`[OBSERVED]` **That is the same order of magnitude as the effect the arm is trying to measure (+3.07 pp), and it is confounded with it.** The two arms were run sequentially by necessity: control in the morning, treatment at midday. Pairing over `(task, seed)` removes task and seed variability, not a temporal shift. So the honest reading of section 22 is:
+
+> the treated cell scored 3.07 pp above the control cell (95 % CI −9.86 to +16.01), but a same-day re-run of the control alone moved 13 points, so **this arm cannot separate treatment from drift**, and its interval is already too wide to detect anything smaller than about ±13 pp.
+
+`[OBSERVED]` What that does and does not cost. It does not rescue the arm — it weakens it. It does **not** affect the three other instruments whose arms were run under one configuration in one session (the local 2^4, the `step-5` 2^4, the three-arm budget sweep), because those did not compare measurements taken hours apart. But it does mean this project should state that **its hosted cross-model evidence is weaker than its local evidence**, and that a sequentially-run two-arm design on a stochastic hosted endpoint is not a clean instrument for effects of this size.
