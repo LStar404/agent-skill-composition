@@ -8,7 +8,7 @@ Status: **confirmatory experiment complete** (2026-12-08). Pre-registered, 1,800
 
 ## 1. The result in one paragraph
 
-In a 2⁴ factorial experiment over four selected `pstack` principle documents (prompt-only treatments in an independent harness, with [a disclosed registration-timing deviation](PREREGISTRATION.md)) — 25 frozen test tasks × 16 skill subsets × 3 seeds = **1,200 rollouts** on a locally served Qwen3-14B-AWQ — adding one document changed task success by **+1.17 pp** on average (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]). That is **equivalent to zero within the pre-registered ±5 pp margin** (TOST p < 0.001) and not different from zero (p = 0.12), with a minimum detectable effect of ≈2.1 pp. Three further things are true and must be said with it: the four-document **bundle is not excluded** (+4.67 pp, 90 % CI [−0.25, +9.61]); the dose–response **saturates**, with almost all of the gain coming from the *first* document; and **13 of 25 tasks were never solved under any condition** (0 successes in 624 rollouts), so the documents only had room to act where the model could already sometimes succeed.
+In a 2⁴ factorial experiment over four selected `pstack` principle documents (prompt-only treatments in an independent harness, with [a disclosed registration-timing deviation](PREREGISTRATION.md)) — 25 frozen test tasks × 16 skill subsets × 3 seeds = **1,200 rollouts** on a locally served Qwen3-14B-AWQ — adding one document changed task success by **+1.17 pp** on average (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]). That is **equivalent to zero within the pre-registered ±5 pp margin** (TOST p < 0.001) and not different from zero (p = 0.12), with a minimum detectable effect of ≈2.1 pp. Three further things are true and must be said with it: the **additive projection** to four documents is +4.67 pp (90 % CI [−0.28, +9.61]), not a direct bundle estimate; the exploratory direct bundle estimate did not replicate; and **13 of 25 tasks had no observed successes** across 624 assigned runs (623 valid grades, one error).
 
 The phrase that survived review is **"a bounded per-document effect with an unresolved bundle effect"** — not "a null". See [RESULTS.md §2](RESULTS.md) for why the naive null framing is wrong.
 
@@ -30,6 +30,8 @@ The phrase that survived review is **"a bounded per-document effect with an unre
 - Four deviations are disclosed in the [preregistration](PREREGISTRATION.md), including one timing violation (D5) and a mid-run concurrency change (D7), each with what was and was not inspected.
 
 ## 4. What is in this repository
+
+The local factorial logs and analysis can be checked from the archive. The released files do not contain all raw hosted or budget-sweep logs. Use `PAPER.md` and `RESULTS.md` for the corrected interpretation; previously generated PDF, DOCX, HTML, TeX, and figure artifacts have not been regenerated in this documentation pass.
 
 | Path | What |
 |---|---|
