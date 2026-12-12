@@ -69,7 +69,7 @@ A task solved 0/48 contributes a contrast $D_t$ of exactly 0. That is not bias �
 
 **The substantive point is not its magnitude.** It is that **equivalence at ±5 pp fails on the tasks that could respond**. The confirmatory equivalence result is partly carried by tasks on which no effect was expressible. The conditional estimand is "the average effect among tasks that were not deterministically unsolved or solved under every condition in this design" — **not** "the effect on moderately difficult tasks" — and it is selection on the outcome, disclosed as such.
 
-**The floor is a result in its own right.** Those 13 tasks were unsolved *by this instrument* — a 14B model with thinking off, a 16-turn cap and 2048-token completions — so "unsolvable" would be the wrong word: the floor is a joint property of the model, the caps and the tasks. But the count is exact: **0 successes in 624 rollouts across 16 conditions**. By the rule of three, the 95 % upper bound on the success probability of those tasks under *any* condition is ≈0.5 %.
+**The floor is a result in its own right.** Those 13 tasks were unsolved *by this instrument* — a 14B model with thinking off, a 16-turn cap and 2048-token completions — so "unsolvable" would be the wrong word: the floor is a joint property of the model, the caps and the tasks. But the count is exact: **0 successes in 624 rollouts across 16 conditions**. These tasks were identified by their observed outcomes. The pooled count does not provide a condition-specific confidence bound or establish structural zeros.
 
 > No skill document, in any combination, lifted a single one of those 13 tasks off the floor. The documents only had room to act on tasks the model could already sometimes solve.
 
@@ -631,7 +631,7 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 
 1. **The gate is real and it is a dial.** Mean submission goes from **0.550 to 0.848** when only the budget changes, and the pooled success rate falls from 0.471/0.514 to 0.514/0.567 — i.e. more runs finish, the same documents apply.
 
-2. **The documents suppress submission, and more so at the larger budget: −6.2 pp at 16 turns and −11.5 pp at 96.** The mechanism is now identified rather than guessed: the documents lengthen runs, longer runs reach the context window, and the context window is a hard wall. In the 96-turn arm that shows up as **26 context-limit kills in the treated arm against 9 in the control**. A document that makes an agent take more turns can therefore *reduce* measured success by pushing runs off the end of the context, and no report in this project's literature review mentions it.
+2. **Submission was lower with the bundle at the tested budgets.** This interim round used a different denominator convention; see Round 51 for assigned-run rates. At 96 turns, the 26 versus nine counts refer to all errors, not just context-limit terminations. The stop reasons do not establish a causal mechanism.
 
 3. **The gate does not hide a large effect.** Opening the gate by 30 pp of submission moves the observed contrast from **+4.29 pp to +5.24 pp** — a change of under one point, on intervals that both span zero. **Attenuation is not supported.** If the four documents had a large conditional effect that the 16-turn gate was masking, the 96-turn arm is where it would have appeared.
 
@@ -639,25 +639,25 @@ Same model, same 70 tasks, same two conditions, same scoring. Only `max_turns` a
 
 `[OBSERVED]` What is withdrawn, in order: the +12.2 pp partial read (round 45), the claim that the lift shrinks with budget (round 46), the +8.10 pp exclusion-based estimate and the "first interval excluding zero" (round 49), and now attenuation itself as an explanation of this project's null. Five claims, five checks.
 
-### Round 51 — the three-arm sweep: a monotone adverse effect on the gate, and a flat effect on success
+### Round 51 — the three-arm sweep: observed submission and workspace success
 
 `[MEASURED]` All three arms, every rollout counted, context-limit kills scored as non-submissions:
 
-| arm | n | kills | $\Pr(\text{submit})$, `c0000` | $\Pr(\text{submit})$, `c1111` | difference | contrast (70 tasks) | 95 % CI | p |
+| arm | assigned | errors | $\Pr(\text{submit})$, `c0000` | $\Pr(\text{submit})$, `c1111` | difference | contrast (70 tasks) | 95 % CI | p |
 |---|---|---|---|---|---|---|---|---|
 | 16 turns / 200 k | 420 | 0 | 0.581 | 0.519 | **−6.2 pp** | +4.29 pp | [−4.78, +13.36] | 0.349 |
-| 48 turns / 400 k | 418 | 2 | 0.870 | 0.786 | **−8.4 pp** | +7.14 pp | [−2.12, +16.41] | 0.129 |
+| 48 turns / 400 k | 420 | 2 | 0.862 | 0.786 | **−7.6 pp** | +7.14 pp | [−2.12, +16.41] | 0.129 |
 | 96 turns / 800 k | 420 | 35 | 0.905 | 0.790 | **−11.4 pp** | +5.24 pp | [−4.67, +15.15] | 0.295 |
 
 `[MEASURED]` **Two clean results, and they point in opposite directions.**
 
-1. **The adverse effect on the gate is monotone in the budget: −6.2, −8.4, −11.4 pp.** As the budget grows, the documents' extra turns cost systematically more, and the trend across three settings is monotone. This is the first **dose–response** relationship this project has measured: three budget levels, one direction, increasing magnitude. The mechanism is identified — documents lengthen runs, longer runs hit the harness's limit (turn cap at 16, context window at 96, where 34 runs died with HTTP 400 "maximum context length") — so a document that makes an agent work longer converts directly into a lower measured success rate.
+1. **Observed submission gaps widen across the three settings: −6.2, −7.6, −11.4 pp.** Each arm has 210 assigned runs per condition. At 96 turns, 34 of 35 errors were context-limit terminations; the remaining error was a filesystem failure. Error totals were 26 treated and nine control. This is a descriptive pattern, not evidence that extra turns mediated the difference.
 
 2. **The effect on success is flat: +4.29, +7.14, +5.24 pp**, with no monotone trend and every interval spanning zero. Raising submission from 0.55 to 0.85 does not make the documents' effect visible or larger. **Attenuation is not supported**, and neither is any claim of a hidden effect waiting behind the gate.
 
-`[OBSERVED]` **So the paper's answer to "do these documents help?" is a qualified no, with a real adverse finding attached.** On a pool chosen without reference to any pass rate, across three budgets that triple the share of runs reaching a graded answer, these four documents show **no detectable improvement** and a **systematically increasing cost in turns that lowers the measured success rate**. That is a more useful result than a null, and it is the one the measurements support.
+`[OBSERVED]` The four-document bundle showed no detectable workspace-success improvement in this budget sweep. Report the submission contrast and stop reasons alongside success, without inferring a reduction in success from non-submission.
 
-`[OBSERVED]` The 48-turn arm is at 418 of 420 rollouts (2 still running); its numbers above are final to that coverage. This is the seventh estimate in the project revised by a completed arm, which is why the last four rounds have all been corrections of my own earlier readings.
+`[REPORTING NOTE]` The earlier 48-turn control rate excluded two errors. The current table retains all 420 assigned runs for submission. The success contrast is reported separately.
 
 ## 21. The cross-model arm: the null replicates on a responsive instrument (`MEASURED`)
 
@@ -716,7 +716,7 @@ $$\mathbb{E}[\text{reward}] = \Pr(\text{submit})\cdot\mathbb{E}[\text{reward}\mi
 
 The "gate" is therefore **not a wall between a run and a graded answer**; it is a wall between a run and the *ability to stop on its own terms*. On the local 14B the second term was ~1.2 % and the approximation was harmless; on a stronger model it is 28.6 % and the approximation is not.
 
-`[OBSERVED]` What survives and what does not. Survives: submission is a real, treatment-sensitive quantity (the −6.2/−8.4/−11.5 pp pattern stands, and it is measured on the submitted indicator directly, not inferred from a decomposition). Does not survive: any claim that the gate is what stands between a run and a score, and the sentence in §2 that reads a lift as "gate term plus answering term" unless the third term is stated. The reanalysis of SkillsBench in §2 is unaffected — that one is computed on their recorded `is_timeout` flag with their own scoring, not on this approximation.
+`[OBSERVED]` What survives and what does not. Survives: submission is a real, treatment-sensitive quantity (the assigned-run gaps are −6.2/−7.6/−11.4 pp; the earlier figures used different denominators, and it is measured on the submitted indicator directly, not inferred from a decomposition). Does not survive: any claim that the gate is what stands between a run and a score, and the sentence in §2 that reads a lift as "gate term plus answering term" unless the third term is stated. The reanalysis of SkillsBench in §2 is unaffected — that one is computed on their recorded `is_timeout` flag with their own scoring, not on this approximation.
 
 ## 22. Third instrument: the null replicates on `step-3.7-flash` (`MEASURED`)
 
