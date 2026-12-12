@@ -8,7 +8,7 @@ Status: **confirmatory experiment complete** (2026-12-08). Pre-registered, 1,800
 
 ## 1. The result in one paragraph
 
-In a pre-registered 2⁴ factorial experiment over four real `pstack` skill documents — 25 frozen test tasks × 16 skill subsets × 3 seeds = **1,200 rollouts** on a locally served Qwen3-14B-AWQ — adding one document changed task success by **+1.17 pp** on average (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]). That is **equivalent to zero within the pre-registered ±5 pp margin** (TOST p < 0.001) and not different from zero (p = 0.12), with a minimum detectable effect of ≈2.1 pp. Three further things are true and must be said with it: the four-document **bundle is not excluded** (+4.67 pp, 90 % CI [−0.25, +9.61]); the dose–response **saturates**, with almost all of the gain coming from the *first* document; and **13 of 25 tasks were never solved under any condition** (0 successes in 624 rollouts), so the documents only had room to act where the model could already sometimes succeed.
+In a 2⁴ factorial experiment over four selected `pstack` principle documents (prompt-only treatments in an independent harness, with [a disclosed registration-timing deviation](PREREGISTRATION.md)) — 25 frozen test tasks × 16 skill subsets × 3 seeds = **1,200 rollouts** on a locally served Qwen3-14B-AWQ — adding one document changed task success by **+1.17 pp** on average (90 % CI [−0.07, +2.40]; 95 % CI [−0.32, +2.66]). That is **equivalent to zero within the pre-registered ±5 pp margin** (TOST p < 0.001) and not different from zero (p = 0.12), with a minimum detectable effect of ≈2.1 pp. Three further things are true and must be said with it: the four-document **bundle is not excluded** (+4.67 pp, 90 % CI [−0.25, +9.61]); the dose–response **saturates**, with almost all of the gain coming from the *first* document; and **13 of 25 tasks were never solved under any condition** (0 successes in 624 rollouts), so the documents only had room to act where the model could already sometimes succeed.
 
 The phrase that survived review is **"a bounded per-document effect with an unresolved bundle effect"** — not "a null". See [RESULTS.md §2](RESULTS.md) for why the naive null framing is wrong.
 
@@ -25,7 +25,7 @@ The phrase that survived review is **"a bounded per-document effect with an unre
 ## 3. Where the honest limits are
 
 - One model (Qwen3-14B-AWQ, thinking disabled), one harness, one task family and **four** documents. The documents are fixed effects; inference covers sampling of **tasks**, not of **skills**. Nothing here licenses "pstack helps" or "pstack does not help".
-- **52 % of the test split was unsolvable by the instrument.** That is the single largest limitation and also a finding: see [RESULTS.md §3](RESULTS.md).
+- **13 of 25 tasks had no observed success in this run.** This limits headroom under the tested model and harness; it does not establish that the tasks are unsolvable. See [RESULTS.md](RESULTS.md).
 - Every exploratory number carries its status. The per-document spread (−2.7 to +5.7 pp) is **not** evidence of document differences: the selection-free omnibus test gives $p=0.12$.
 - Four deviations are disclosed in the [preregistration](PREREGISTRATION.md), including one timing violation (D5) and a mid-run concurrency change (D7), each with what was and was not inspected.
 
