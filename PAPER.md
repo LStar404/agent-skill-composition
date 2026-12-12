@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Prompt-only skill documents are widely used to steer coding agents, but reported gains are difficult to compare across task suites, models, and harnesses. This paper identifies five measurement failure modes that can change the interpretation of prompt-level interventions: the completion gate, reference-cell displacement in factorial ablations, seed-replay non-independence, benchmark-pool defects, and insufficient headroom. Each failure mode is formalized, paired with a detector, and evaluated on public data or controlled experiments. A reanalysis of 9,420 released SkillsBench trials shows that the completion gate accounts for 0.4% of the reanalysed +17.32 percentage-point lift; conditional answering accounts for 99.3%, indicating that the published result is not explained by runs failing to finish. A $2^4$ factorial on four short prompt documents (the main run started before the registration freeze; see D5), comprising 1,200 rollouts over 25 frozen tasks, estimates an effect of +1.17 percentage points per document (90% CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5-point margin. An exploratory all-documents-versus-none contrast of +8.00 points did not replicate in its pre-registered replication; a corner-cell identity and a posterior-predictive sensitivity simulation illustrate how a displaced all-off cell can affect this contrast. A three-arm budget sweep on 70 tasks shows lower observed submission at all three budgets, with the deficit increasing at larger budgets (-6.2, -7.6, and -11.4 points), while success contrasts show no detectable change (+4.29, +7.14, and +5.24 points). Cross-model experiments with StepFun, Anthropic, DeepSeek, MiniMax, GLM, and Kimi are reported with explicit classifications as non-detection, underpowered, confounded, at ceiling, uninformative, protocol-only, or unavailable. The results show that skill lift is real on a realistic public benchmark, but is not uniformly identifiable across instruments. Reliable evaluation requires separate reporting of submission and success, adequate task headroom, oversampled reference cells, explicit seed semantics, and verified benchmark pools.
+Prompt-only skill documents are widely used to steer coding agents, but reported gains are difficult to compare across task suites, models, and harnesses. This paper identifies five measurement failure modes that can change the interpretation of prompt-level interventions: the completion gate, reference-cell displacement in factorial ablations, seed-replay non-independence, benchmark-pool defects, and insufficient headroom. Each failure mode is formalized, paired with a detector, and evaluated on public data or controlled experiments. An audit of 9,420 released SkillsBench rows finds that, in the 8,769-row standard analysis, that the completion gate accounts for 0.4% of the reanalysed +17.32 percentage-point lift; conditional answering accounts for 99.3%, indicating that the published result is not explained by runs failing to finish. A $2^4$ factorial on four short prompt documents (the main run started before the registration freeze; see D5), comprising 1,200 rollouts over 25 frozen tasks, estimates an effect of +1.17 percentage points per document (90% CI -0.07 to +2.40), equivalent to zero within a pre-registered ±5-point margin. An exploratory all-documents-versus-none contrast of +8.00 points did not replicate in its pre-registered replication; a corner-cell identity and a posterior-predictive sensitivity simulation illustrate how a displaced all-off cell can affect this contrast. A three-arm budget sweep on 70 tasks shows lower observed submission at all three budgets, with the deficit increasing at larger budgets (-6.2, -7.6, and -11.4 points), while success contrasts show no detectable change (+4.29, +7.14, and +5.24 points). Cross-model experiments with StepFun, Anthropic, DeepSeek, MiniMax, GLM, and Kimi are reported with explicit classifications as non-detection, underpowered, confounded, at ceiling, uninformative, protocol-only, or unavailable. The results show that skill lift is real on a realistic public benchmark, but is not uniformly identifiable across instruments. Reliable evaluation requires separate reporting of submission and success, adequate task headroom, oversampled reference cells, explicit seed semantics, and verified benchmark pools.
 
 ## 1. Introduction
 
@@ -52,7 +52,7 @@ $$
 \mathbb{E}[Y] = \Pr(S=1)\,\mathbb{E}[Y \mid S=1] + \Pr(S=0)\,\mathbb{E}[Y \mid S=0].
 $$
 
-The third term is essential. In the hosted StepFun factorial, 134 of 831 successes (16%) occurred without a submission, and 28.6% of non-submitting rollouts passed because the verifier graded the final workspace after the loop ended. A two-path decomposition that assigns zero reward to non-submission is therefore invalid on stronger models, even when it is a harmless approximation on a weaker local model.
+The non-submission contribution is essential. In the hosted StepFun factorial, 134 of 831 successes (16%) occurred without a submission, and 28.6% of non-submitting rollouts passed because the verifier graded the final workspace after the loop ended. A two-path decomposition that assigns zero reward to non-submission is therefore invalid on stronger models, the same approximation also drops 12 of 132 observed successes in the local study.
 
 The framework defines five identification assumptions:
 
@@ -68,7 +68,7 @@ A prompt-level lift is identifiable only to the extent that A1-A5 hold. The empi
 
 The completion gate is the dependence of measured reward on whether a run reaches a terminal state in which the harness records a graded outcome. A treatment that increases submission can raise mean reward without improving the conditional answer, and a treatment that increases turn consumption can lower measured reward by pushing runs into a turn or context limit.
 
-The detector requires only the stop reason and the three-path decomposition above. Reports should include $\Pr(S=1)$, $\mathbb{E}[Y \mid S=1]$, and $\mathbb{E}[Y \mid S=0]$ for every condition. When non-submitting runs are scored as zero by convention, the convention should be stated explicitly.
+The detector requires only the stop reason and the two-term decomposition above. Reports should include $\Pr(S=1)$, $\mathbb{E}[Y \mid S=1]$, and $\mathbb{E}[Y \mid S=0]$ for every condition. When non-submitting runs are scored as zero by convention, the convention should be stated explicitly.
 
 ### 3.3 Hazard 2: reference-cell displacement
 
@@ -78,7 +78,7 @@ Two detectors are used. The first oversamples the all-off cell, reducing its var
 
 ### 3.4 Hazard 3: seed-replay non-independence
 
-A repeated run is independent only if the serving stack draws a new sample. On local vLLM with prefix caching, reusing a seed index reproduced 92.6% of individual outcomes across 149 shared keys. On the hosted StepFun channel, the seed parameter is ignored and each call resamples at temperature 0.7. Seed indices are therefore sampling controls only under seeded local serving; on hosted endpoints they are labels.
+A repeated run is independent only if the serving stack draws a new sample. In the archived local runs, the binary outcome matched on 138 of 149 shared same-seed keys (92.6%). Cyclic seed mismatches by one or two positions within task and condition produced the same agreement in these data. Binary agreement alone does not verify trajectory replay or a caching effect. On the hosted StepFun channel, the seed parameter is ignored and each call resamples at temperature 0.7. Seed indices are therefore sampling controls only under seeded local serving; on hosted endpoints they are labels.
 
 The detector is a test-retest audit on a fixed sample of keys, with the expected agreement computed under the serving model. For independent resampling with per-task success probability $p_t$, expected agreement is $1-2\overline{p_t(1-p_t)}$, not the single-probability floor $p^2+(1-p)^2$.
 
@@ -109,16 +109,17 @@ The public SkillsBench reanalysis repository [1] releases 9,420 normalized trial
 
 The standard-scope difference is -0.22 percentage points (two-proportion $z=-0.28$, $p=0.78$). The all-row difference is -0.95 points ($p=0.21$). Skills do not materially change the probability that a run times out.
 
-The mean-reward lift decomposes as follows:
+On the 8,769 standard rows, the mean-reward lift decomposes as follows:
 
 | Term | Value | Share of total lift |
 |---|---:|---:|
 | Completion gate | +0.07 pp | 0.4% |
 | Conditional answering | +17.20 pp | 99.3% |
 | Interaction | +0.05 pp | 0.3% |
+| Recorded reward on timed-out trials | +0.00489 pp | 0.028% |
 | Total | +17.32 pp | 100.0% |
 
-The identity closes to numerical precision. Restricting to cells with a completed trial increases the paired-cell lift from +17.43 pp [15.37, 19.48] over 1,543 cells to +19.70 pp [17.43, 21.96] over 1,339 cells. This conditioning is descriptive because completion is post-treatment, but it confirms that the published effect is not produced by differential timeout rates.
+The identity (including the two timed-out rows with nonzero reward) closes to numerical precision before rounding. Over all 9,413 rows with usable reward, the corresponding mean-reward contrast is +16.18 pp. The decomposition is accounting, not a causal mediation estimate. Restricting to cells with a completed trial increases the paired-cell lift from +17.43 pp [15.37, 19.48] over 1,543 cells to +19.70 pp [17.43, 21.96] over 1,339 cells. This conditioning is descriptive because completion is post-treatment. In the standard-scope accounting, the timeout-rate contribution is small.
 
 ![Figure 1: Completion and timeout counts on the public SkillsBench trials, together with the decomposition of the mean-reward lift. The completion-gate term accounts for 0.4% of the total; conditional answering accounts for 99.3%.](figures/fig1_gate.png)
 
@@ -259,7 +260,7 @@ Report the stop-reason distribution alongside submission and workspace success. 
 
 Five quantities are sufficient to prevent or expose the failure modes studied here:
 
-1. Submission rate and the full three-path reward decomposition.
+1. Submission rate and the pass contributions from submitting and non-submitting runs, with unknown grades accounted for separately.
 2. Floor, informative, and ceiling counts on the actual model-harness pair.
 3. The all-off cell's sample size and a corner-free or oversampled-baseline estimate.
 4. The serving stack's seed semantics and an empirical replay audit.
