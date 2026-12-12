@@ -69,7 +69,7 @@ A task solved 0/48 contributes a contrast $D_t$ of exactly 0. That is not bias �
 
 **The substantive point is not its magnitude.** It is that **equivalence at ±5 pp fails on the tasks that could respond**. The confirmatory equivalence result is partly carried by tasks on which no effect was expressible. The conditional estimand is "the average effect among tasks that were not deterministically unsolved or solved under every condition in this design" — **not** "the effect on moderately difficult tasks" — and it is selection on the outcome, disclosed as such.
 
-**The floor is a result in its own right.** Those 13 tasks were unsolved *by this instrument* — a 14B model with thinking off, a 16-turn cap and 2048-token completions — so "unsolvable" would be the wrong word: the floor is a joint property of the model, the caps and the tasks. But the count is exact: **0 successes in 624 rollouts across 16 conditions**. These tasks were identified by their observed outcomes. The pooled count does not provide a condition-specific confidence bound or establish structural zeros.
+**The floor is a result in its own right.** Those 13 tasks were unsolved *by this instrument* — a 14B model with thinking off, a 16-turn cap and 2048-token completions — so "unsolvable" would be the wrong word: the floor is a joint property of the model, the caps and the tasks. But the count is exact: **0 successes across 624 assigned rollouts: 623 valid and one error**. These tasks were identified by their observed outcomes. The pooled count does not provide a condition-specific confidence bound or establish structural zeros.
 
 > No skill document, in any combination, lifted a single one of those 13 tasks off the floor. The documents only had room to act on tasks the model could already sometimes solve.
 
@@ -458,18 +458,18 @@ It also matters for the corner analysis in §14: `root`'s effect is the one that
 
 A corner that comes out **too low** gives positive main effects, negative two-way interactions, a negative quadratic term (a *saturating* dose curve) and a positive departure from additivity — indistinguishable in structure from a real finding. The corner-free estimator is exactly invariant.
 
-**And it explains our p = 0.031.** In each replicate the all-on cell's true rate was set to the pooled value, so the documents do nothing, and the corner's true rate was drawn from a Beta posterior under two scenarios:
+**Posterior-predictive sensitivity.** In each replicate the all-on rate was fixed at 13/149; the all-off rate was drawn from either of two Beta posteriors. The arms are not constrained to have the same generating rate:
 
-| corner information | mean contrast | false positive at 90 % | false positive at 95 % | P(≥ +8 pp by chance) |
+| corner information | mean contrast | rejection at 90 % | rejection at 95 % | P(contrast ≥ +8 pp) |
 |---|---|---|---|---|
 | **3/74 (our actual draw)** | **+4.07 pp** | **0.324** | **0.213** | **0.242** |
 | 13/149 (pooled) | −0.30 pp | 0.135 | 0.073 | 0.064 |
 
-**With the corner estimated from 3/74 rollouts, a true null produces a nominally significant positive bundle contrast 21 % of the time, and a contrast as large as +8 pp 24 % of the time.** Our p = 0.031 was therefore not a remarkable coincidence; it was close to the expected behaviour of this design given how poorly that one cell was measured. Had the corner been estimated from the pooled 13/149 instead, the false-positive rate would have been 7.3 %.
+The two-sided rejection frequencies differ across these modeled scenarios. Neither is a Type I error estimate under a common-rate null, and neither explains the observed p-value by itself.
 
 **The generalisable statement, which is the paper's methodological contribution:**
 
-> In a task-blocked $2^k$ factorial ablation of an agent, the all-off cell is measured with the same noise as any other cell but enters every contrast. If it happens to be low by $\delta$, the design reports main effects up by $\delta/2^{k-1}$, interactions down, all-on-versus-none up by $\delta$, a saturating dose curve, and a positive "departure from additivity" — **a fully coherent narrative with no true effect behind it.** With 25 tasks and 3 seeds per cell, a corner that lands 3/74 instead of its true 9 % raises the false-positive rate of the headline contrast from 0.07 to 0.21. **Two ways out, both cheap:** estimate the all-off cell from a larger sample than the rest of the grid, or fit the factorial excluding it.
+> In a task-blocked $2^k$ factorial ablation of an agent, the all-off cell is measured with the same noise as any other cell but enters every contrast. If it happens to be low by $\delta$, the design reports main effects up by $\delta/2^{k-1}$, interactions down, all-on-versus-none up by $\delta$, a saturating dose curve, and a positive "departure from additivity" — **a fully coherent narrative with no true effect behind it.** The simulation above illustrates sensitivity to corner assumptions, while the contrast identity gives the exact shift for any specified cell displacement. **Two ways out, both cheap:** estimate the all-off cell from a larger sample than the rest of the grid, or fit the factorial excluding it.
 
 ## 17. The remedy applied: re-measuring the two heavy cells (`POST HOC`, pre-specified in PREREG_POSTHOC.md)
 
